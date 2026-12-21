@@ -63,6 +63,7 @@
   <link rel="stylesheet" href="css/stories.css">
   <link rel="stylesheet" href="css/drives.css">
   <link rel="stylesheet" href="css/about.css">
+  <link rel="stylesheet" href="css/hero.css">
 
   <script type="application/ld+json">
   {
@@ -179,17 +180,22 @@
       </div>
 
       <div class="container hero__content">
-        <h1 class="hero__title" id="hero-title">
-          <span class="hero__headline" data-cms="hero.headline">NOT DONE YET.</span>
-          <span class="hero__sub" data-cms="hero.sub">Not even close…</span>
-        </h1>
-        <p class="hero__descriptor" data-cms="hero.descriptor" data-cms-type="seplist">
-          <span>Education</span><i aria-hidden="true"></i><span>Entrepreneurship</span><i aria-hidden="true"></i><span>Innovation</span>
-        </p>
-        <a class="cta cta--hero" href="#about" data-cms-href="hero.cta_link">
-          <span data-cms="hero.cta_label">Explore my journey</span>
-          <svg aria-hidden="true"><use href="#i-arrow"/></svg>
-        </a>
+        <div class="hero__lockup">
+          <h1 class="hero__title" id="hero-title">
+            <span class="hero__headline" data-cms="hero.headline">NOT DONE YET.</span>
+            <span class="hero__sub" data-cms="hero.sub">Not even close…</span>
+          </h1>
+          <p class="hero__descriptor" data-cms="hero.descriptor" data-cms-type="seplist">
+            <span>Education</span><i aria-hidden="true"></i><span>Entrepreneurship</span><i aria-hidden="true"></i><span>Innovation</span>
+          </p>
+        </div>
+        <div class="hero__foot">
+          <a class="cta cta--hero" href="#about" data-cms-href="hero.cta_link">
+            <span data-cms="hero.cta_label">Explore my journey</span>
+            <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <p class="hero__proof" data-cms="hero.proof">Director, Note Swift · Founder, OFFSCRIPT</p>
+        </div>
       </div>
     </section>
 
@@ -399,6 +405,7 @@
   <script src="js/content.js"></script>
   <script src="js/cms.js"></script>
   <script src="js/drives.js"></script>
+  <script src="js/hero.js"></script>
   <script src="js/main.js"></script>
   <script src="js/about.js"></script>
   <script src="js/people.js"></script>

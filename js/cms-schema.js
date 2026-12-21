@@ -31,6 +31,7 @@ window.CMS_SCHEMA = (function () {
           { k: 'headline', label: 'Main headline' },
           { k: 'sub', label: 'Italic line' },
           { k: 'descriptor', label: 'Descriptor', hint: 'Separate items with a vertical bar: Education | Entrepreneurship | Innovation' },
+          { k: 'proof', label: 'Small line beside the button' },
           { k: 'cta_label', label: 'Button text' }, { k: 'cta_link', label: 'Button link', type: 'link' },
           { k: 'portrait', label: 'Portrait', type: 'image', hint: 'A transparent PNG or WebP cut-out looks best on the hero.' }
         ], settings: [{ k: 'image_position', label: 'Portrait focus', type: 'select', options: POS }] },
