@@ -1,0 +1,143 @@
+/* ==========================================================================
+   What drives my work: expanding photo panels
+   Only this section's rules live here (classes drv-*), so other sections'
+   styles are never touched. Content: SITE.drives (js/content.js or the admin).
+   Phones/tablets: three stacked rounded panels; the open one is a tall photo
+   with its text, the others are slim strips with their title. Tap to switch.
+   Desktop (900px+): three panels side by side; the open one widens, the
+   others narrow to strips with an upright title. Hover, focus or tap switches.
+   Photos keep their natural colour; a soft scrim sits behind the text only.
+   ========================================================================== */
+.drv {
+  --drv-ease: cubic-bezier(.65, 0, .25, 1);
+  --drv-strip: 76px;
+  --drv-ink: #F5F2EC;
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: 10px;
+  height: clamp(560px, calc(100vw + 230px), 700px);
+}
+.drv__item {
+  position: relative; min-width: 0; min-height: 0;
+  flex: 0 0 var(--drv-strip);
+  transition: flex-grow .75s var(--drv-ease);
+}
+.drv__item.is-active { flex-grow: 1; }
+
+.drv__link {
+  position: absolute; inset: 0; display: block; overflow: hidden; isolation: isolate;
+  border-radius: 18px;
+  background: var(--bg-2);
+  color: var(--drv-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.drv__link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* Photo: full bleed, natural colour */
+.drv__img { position: absolute; inset: 0; margin: 0; z-index: 0; }
+.drv__img picture, .drv__img img { display: block; width: 100%; height: 100%; max-width: none; }
+.drv__img img {
+  object-fit: cover; object-position: center 35%;
+  filter: var(--img-filter);
+  transform: scale(1.08);
+  transition: transform 1.2s var(--drv-ease);
+}
+.drv__item.is-active .drv__img img { transform: scale(1); }
+
+/* Scrims: behind the strip title, and behind the open panel's text */
+.drv__link::before,
+.drv__link::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  transition: opacity .6s var(--drv-ease);
+}
+.drv__link::before {
+  background: linear-gradient(90deg, rgba(14, 14, 14, .66) 0%, rgba(14, 14, 14, .42) 60%, rgba(14, 14, 14, .2) 100%);
+}
+.drv__link::after {
+  background: linear-gradient(0deg, rgba(12, 12, 12, .8) 0%, rgba(12, 12, 12, .5) 30%, rgba(12, 12, 12, 0) 62%);
+  opacity: 0;
+}
+.drv__item.is-active .drv__link::before { opacity: 0; }
+.drv__item.is-active .drv__link::after { opacity: 1; }
+
+/* Strip title (closed panels) */
+.drv__tab {
+  position: absolute; z-index: 2; left: 20px; right: 20px; top: 0;
+  height: var(--drv-strip);
+  display: flex; align-items: center;
+  font-size: 1.0625rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, .35);
+  transition: opacity .35s var(--drv-ease) .2s;
+}
+.drv__item.is-active .drv__tab { opacity: 0; transition-delay: 0s; }
+
+/* Open panel text */
+.drv__body {
+  position: absolute; z-index: 2; left: 20px; right: 20px; bottom: 22px;
+  display: grid; gap: 10px; justify-items: start;
+  opacity: 0; transform: translateY(14px); visibility: hidden;
+  transition: opacity .25s var(--drv-ease), transform .25s var(--drv-ease), visibility 0s linear .25s;
+}
+.drv__item.is-active .drv__body {
+  opacity: 1; transform: none; visibility: visible;
+  transition: opacity .6s var(--drv-ease) .3s, transform .7s var(--drv-ease) .3s, visibility 0s;
+}
+.drv__title {
+  font-size: clamp(1.625rem, 6.6vw, 2.125rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.08;
+  color: var(--drv-ink);
+  text-shadow: 0 1px 18px rgba(0, 0, 0, .25);
+}
+.drv__text { max-width: 34ch; color: rgba(245, 242, 236, .86); line-height: 1.55; }
+.drv__more {
+  margin-top: 6px;
+  display: inline-flex; align-items: center; gap: 10px;
+  padding-bottom: 5px; border-bottom: 1px solid rgba(245, 242, 236, .55);
+  font-size: var(--fs-small); font-weight: 700; letter-spacing: .01em;
+  color: var(--drv-ink);
+  transition: border-color .3s var(--drv-ease);
+}
+.drv__more svg { width: 16px; height: 16px; transition: transform .35s var(--drv-ease); }
+
+@media (hover: hover) {
+  .drv__item.is-active .drv__link:hover .drv__img img { transform: scale(1.03); }
+  .drv__link:hover .drv__more { border-bottom-color: var(--drv-ink); }
+  .drv__link:hover .drv__more svg { transform: translateX(4px); }
+}
+
+@media (min-width: 600px) and (max-width: 899px) {
+  .drv { --drv-strip: 84px; }
+  .drv__tab { left: 28px; font-size: 1.25rem; }
+  .drv__body { left: 28px; right: 28px; bottom: 28px; }
+}
+
+/* Desktop: side-by-side panels, the open one widens */
+@media (min-width: 900px) {
+  .drv {
+    flex-direction: row; gap: clamp(10px, 1.1vw, 16px);
+    height: clamp(460px, 40vw, 580px);
+  }
+  .drv__item { flex: 1 1 0; }
+  .drv__item.is-active { flex-grow: 3.4; }
+  .drv__link { border-radius: 22px; }
+
+  .drv__link::before {
+    background: linear-gradient(90deg, rgba(14, 14, 14, .58) 0, rgba(14, 14, 14, .28) 96px, rgba(14, 14, 14, 0) 170px);
+  }
+
+  /* Strip title reads upward along the left edge */
+  .drv__tab {
+    top: auto; right: auto; height: auto;
+    left: clamp(20px, 1.8vw, 28px); bottom: clamp(24px, 2.4vw, 34px);
+    max-height: calc(100% - 56px);
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    font-size: clamp(1.125rem, 1.45vw, 1.375rem);
+  }
+
+  .drv__body {
+    left: clamp(26px, 2.6vw, 40px); right: auto; bottom: clamp(26px, 2.6vw, 40px);
+    width: min(27rem, calc(100% - 52px)); gap: 12px;
+  }
+  .drv__item:not(.is-active) .drv__body { width: 27rem; }   /* no reflow while the panel grows */
+  .drv__title { font-size: clamp(1.875rem, 2.6vw, 2.5rem); }
+  .drv__text { font-size: 1.0625rem; }
+}

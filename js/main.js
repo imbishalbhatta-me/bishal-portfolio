@@ -253,16 +253,18 @@
   }
 
   /* ---------------- Components: cards ---------------- */
-  function FocusItem(d) {
+  function FocusItem(d, i) {
     var href = safeHref(d.href) || '#work';
-    return '<li class="focus reveal"><a class="focus__link" href="' + esc(href) + '">' +
-      '<figure class="focus__img">' + picture(d.image, d.alt, 256, 170) + '</figure>' +
-      '<div class="focus__body">' +
-        '<h3 class="focus__title">' + esc(d.title) + '</h3>' +
-        '<p class="focus__text">' + esc(d.text) + '</p>' +
-        '<span class="focus__more">Related work ' + icon('arrow') + '</span>' +
-      '</div>' +
-    '</a></li>';
+    return '<li class="drv__item' + (i === 0 ? ' is-active' : '') + '">' +
+      '<a class="drv__link" href="' + esc(href) + '">' +
+        '<figure class="drv__img">' + picture(d.image, d.alt, 1048, 700) + '</figure>' +
+        '<span class="drv__tab" aria-hidden="true">' + esc(d.title) + '</span>' +
+        '<span class="drv__body">' +
+          '<h3 class="drv__title">' + esc(d.title) + '</h3>' +
+          '<span class="drv__text">' + esc(d.text) + '</span>' +
+          '<span class="drv__more">Related work ' + icon('arrow') + '</span>' +
+        '</span>' +
+      '</a></li>';
   }
 
   function internalHref(u) { return typeof u === 'string' && /^[a-z0-9][a-z0-9._\/?=&%#-]*$/i.test(u) && u.indexOf('..') < 0 ? asset(u) : null; }
