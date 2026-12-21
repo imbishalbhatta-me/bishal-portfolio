@@ -2,7 +2,7 @@
    Bishal Bhatta — homepage behaviour
    Small, dependency-free components:
      ThemeToggle · Header · MenuOverlay · ActiveSection · Reveal
-     FocusItem · VentureRow · Story · ContactList · ContactForm · Routes
+     FocusItem · VentureCard · Story · ContactList · ContactForm · Routes
    Content comes from js/content.js (window.SITE). The About and Media
    pages add their own renderers (js/pages.js) through window.BB_PAGES.
    ========================================================================== */
@@ -653,7 +653,7 @@
   function boot() {
   render();
   window.BB = { esc: esc, icon: icon, picture: picture, isWebUrl: isWebUrl, safeHref: safeHref,
-                VentureRow: VentureRow, asset: asset, reduceMotion: reduceMotion, $: $, $$: $$ };
+                VentureCard: VentureCard, asset: asset, reduceMotion: reduceMotion, $: $, $$: $$ };
   (window.BB_PAGES || []).forEach(function (fn) { fn(window.BB); });
   Routes();
   ThemeToggle($$('#theme-toggle, [data-theme-toggle]'));
