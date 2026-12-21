@@ -267,22 +267,30 @@
 
   function internalHref(u) { return typeof u === 'string' && /^[a-z0-9][a-z0-9._\/?=&%#-]*$/i.test(u) && u.indexOf('..') < 0 ? asset(u) : null; }
   /* Where I Contribute: one full-width card per organisation.
-     Fields (js/content.js or the admin): name, logo (+ logoW, logoH), category,
-     descriptor, role, text, slug (opens its existing work/<slug>/ page) or url,
-     hidden. Without an official logo the name is set in type in the logo box. */
+     Fields (js/content.js or the admin): name, logo, logoDark (optional file
+     for the dark theme), logoBg ("" theme surface | "none" | "light" | "dark"),
+     logoW/logoH, category, descriptor, role, text, slug (opens its existing
+     work/<slug>/ page) or url, hidden. Without a logo the name is set in type. */
   function VentureCard(p) {
     var slug = typeof p.slug === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.slug) ? p.slug : null;
     var route = (SITE.routes || {}).project || 'work/{slug}/';
     var url = slug ? asset(route.replace('{slug}', slug))
       : (isWebUrl(p.url) ? p.url : (p.internal ? internalHref(p.url) : null));
     var ext = !slug && isWebUrl(p.url);
-    var logo = typeof p.logo === 'string' && /^(https:\/\/|assets\/|data:image\/)/i.test(p.logo) ? p.logo : null;
+    function src(u) { return typeof u === 'string' && /^(https:\/\/|assets\/|data:image\/)/i.test(u) ? u : null; }
+    var logo = src(p.logo), logoDark = src(p.logoDark);
+    var bg = /^(none|light|dark)$/.test(p.logoBg || '') ? p.logoBg : 'auto';
+    if (!logo && logoDark) { logo = logoDark; logoDark = null; }
+    if (bg === 'light') logoDark = null;                                   // a light plate suits the normal logo
+    if (bg === 'dark' && logoDark) { logo = logoDark; logoDark = null; }   // a dark plate suits the dark-theme file
+    var dims = p.logoW && p.logoH ? ' width="' + (+p.logoW) + '" height="' + (+p.logoH) + '"' : '';
+    function img(u, cls) { return '<img class="' + cls + '" src="' + esc(asset(u)) + '" alt=""' + dims + ' loading="lazy" decoding="async">'; }
     var name = p.name || p.wordmark || '';
     var cats = String(p.category || '').split('|').map(function (c) { return c.trim(); }).filter(Boolean);
     var inner =
-      '<span class="venture__logo' + (logo ? '' : ' venture__logo--type') + '">' +
+      '<span class="venture__logo venture__logo--' + bg + (logoDark ? ' venture__logo--swap' : '') + (logo ? '' : ' venture__logo--type') + '">' +
         (logo
-          ? '<img src="' + esc(asset(logo)) + '" alt=""' + (p.logoW && p.logoH ? ' width="' + (+p.logoW) + '" height="' + (+p.logoH) + '"' : '') + ' loading="lazy" decoding="async">'
+          ? (logoDark ? img(logo, 'venture__img venture__img--light') + img(logoDark, 'venture__img venture__img--dark') : img(logo, 'venture__img'))
           : '<span class="venture__mark" aria-hidden="true">' + esc(p.wordmark || name) + '</span>') +
       '</span>' +
       '<span class="venture__id">' +

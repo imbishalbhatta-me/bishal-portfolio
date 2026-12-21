@@ -521,143 +521,61 @@ svg use { pointer-events: none; }
 .focus__link:hover .focus__more svg { transform: translateX(4px); }
 
 /* ---------- 8. Where I Contribute ----------
-   One full-width card per organisation: logo | company | role & contribution.
-   Colours come from the theme tokens, so the cards follow light and dark. */
-.ventures { display: grid; gap: clamp(14px, 1.6vw, 20px); }
+   Softly rounded cards. Phones: logo panel beside the name, role below.
+   Desktop: logo | company | role & contribution. Theme tokens only. */
+.ventures { display: grid; gap: clamp(12px, 1.6vw, 20px); }
 .venture__card {
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px;
-  padding: clamp(20px, 5vw, 28px);
+  display: grid; grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
+  gap: 18px 16px; align-items: center;
+  padding: 18px;
   background: var(--bg-2);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  transition: border-color .35s var(--ease), background-color var(--t-theme) var(--ease), box-shadow .35s var(--ease);
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(25, 25, 25, .04);
+  transition: border-color .35s var(--ease), background-color var(--t-theme) var(--ease);
 }
+:root[data-theme="dark"] .venture__card,
+:root:not([data-theme]) .venture__card { box-shadow: none; }
 a.venture__card { -webkit-tap-highlight-color: transparent; }
-a.venture__card:focus-visible { outline-offset: 3px; }
+a.venture__card:focus-visible { outline-offset: 3px; border-radius: 18px; }
 a.venture__card:active { border-color: var(--line-strong); }
 
-/* Neutral plate so every official logo keeps its own colours in both themes */
+/* Logo panel: the logo keeps its own shape and colours (never cropped or stretched) */
 .venture__logo {
-  width: 120px; height: 84px; padding: 12px;
-  display: grid; place-items: center;
-  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  min-height: 76px; padding: 10px 8px;
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--ink);
 }
-:root[data-theme="dark"] .venture__logo,
-:root:not([data-theme]) .venture__logo { background: var(--ink); border-color: transparent; color: var(--solid-ink); }
-.venture__logo img { width: 100%; height: 100%; object-fit: contain; }
+.venture__logo--none { background: transparent; padding-inline: 0; }
+.venture__logo--light { background: #F5F2EC; color: #191919; }
+.venture__logo--dark { background: #1A1A1A; color: #ECEAE6; }
+.venture__img { display: block; width: 100%; height: auto; max-height: 64px; object-fit: contain; }
+.venture__img--dark { display: none; }
+:root[data-theme="dark"] .venture__logo--swap .venture__img--light,
+:root:not([data-theme]) .venture__logo--swap .venture__img--light { display: none; }
+:root[data-theme="dark"] .venture__logo--swap .venture__img--dark,
+:root:not([data-theme]) .venture__logo--swap .venture__img--dark { display: block; }
 .venture__mark {
-  font-size: .9375rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
-  line-height: 1.1; text-align: center; overflow-wrap: anywhere;
+  font-size: clamp(.625rem, 2.9vw, .875rem); font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  line-height: 1.15; text-align: center; white-space: nowrap;
 }
 
-.venture__id { display: grid; gap: 8px; align-content: center; }
-.venture__name { font-size: var(--fs-h3); font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
-.venture__cat { font-size: var(--fs-label); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); font-weight: 600; line-height: 1.6; }
-.venture__cat span { margin-inline: .15em; }
+.venture__id { display: grid; gap: 6px; align-content: center; min-width: 0; }
+.venture__name { font-size: clamp(1.125rem, 4.8vw, 1.375rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.15; overflow-wrap: break-word; }
+.venture__cat { font-size: .6875rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
+.venture__cat span { margin-inline: .1em; }
 .venture__desc { color: var(--ink-2); font-size: var(--fs-small); line-height: 1.55; }
 
-.venture__part { display: grid; gap: 8px; align-content: center; padding-top: 20px; border-top: 1px solid var(--line); }
-.venture__role { font-weight: 700; font-size: 1.0625rem; letter-spacing: -.01em; line-height: 1.35; }
-.venture__text { color: var(--ink-2); line-height: 1.6; max-width: 56ch; }
+.venture__part { grid-column: 1 / -1; display: grid; gap: 6px; padding-top: 16px; border-top: 1px solid var(--line); }
+.venture__role { font-weight: 700; font-size: 1rem; letter-spacing: -.01em; line-height: 1.35; }
+.venture__text { color: var(--ink-2); line-height: 1.6; max-width: 60ch; }
 
 @media (hover: hover) {
-  a.venture__card:hover { border-color: var(--line-strong); box-shadow: 0 14px 32px -24px rgba(0, 0, 0, .28); }
+  a.venture__card:hover { border-color: var(--line-strong); }
   :root[data-theme="dark"] a.venture__card:hover,
-  :root:not([data-theme]) a.venture__card:hover { box-shadow: none; background: var(--bg-3); }
-}
-
-/* ---------- 8b. People Behind the Journey ----------
-   One featured profile at a time, centred, using the theme tokens so it
-   follows light and dark. The people come from the admin (js/people.js);
-   the section stays hidden until at least one person is published. */
-.people:not([data-people-state="ready"]) { display: none; }
-.people__stage { --lift: 0px; }
-.people__carousel { display: grid; justify-items: center; gap: clamp(22px, 3vw, 32px); }
-.people__track { display: grid; width: 100%; max-width: 980px; }
-
-.person {
-  grid-area: 1 / 1;
-  display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 24px;
-  padding: 22px 22px 30px;
-  background: var(--bg-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  text-align: center;
-  opacity: 0; visibility: hidden; transform: translateY(8px);
-  transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s linear .5s, background-color var(--t-theme) var(--ease);
-}
-.person.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s, background-color var(--t-theme) var(--ease); }
-.people__stage.is-still .person { transition: none; transform: none; }
-/* Phones: the card fits the person shown (no empty space under a short text) */
-@media (max-width: 639px) {
-  .people__track { position: relative; }
-  .person:not(.is-active) { position: absolute; top: 0; left: 0; right: 0; }
-}
-
-.person__portrait {
-  width: 100%; max-width: 340px; aspect-ratio: 4 / 5;
-  overflow: hidden; background: var(--bg-3); border-radius: var(--radius);
-}
-.person__portrait img { width: 100%; height: 100%; object-fit: cover; filter: var(--img-filter); }
-
-.person__body { display: flex; flex-direction: column; align-items: center; max-width: 60ch; }
-.person__name { font-size: clamp(1.625rem, 2.6vw, 2.375rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.08; text-wrap: balance; }
-.person__rel {
-  margin-top: 10px;
-  font-family: var(--font-serif); font-style: italic; font-weight: 500;
-  font-size: clamp(1.25rem, 1.6vw, 1.4375rem); line-height: 1.25; color: var(--ink-2);
-}
-.person__text {
-  align-self: stretch;
-  margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line);
-  color: var(--ink-2); line-height: 1.75; max-width: 56ch; text-wrap: pretty;
-}
-.person__links { margin-top: 22px; justify-content: center; }
-
-/* Discreet navigation, outside the card: previous · dots · next */
-.people__nav { display: flex; align-items: center; justify-content: center; gap: 14px; }
-.people__btn {
-  width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%;
-  border: 1px solid var(--line); color: var(--ink-2);
-  transition: color .25s var(--ease), border-color .25s var(--ease);
-}
-.people__btn svg { width: 18px; height: 18px; }
-.people__btn--prev svg { transform: scaleX(-1); }
-.people__btn:focus-visible { color: var(--ink); border-color: var(--ink); }
-.people__btn:active { color: var(--ink); }
-.people__btn:focus-visible { outline-offset: 3px; border-radius: 50%; }
-.people__dots { display: flex; align-items: center; }
-.people__dot { width: 28px; height: 44px; display: grid; place-items: center; }
-.people__dot::before {
-  content: ""; width: 6px; height: 6px; border-radius: 3px; background: var(--line-strong);
-  transition: width .35s var(--ease), background-color .25s var(--ease);
-}
-@media (hover: hover) {
-  .people__btn:hover { color: var(--ink); border-color: var(--ink); }
-  .people__dot:hover::before { background: var(--ink-2); }
-}
-.people__dot[aria-current="true"]::before { width: 18px; background: var(--ink); }
-.people__dot:focus-visible { outline-offset: -6px; }
-.people__empty { text-align: center; color: var(--muted); font-size: var(--fs-small); padding: 32px 0; border: 1px dashed var(--line); border-radius: var(--radius); width: 100%; }
-
-/* Tablet and up: portrait beside the words */
-@media (min-width: 640px) {
-  .person {
-    grid-template-columns: minmax(0, 38%) minmax(0, 1fr); align-items: center; align-content: center;
-    gap: clamp(28px, 4vw, 52px); padding: clamp(24px, 3vw, 36px);
-    justify-items: stretch; text-align: left;
-  }
-  .person__portrait { max-width: none; }
-  .person__body { align-items: flex-start; justify-content: center; }
-  .person__links { justify-content: flex-start; }
-}
-
-/* Desktop: an editorial lift — the portrait rises above the card's top edge */
-@media (min-width: 900px) {
-  .people__stage { --lift: clamp(28px, 3vw, 44px); padding-top: var(--lift); }
-  .person { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(40px, 5vw, 72px); padding: 0 clamp(36px, 4.4vw, 64px) clamp(32px, 3.6vw, 48px) clamp(32px, 3.6vw, 48px); align-items: start; }
-  .person__portrait { margin-top: calc(-1 * var(--lift)); box-shadow: 0 24px 48px -36px rgba(0, 0, 0, .35); }
-  .person__body { align-self: center; padding-top: clamp(32px, 3.6vw, 48px); }
+  :root:not([data-theme]) a.venture__card:hover { background: var(--bg-3); }
 }
 
 /* ---------- 9. Thoughts & Perspectives ---------- */
@@ -916,10 +834,12 @@ a.contact-item:hover .contact-item__value { background-size: 100% 1px; }
 
   .story--compact .story__inner { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 28px; }
 
-  /* Logo beside the company; role and contribution below a fine rule */
-  .venture__card { grid-template-columns: auto minmax(0, 1fr); gap: 24px 28px; align-items: center; padding: 28px 32px; }
-  .venture__logo { width: 140px; height: 96px; padding: 14px; }
-  .venture__part { grid-column: 1 / -1; }
+  /* Logo panel beside the company; role and contribution below */
+  .venture__card { grid-template-columns: minmax(0, 30%) minmax(0, 1fr); gap: 20px 24px; padding: 22px 24px; border-radius: 20px; }
+  .venture__logo { min-height: 92px; padding: 12px 16px; }
+  .venture__img { max-height: 72px; }
+  .venture__name { font-size: var(--fs-h3); }
+  .venture__cat { font-size: var(--fs-label); letter-spacing: .2em; }
 
   .site-footer__main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
@@ -940,11 +860,13 @@ a.contact-item:hover .contact-item__value { background-size: 100% 1px; }
   .focus:nth-child(2) { margin-top: clamp(48px, 7vw, 112px); }
   .focus__img { aspect-ratio: 4 / 3; }
 
-  /* Logo | company | role & contribution, with fine vertical rules */
-  .venture__card { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.2fr); gap: 0; align-items: stretch; padding: clamp(24px, 2.4vw, 32px); }
-  .venture__logo { width: 168px; height: 112px; padding: 16px; align-self: center; }
+  /* Logo panel | company | role & contribution, with fine vertical rules */
+  .venture__card { grid-template-columns: 184px minmax(0, 1fr) minmax(0, 1.2fr); gap: 0; align-items: stretch; padding: clamp(22px, 2.2vw, 28px); border-radius: 22px; }
+  a.venture__card:focus-visible { border-radius: 22px; }
+  .venture__logo { min-height: 104px; padding: 14px 18px; align-self: center; border-radius: 14px; }
+  .venture__img { max-height: 76px; }
   .venture__id, .venture__part { padding: 4px 0 4px clamp(28px, 3vw, 44px); margin-left: clamp(28px, 3vw, 44px); border-left: 1px solid var(--line); border-top: 0; }
-  .venture__part { grid-column: auto; }
+  .venture__part { grid-column: auto; align-content: center; }
 
   /* Featured story left, two compact stories stacked on the right */
   .journal { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(40px, 5vw, 80px); align-items: start; }

@@ -53,6 +53,8 @@ window.CMS_SCHEMA = (function () {
           { k: 'items', label: 'Organisations (manual list, shown in this order)', type: 'list', site: 'projects', titleKey: 'name', item: [
             { k: 'name', label: 'Company name' },
             { k: 'logo', label: 'Logo (official files only)', type: 'image-src', hint: 'Without one, the name is set in type in the logo box.' },
+            { k: 'logoDark', label: 'Logo for the dark theme (optional)', type: 'image-src', hint: 'An official light-coloured version. Without one, the same logo is used in both themes.' },
+            { k: 'logoBg', label: 'Logo background', type: 'select', options: [['', 'Theme surface (default)'], ['none', 'No background'], ['light', 'Light, in both themes'], ['dark', 'Dark, in both themes']] },
             { k: 'category', label: 'Industry / categories', hint: 'Separate with |' },
             { k: 'descriptor', label: 'Short company descriptor (optional)' },
             { k: 'role', label: 'My role / title' }, { k: 'text', label: 'My contribution', type: 'textarea' },

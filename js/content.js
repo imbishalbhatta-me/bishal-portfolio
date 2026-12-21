@@ -95,6 +95,8 @@ window.SITE = {
   /* Where I Contribute: one full-width card per organisation, in this order.
      `slug` opens the existing case study at work/<slug>/ (the whole card is
      the link). `logo` = official logo file only (logoW/logoH = its pixel size);
+     `logoDark` = the official version for the dark theme (optional);
+     `logoBg` = "" (theme surface), "none", "light" or "dark";
      without one the name is set in type in the logo box. `descriptor` is an
      optional short line under the category; `hidden: true` hides a card.
      The admin can manage all of this (Pages > Home > Where I Contribute, or
@@ -105,6 +107,7 @@ window.SITE = {
       slug: "note-swift",
       name: "Note Swift",
       logo: "assets/img/logos/note-swift-mark.png", logoW: 312, logoH: 206,
+      logoDark: "assets/img/logos/note-swift-mark-white.png",
       role: "Former COO & current Director",
       category: "Education | EdTech",
       text: "Contributing to educational initiatives, academic operations, team coordination, and accessible learning resources.",
@@ -115,6 +118,7 @@ window.SITE = {
       slug: "mitra-learning-solutions",
       name: "MITRA Learning Solutions",
       logo: "assets/img/logos/mitra-logo.png", logoW: 584, logoH: 96,
+      logoDark: "assets/img/logos/mitra-logo-white.png",
       wordmark: "MITRA",
       wordmarkLight: "Learning Solutions",
       role: "Founder",

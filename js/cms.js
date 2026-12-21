@@ -65,7 +65,11 @@
     var b = BUILTIN_PROJECTS.filter(function (x) {
       return (p.slug && x.slug === p.slug) || (p.id && x.id === p.id) || (key(x.name) && key(x.name) === key(p.name));
     })[0];
-    if (b) ['id', 'slug', 'logo', 'logoW', 'logoH'].forEach(function (k) { if (!has(p[k]) && has(b[k])) p[k] = b[k]; });
+    if (b) {
+      ['id', 'slug'].forEach(function (k) { if (!has(p[k]) && has(b[k])) p[k] = b[k]; });
+      // only borrow the built-in logo files when the admin has not set a different logo
+      if (!has(p.logo) || p.logo === b.logo) ['logo', 'logoDark', 'logoW', 'logoH', 'logoBg'].forEach(function (k) { if (!has(p[k]) && has(b[k])) p[k] = b[k]; });
+    }
     if (!has(p.id) && has(p.slug)) p.id = p.slug;
     return p;
   }
@@ -459,6 +463,7 @@
           var c = p.content || {};
           return {
             slug: p.slug, name: p.title, wordmark: p.wordmark || null, wordmarkLight: p.wordmark_light || null, logo: p.logo || null,
+            logoDark: c.logo_dark || null, logoBg: c.logo_bg || '',
             role: p.role || p.relationship || '', category: (p.category || []).join(' | '),
             descriptor: c.home_descriptor || '', text: c.home_text || p.description || '',
             url: (routes.project || 'work/{slug}/').replace('{slug}', p.slug), internal: true
