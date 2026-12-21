@@ -2,7 +2,7 @@
    Kept in its own file so changes to other homepage sections (for example
    Where I Contribute in styles.css) can never remove or restyle it.
    One featured profile at a time in a compact, centred card (portrait lifted
-   above the card on desktop), using the theme tokens so it follows light and dark. Portraits show in natural colour
+   above the card, on phones too), using the theme tokens so it follows light and dark. Portraits show in natural colour
    (no filter, overlay or tint). The people come from the admin (js/people.js);
    the section stays hidden until at least one person is published. */
 .people:not([data-people-state="ready"]) { display: none; }
@@ -101,4 +101,30 @@
   .person { grid-template-columns: minmax(0, 230px) minmax(0, 1fr); gap: clamp(28px, 3.4vw, 44px); padding: 0 clamp(28px, 3.2vw, 44px) clamp(24px, 2.6vw, 34px) clamp(24px, 2.6vw, 34px); align-items: start; border-radius: 16px; }
   .person__portrait { margin-top: calc(-1 * var(--lift)); box-shadow: 0 16px 32px -26px rgba(0, 0, 0, .3); }
   .person__body { align-self: center; padding-top: clamp(24px, 2.6vw, 34px); }
+}
+
+/* Phones: the desktop composition, scaled down so the whole card fits one
+   screen. Lifted portrait beside the name and role, words below. */
+@media (max-width: 639px) {
+  .people__stage { --lift: 16px; padding-top: var(--lift); }
+  .person {
+    grid-template-columns: minmax(0, 46%) minmax(0, 1fr); grid-template-rows: 1fr auto;
+    justify-items: stretch; align-items: start; text-align: left;
+    gap: 0 16px; padding: 0 16px 16px;
+  }
+  .person__portrait {
+    grid-column: 1; grid-row: 1 / span 2; max-width: none;
+    margin-top: calc(-1 * var(--lift));
+    box-shadow: 0 16px 30px -22px rgba(0, 0, 0, .35);
+  }
+  .person__body { display: contents; }
+  .person__name { grid-column: 2; grid-row: 1; align-self: end; font-size: 1.25rem; line-height: 1.1; }
+  .person__rel { grid-column: 2; grid-row: 2; align-self: start; margin-top: 4px; padding-bottom: 6px; font-size: 1rem; }
+  .person__text {
+    grid-column: 1 / -1; grid-row: 3; margin-top: 16px; padding-top: 14px;
+    font-size: .84375rem; line-height: 1.55; max-width: none;
+  }
+  .person__links { grid-column: 1 / -1; grid-row: 4; margin-top: 12px; justify-content: flex-start; }
+  .person__links .social__link { width: 36px; height: 36px; }
+  .person__links .social__link svg { width: 15px; height: 15px; }
 }
