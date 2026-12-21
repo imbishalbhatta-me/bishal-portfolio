@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" data-base="../" data-page="privacy">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy — Bishal Bhatta</title>
+  <meta name="claude:search" content="Privacy policy of Bishal Bhatta’s website: what is collected through Google sign-in, likes, comments and the contact form, and how to ask for deletion.">
+  <meta name="description" content="How bishalbhatta.name.np handles personal information: Google sign-in, likes and comments, the contact form and saved preferences.">
+  <meta name="author" content="Bishal Bhatta">
+  <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F5F2EC" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://bishalbhatta.name.np/privacy/">
+  <meta property="og:type" content="profile">
+  <meta property="og:site_name" content="Bishal Bhatta">
+  <meta property="og:title" content="Privacy — Bishal Bhatta">
+  <meta property="og:description" content="How bishalbhatta.name.np handles personal information: Google sign-in, likes and comments, the contact form and saved preferences.">
+  <meta property="og:url" content="https://bishalbhatta.name.np/privacy/">
+  <meta property="og:image" content="https://bishalbhatta.name.np/assets/img/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <script>
+    (function () {
+      var t, c = null, d = document, r = d.documentElement;
+      try { t = localStorage.getItem('bb-theme'); c = JSON.parse(localStorage.getItem('bb-cms-look') || 'null'); } catch (e) {}
+      if (c && (c.only === 'light' || c.only === 'dark')) t = c.only;
+      else if (t !== 'light' && t !== 'dark') {
+        t = c && (c.def === 'light' || c.def === 'dark') ? c.def
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      }
+      r.setAttribute('data-theme', t);
+      r.classList.add('js');
+      /* Opening loader: once per visit, never with reduced motion or inside the admin preview */
+      try {
+        if (!sessionStorage.getItem('bb-loader-seen') && window.self === window.top &&
+            !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+          r.classList.add('has-loader', 'intro-wait'); window.__bbLoaderT = Date.now();
+          sessionStorage.setItem('bb-loader-seen', '1');
+        }
+      } catch (e) {}
+      /* Appearance published in the admin panel (cached by js/cms.js) */
+      if (c && typeof c.css === 'string') { var s = d.createElement('style'); s.id = 'cms-look'; s.textContent = c.css; d.head.appendChild(s); }
+      if (c && typeof c.font === 'string' && c.font.indexOf('https://fonts.googleapis.com/') === 0) { var l = d.createElement('link'); l.rel = 'stylesheet'; l.id = 'cms-font'; l.href = c.font; d.head.appendChild(l); }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Manrope:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/writing.css">
+</head>
+<body class="page-sub">
+  <!-- Opening loader: typography reveal (first page of a visit only; see css/styles.css) -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <p class="loader__name"><span>BISHAL BHATTA</span></p>
+      <span class="loader__line"></span>
+      <p class="loader__phrase">A little more to explore</p>
+    </div>
+  </div>
+
+  <!-- Icon set, reused through <use href="#i-..."> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow-ur" viewBox="0 0 24 24"><path d="M7 17 17 7M8.5 7H17v8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></g></symbol>
+    <symbol id="i-linkedin" viewBox="0 0 24 24"><g fill="currentColor"><rect x="4" y="9.5" width="3.2" height="10"/><circle cx="5.6" cy="5.6" r="1.9"/><path d="M10 9.5h3.05v1.4c.45-.83 1.6-1.65 3.3-1.65 3.3 0 3.65 2.2 3.65 4.9v5.35h-3.2v-4.75c0-1.15-.03-2.6-1.6-2.6-1.6 0-1.85 1.25-1.85 2.52v4.83H10z"/></g></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.3"/></g></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M6.5 13.5 12 19l5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></g></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 12.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-comment" viewBox="0 0 24 24"><path d="M4.5 6.5A1.5 1.5 0 0 1 6 5h12a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 18 16h-7l-4 3.5V16H6a1.5 1.5 0 0 1-1.5-1.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></g></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ===================== HEADER / NAVIGATION ===================== -->
+  <header class="site-header" id="site-header">
+    <div class="container site-header__inner">
+      <a href="../" data-route="home" class="brand" aria-label="Bishal Bhatta, homepage"><span class="brand__mark" aria-hidden="true"></span><span class="brand__name">BISHAL BHATTA</span></a>
+
+      <nav class="primary-nav" aria-label="Primary">
+        <ul>
+          <li><a href="../" data-route="home">Home</a></li>
+          <li><a href="../about/" data-route="about">About</a></li>
+          <li><a href="../work/" data-route="work">Work</a></li>
+          <li><a href="../writing/" data-route="writing">Writing</a></li>
+          <li><a href="../contact/" data-route="contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-toggle" type="button" id="theme-toggle" aria-label="Switch to light theme">
+          <svg class="theme-toggle__sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="theme-toggle__moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+        <button class="icon-btn menu-toggle" type="button" id="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="menu-overlay">
+          <span class="menu-toggle__lines" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Full-screen overlay menu -->
+  <div class="menu-overlay" id="menu-overlay" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
+    <div class="container menu-overlay__inner">
+      <nav aria-label="Menu">
+        <ol class="menu-overlay__list">
+          <li><a href="../" data-route="home">Home</a></li>
+          <li><a href="../about/" data-route="about">About</a></li>
+          <li><a href="../work/" data-route="work">Work</a></li>
+          <li><a href="../writing/" data-route="writing">Writing</a></li>
+          <li><a href="../contact/" data-route="contact">Contact</a></li>
+        </ol>
+      </nav>
+      <div class="menu-overlay__foot">
+        <p class="serif-note">Not even close…</p>
+        <a class="link-inline" href="https://www.linkedin.com/in/bishal-bhatta-42a20b34a/" target="_blank" rel="noopener">LinkedIn <svg aria-hidden="true"><use href="#i-arrow-ur"/></svg></a>
+      </div>
+    </div>
+  </div>
+
+  <main id="main">
+    <article class="art">
+      <header class="art-head container">
+        <p class="eyebrow">Privacy</p>
+        <h1 class="art-title">Privacy policy.</h1>
+        <p class="art-sub">Short and plain: what this site collects, why, and how to have it removed.</p>
+        <p class="w-meta"><span>Last updated 20 December 2026</span></p>
+      </header>
+      <div class="art-body container"><div class="prose">
+        <p>This is the personal website of Bishal Bhatta, at bishalbhatta.name.np. Bishal is responsible for it. For anything on this page, write to <a href="mailto:imbishalbhatta@gmail.com">imbishalbhatta@gmail.com</a>.</p>
+        <p>You can read everything on this site without an account. The site has no advertising, no analytics and no tracking cookies.</p>
+
+        <h2>Signing in with Google</h2>
+        <p>Signing in is only needed to like notes and to write comments. When you sign in, Google shares your name, profile picture and email address with the site. They are stored by Supabase, the database service the site uses.</p>
+        <ul>
+          <li>Your <strong>name and picture</strong> appear next to the comments you post.</li>
+          <li>Your <strong>email address is never shown</strong> on the site and is not shared with other visitors. It is kept only because the sign-in service needs it to recognise your account.</li>
+          <li>The site never sees your Google password.</li>
+          <li>Your browser keeps a small sign-in token in local storage so you stay signed in. Signing out removes it.</li>
+        </ul>
+
+        <h2>Likes and comments</h2>
+        <p>When you like a note, the site records which note you liked and when. Others see only the total number of likes.</p>
+        <p>Comments are public. Your name, picture, comment and its date are visible to everyone. You can edit or delete your own comments at any time. If you report a comment, the report is visible only to the site owner. The site owner may hide or remove comments that break the conversation, such as spam or abuse.</p>
+
+        <h2>The contact form</h2>
+        <p>Messages sent through the contact form are saved in the website’s private database (Supabase), where only Bishal can read them, and are also forwarded by email through FormSubmit (formsubmit.co) to <a href="mailto:imbishalbhatta@gmail.com">imbishalbhatta@gmail.com</a>. The message includes the name, email address, subject and text you enter. To limit spam, a one-way scrambled form of your connection’s IP address is kept with the message; the address itself is not stored. Your email address is used only to reply to you. Messages are not added to any mailing list or shared with anyone else.</p>
+
+        <h2>Saved preferences</h2>
+        <p>If you switch between light and dark mode, your choice is saved in your browser's local storage so the site remembers it next time. It stays on your device and is never sent to the site.</p>
+
+        <h2>Other services the site relies on</h2>
+        <ul>
+          <li><strong>Google Fonts</strong> supplies the typefaces. Your browser fetches them from Google, which sees your IP address as part of that request.</li>
+          <li><strong>Railway</strong> hosts the site. Like any web server, it keeps short-lived technical logs of requests, such as IP address, page and time, to run the service and keep it secure.</li>
+          <li><strong>Supabase</strong> stores accounts, likes, comments and published content.</li>
+        </ul>
+
+        <h2>How long information is kept</h2>
+        <p>Account details, likes and comments are kept until you delete them or ask for them to be deleted. Contact messages remain in Bishal’s inbox and email for as long as they are needed for the conversation, and you can ask for yours to be deleted.</p>
+
+        <h2>Your choices and deletion</h2>
+        <p>You can delete your own comments at any time. To have your account and everything connected to it removed, including your likes and comments, or to ask what is stored about you, email <a href="mailto:imbishalbhatta@gmail.com">imbishalbhatta@gmail.com</a> from the address you used. The request will be handled within 30 days.</p>
+        <p>You can also remove the site's access to your Google account at any time from your Google Account settings, under third-party connections.</p>
+
+        <h2>Changes</h2>
+        <p>If this policy changes, the date at the top of this page will be updated.</p>
+      </div></div>
+    </article>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__main">
+        <div class="site-footer__brand">
+          <a href="../" data-route="home" class="brand" aria-label="Bishal Bhatta, homepage"><span class="brand__mark" aria-hidden="true"></span><span class="brand__name">BISHAL BHATTA</span></a>
+          <p class="site-footer__statement"><span class="site-footer__motto">NOT DONE YET.</span><span class="serif-note">Not even close…</span></p>
+        </div>
+      <nav class="site-footer__nav" aria-label="Footer">
+        <ul>
+          <li><a href="../" data-route="home">Home</a></li>
+          <li><a href="../about/" data-route="about">About</a></li>
+          <li><a href="../work/" data-route="work">Work</a></li>
+          <li><a href="../writing/" data-route="writing">Writing</a></li>
+          <li><a href="../notes/" data-route="notes">Notes</a></li>
+          <li><a href="../media/" data-route="media">Media &amp; Press</a></li>
+          <li><a href="../contact/" data-route="contact">Contact</a></li>
+        </ul>
+      </nav>
+        <div class="site-footer__connect">
+          <ul class="social site-footer__social" data-social aria-label="Email and social profiles">
+            <li><a class="social__link" href="mailto:imbishalbhatta@gmail.com" title="Email"><svg aria-hidden="true"><use href="#i-mail"/></svg><span class="visually-hidden">Email imbishalbhatta@gmail.com</span></a></li>
+            <li><a class="social__link" href="https://www.linkedin.com/in/bishal-bhatta-42a20b34a/" target="_blank" rel="noopener me" title="LinkedIn"><svg aria-hidden="true"><use href="#i-linkedin"/></svg><span class="visually-hidden">LinkedIn (opens in a new tab)</span></a></li>
+          </ul>
+          <a class="site-footer__mail" href="mailto:imbishalbhatta@gmail.com" data-footer-mail>imbishalbhatta@gmail.com</a>
+        </div>
+      </div>
+      <div class="site-footer__bar">
+        <p class="site-footer__copy">BISHAL BHATTA © <span id="year">2026</span></p>
+        <p class="site-footer__loc" data-footer-location><svg aria-hidden="true" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.3"/></g></svg><span>Kathmandu, Nepal</span></p>
+        <a href="../privacy/" data-route="privacy" class="site-footer__legal">Privacy</a>
+        <button class="to-top" type="button" data-to-top>Back to top <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/content.js"></script>
+  <script src="../js/cms.js"></script>
+  <script src="../js/main.js"></script>
+</body>
+</html>

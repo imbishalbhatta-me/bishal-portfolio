@@ -1,0 +1,67 @@
+/* ==========================================================================
+   Bishal Bhatta — Contact page
+   Builds on css/styles.css (form fields, buttons, section heads) and
+   css/pages.css (copy button, sub-page offsets, closing email link).
+   ========================================================================== */
+
+/* Opening */
+.ct-hero { padding-top: clamp(56px, 8vw, 128px); }
+.ct-hero__title {
+  margin-top: clamp(20px, 2.6vw, 32px);
+  font-size: clamp(3rem, 9vw, 8.5rem); line-height: .9; letter-spacing: -.055em; font-weight: 800;
+}
+.ct-hero__title span { display: block; }
+.ct-hero__title span:last-child { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -.02em; color: var(--ink-2); }
+.ct-hero__lead { margin-top: clamp(24px, 3vw, 40px); font-size: var(--fs-lead); line-height: 1.6; color: var(--ink-2); max-width: 46ch; }
+
+/* Direct contact: label · value · action rows */
+.ct-direct { padding-top: clamp(56px, 7vw, 104px); }
+.ct-direct__list { margin: 0; border-bottom: 1px solid var(--line); }
+.ct-row { display: grid; gap: 8px; padding-block: 22px; border-top: 1px solid var(--line); }
+.ct-row dt { font-size: var(--fs-label); font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+.ct-row dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+.ct-row--email { padding-block: clamp(28px, 3.4vw, 44px); }
+.ct-email {
+  font-family: var(--font-serif); font-style: italic; font-weight: 500;
+  font-size: clamp(1.75rem, 4.6vw, 3.75rem); line-height: 1.05; word-break: break-word;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size .5s var(--ease);
+}
+.ct-email:hover { background-size: 100% 1px; }
+.ct-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; font-size: 1.0625rem; word-break: break-word; }
+.ct-link svg { width: 16px; height: 16px; flex: none; transition: transform .3s var(--ease); }
+.ct-link:hover svg { transform: translate(2px, -2px); }
+.ct-plain { font-weight: 600; font-size: 1.0625rem; min-height: 44px; display: inline-flex; align-items: center; }
+
+/* Form */
+.ct-form__grid { display: grid; gap: clamp(40px, 5vw, 64px); padding-top: clamp(28px, 3vw, 40px); border-top: 1px solid var(--line); }
+.ct-form__intro .section-lead { margin-top: var(--stack); }
+.ct-form .contact-form { display: grid; gap: 28px; }
+.field__top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.field__count { font-size: var(--fs-label); color: var(--muted); font-variant-numeric: tabular-nums; }
+.ct-success { display: grid; gap: 16px; justify-items: start; padding: 8px 0 0 20px; border-left: 2px solid var(--ink); }
+.ct-success__title { font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.05; letter-spacing: -.04em; font-weight: 800; outline: none; }
+.ct-success p { color: var(--ink-2); font-size: var(--fs-lead); line-height: 1.6; }
+
+/* Conversations */
+.ct-topics { border-bottom: 1px solid var(--line); }
+.ct-topic { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 6px 16px; padding-block: clamp(22px, 2.8vw, 32px); border-top: 1px solid var(--line); }
+.ct-topic__n { grid-row: span 2; font-size: var(--fs-label); font-weight: 600; letter-spacing: .14em; color: var(--muted); padding-top: .55em; font-variant-numeric: tabular-nums; }
+.ct-topic__title { font-size: var(--fs-h3); font-weight: 700; letter-spacing: -.03em; line-height: 1.15; transition: transform .5s var(--ease); }
+.ct-topic__text { color: var(--ink-2); line-height: 1.65; max-width: 56ch; }
+@media (hover: hover) {
+  .ct-topic:hover .ct-topic__title { transform: translateX(6px); }
+}
+
+/* Closing */
+.ct-close { padding-bottom: var(--section-y); }
+.ct-close__inner { display: grid; gap: 20px; justify-items: start; padding-top: clamp(28px, 3vw, 40px); border-top: 1px solid var(--line); }
+.ct-close__title { font-size: clamp(2.25rem, 5vw, 4.5rem); line-height: 1; letter-spacing: -.05em; font-weight: 800; max-width: 18ch; text-wrap: balance; }
+.ct-close__line { font-size: var(--fs-lead); color: var(--ink-2); }
+
+@media (min-width: 900px) {
+  .ct-row { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); align-items: center; column-gap: clamp(40px, 6vw, 96px); }
+  .ct-form__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(48px, 7vw, 112px); align-items: start; }
+  .ct-topic { grid-template-columns: 56px minmax(0, 5fr) minmax(0, 6fr); column-gap: clamp(32px, 4vw, 64px); align-items: baseline; }
+  .ct-topic__n { grid-row: auto; padding-top: 0; }
+}

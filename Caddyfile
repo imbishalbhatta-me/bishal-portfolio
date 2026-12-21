@@ -1,0 +1,73 @@
+# Web server config for Railway (Railpack uses this file in place of its default).
+# Serves the static site, adds security and cache headers, and sends
+# www.bishalbhatta.name.np to the main address.
+{
+	admin off
+	persist_config off
+	auto_https off
+
+	log {
+		format json
+	}
+
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+:{$PORT:80} {
+	log {
+		format json
+	}
+
+	respond /health 200
+
+	# www -> main domain (only used if the www address is added in Railway)
+	@www host www.bishalbhatta.name.np
+	redir @www https://bishalbhatta.name.np{uri} permanent
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "SAMEORIGIN"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Strict-Transport-Security "max-age=31536000"
+		# Allows Google Fonts, FormSubmit and Supabase over https; no other script sources.
+		# frame-src 'self' lets the admin show the live preview of the site.
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://formsubmit.co https://*.supabase.co wss://*.supabase.co; frame-src 'self' https://www.youtube-nocookie.com; form-action 'self' https://formsubmit.co; base-uri 'self'; object-src 'none'; frame-ancestors 'self'"
+		-Server
+	}
+
+	# Pages, styles and scripts: always check for a newer version
+	@fresh path *.html */ *.css *.js *.xml *.txt
+	header @fresh Cache-Control "no-cache"
+	# Images and downloads: keep for a week
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=604800"
+
+	# The publishing desk is never indexed
+	header /admin/* X-Robots-Tag "noindex, nofollow"
+
+	root * {{.StaticFileRoot}}
+
+	# Projects added in the admin get an address like /work/<slug>/ without a
+	# folder of their own: serve the shared case-study page for them.
+	@caseStudy {
+		path_regexp ^/work/[a-z0-9]+(-[a-z0-9]+)*/?$
+		not file {
+			try_files {path}/index.html {path}index.html
+		}
+	}
+	rewrite @caseStudy /work/project/index.html
+
+	encode zstd gzip
+
+	file_server {
+		hide .git .env* Caddyfile railway.json *.md *.sql supabase tools
+	}
+
+	handle_errors {
+		rewrite * /404.html
+		file_server
+	}
+}
