@@ -81,6 +81,7 @@
   function go(i, moveFocus) {
     var n = slides.length;
     if (!n) return;
+    var tr = slides[0].parentNode, h0 = tr.offsetHeight;
     current = ((i % n) + n) % n;
     slides.forEach(function (s, k) {
       var on = k === current;
@@ -91,7 +92,22 @@
     dots.forEach(function (d, k) {
       if (k === current) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
     });
+    if (!reduceMotion && h0) easeHeight(tr, h0);
     if (moveFocus && dots[current]) dots[current].focus({ preventScroll: true });
+  }
+  /* Phones size the card to the person shown: ease the height change instead of jumping */
+  var heightTimer = null;
+  function easeHeight(tr, h0) {
+    clearTimeout(heightTimer);
+    tr.style.transition = ''; tr.style.height = ''; tr.style.clipPath = '';
+    var h1 = tr.offsetHeight;
+    if (!(Math.abs(h1 - h0) >= 2)) return;
+    tr.style.clipPath = 'inset(-120px -60px 0 -60px)';  /* clip only the bottom: the lifted portrait stays whole */
+    tr.style.height = h0 + 'px';
+    void tr.offsetHeight;
+    tr.style.transition = 'height .5s var(--ease)';
+    tr.style.height = h1 + 'px';
+    heightTimer = setTimeout(function () { tr.style.transition = ''; tr.style.height = ''; tr.style.clipPath = ''; }, 560);
   }
 
   function render(rows) {
@@ -122,14 +138,16 @@
     stage.classList.toggle('is-single', !many);
     go(Math.min(current, slides.length - 1));
     state('ready');
+    schedule();
   }
 
-  /* Controls: buttons, dots, arrow keys, swipe. Never rotates by itself. */
+  /* Controls: buttons, dots, arrow keys, swipe. */
   stage.addEventListener('click', function (e) {
     var b = e.target.closest('[data-step], [data-go]');
     if (!b || !stage.contains(b)) return;
     if (b.hasAttribute('data-go')) go(+b.getAttribute('data-go'));
     else go(current + (+b.getAttribute('data-step')));
+    schedule();
   });
   stage.addEventListener('keydown', function (e) {
     if (slides.length < 2 || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
@@ -148,6 +166,44 @@
     touch = null;
     if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) go(current + (dx < 0 ? 1 : -1));
   }, { passive: true });
+
+  /* Gentle auto-rotation: the next person every 5 seconds, only with two or
+     more people and only while the section is on screen. Pauses while the
+     mouse is over it, while a control has keyboard focus, during a touch and
+     when the tab is hidden. Off for visitors who prefer reduced motion. */
+  var DELAY = 5000, timer = null, hovering = false, focused = false, held = false, onScreen = !('IntersectionObserver' in window);
+  function canRun() { return !reduceMotion && slides.length > 1 && onScreen && !hovering && !focused && !held && !document.hidden; }
+  function schedule(wait) {
+    clearTimeout(timer); timer = null;
+    var t = stage.querySelector('.people__track');
+    if (t && slides.length > 1) t.setAttribute('aria-live', canRun() ? 'off' : 'polite');
+    if (!canRun()) return;
+    timer = setTimeout(function () {
+      timer = null;
+      if (canRun()) go(current + 1);
+      schedule();
+    }, wait || DELAY);
+  }
+  stage.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hovering = true; schedule(); } });
+  stage.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { hovering = false; schedule(); } });
+  stage.addEventListener('focusin', function (e) {
+    var t = e.target;
+    try { focused = !!(t && t.matches && t.matches(':focus-visible')); } catch (err) { focused = true; }
+    schedule();
+  });
+  stage.addEventListener('focusout', function (e) {
+    if (!e.relatedTarget || !stage.contains(e.relatedTarget)) { focused = false; schedule(); }
+  });
+  stage.addEventListener('touchstart', function () { held = true; schedule(); }, { passive: true });
+  stage.addEventListener('touchend', function () { held = false; schedule(DELAY * 1.6); }, { passive: true });
+  stage.addEventListener('touchcancel', function () { held = false; schedule(DELAY * 1.6); }, { passive: true });
+  document.addEventListener('visibilitychange', function () { schedule(); });
+  if (!onScreen) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { onScreen = en.isIntersecting && en.intersectionRatio >= 0.35; });
+      schedule();
+    }, { threshold: [0, 0.35, 0.6] }).observe(stage);
+  }
 
   /* Published people, in the admin's order */
   function load() {
