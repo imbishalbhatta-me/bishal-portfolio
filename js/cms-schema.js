@@ -65,7 +65,7 @@ window.CMS_SCHEMA = (function () {
           ] }
         ]), settings: [{ k: 'source', label: 'What this section lists', type: 'select',
           options: [['', 'The manual list below'], ['projects', 'Published projects from Work & Projects']] }] },
-        { key: 'people', label: 'People Behind the Journey', defaultOrder: 35, fields: head(),
+        { key: 'people', label: 'People Behind the Journey', defaultOrder: 35, fields: [{ k: 'eyebrow', label: 'Small label above the heading' }].concat(head()),
           note: 'The people themselves are added, published, hidden and ordered in People Behind the Journey (admin menu). The section only appears once someone is published.' },
         { key: 'writing', label: 'Thoughts & Perspectives (featured writing)', fields: head(cta('Link')).concat([
           { k: 'items', label: 'Stories (manual list)', type: 'list', site: 'articles', titleKey: 'title', item: [
