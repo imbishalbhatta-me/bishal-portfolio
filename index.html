@@ -59,6 +59,7 @@
   <link rel="preload" as="image" href="assets/img/portrait.webp" type="image/webp">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/people.css">
+  <link rel="stylesheet" href="css/latest-notes.css">
 
   <script type="application/ld+json">
   {
@@ -286,6 +287,13 @@
           </div>
         </header>
         <div class="journal" id="article-grid"></div>
+        <div class="latest-notes" id="latest-notes" hidden>
+          <div class="latest-notes__head">
+            <h3 class="latest-notes__title" id="latest-notes-title">Latest notes</h3>
+            <a class="cta" id="latest-notes-all" href="notes/" data-route="notes"><span>View all notes</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="latest-notes__stage" id="latest-notes-stage"></div>
+        </div>
       </div>
     </section>
 
@@ -389,5 +397,6 @@
   <script src="js/cms.js"></script>
   <script src="js/main.js"></script>
   <script src="js/people.js"></script>
+  <script src="js/latest-notes.js"></script>
 </body>
 </html>
