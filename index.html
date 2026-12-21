@@ -62,6 +62,7 @@
   <link rel="stylesheet" href="css/latest-notes.css">
   <link rel="stylesheet" href="css/stories.css">
   <link rel="stylesheet" href="css/drives.css">
+  <link rel="stylesheet" href="css/about.css">
 
   <script type="application/ld+json">
   {
@@ -194,40 +195,40 @@
 
     <!-- ===================== ABOUT ===================== -->
     <section class="section about" id="about" aria-labelledby="about-title" data-section="about" data-cms-section="about">
-      <div class="container about__grid">
-        <div class="about__text">
-          <h2 class="section-title reveal" id="about-title" data-cms="about.title">A little about me.</h2>
-          <div class="about__body reveal" data-cms="about.body" data-cms-type="paras">
-            <p>I'm Bishal Bhatta, an emerging professional interested in the intersection of education, business, and innovation.</p>
-            <p>My journey has involved working with people, exploring ideas, building initiatives, and understanding how meaningful solutions take shape.</p>
-            <p>From contributing to educational initiatives to exploring business strategy and developing new ventures, I enjoy working on ideas that create opportunities and bring practical value.</p>
-          </div>
-          <blockquote class="about__belief reveal">
-            <p data-cms="about.belief">I believe meaningful work begins with curiosity, grows through action, and improves through continuous learning.</p>
-          </blockquote>
-          <div class="about__foot reveal">
-            <a class="cta" href="about/" data-route="about" data-cms-href="about.cta_link"><span data-cms="about.cta_label">More About Me</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <span class="signature" role="img" aria-label="Bishal Bhatta's signature"></span>
-          </div>
-        </div>
+      <div class="container abt">
+        <h2 class="section-title abt__title reveal" id="about-title" data-cms="about.title">A little about me.</h2>
 
-        <div class="about__visual" aria-label="Workspace photographs">
-          <figure class="about__photo about__photo--tall reveal reveal--image" data-cms-img="about.photo_1">
-            <picture>
-              <source srcset="assets/img/about-desk.webp" type="image/webp">
-              <img src="assets/img/about-desk.jpg" width="370" height="696" loading="lazy" alt="A black mug reading Dream. Plan. Build. on a desk in window light">
-            </picture>
-          </figure>
-          <div class="about__tile reveal">
-            <p class="about__tile-text" data-cms="about.tile" data-cms-type="lines">Learning as I go.<br>Building as I grow.</p>
-            <span class="about__tile-rule" aria-hidden="true"></span>
+        <figure class="abt__card reveal">
+          <div class="abt__photo" data-cms-img="about.portrait">
+            <img src="assets/img/about-portrait.webp" width="554" height="693" loading="lazy" alt="Bishal Bhatta smiling at a wooden desk, wearing a cream sweater with dark brown stripes">
           </div>
-          <figure class="about__photo about__photo--books reveal reveal--image" data-cms-img="about.photo_2">
-            <picture>
-              <source srcset="assets/img/about-books.webp" type="image/webp">
-              <img src="assets/img/about-books.jpg" width="324" height="422" loading="lazy" alt="Three stacked books titled Business Strategy, Innovation and Education">
-            </picture>
-          </figure>
+          <figcaption class="abt__caption" data-cms="about.tile" data-cms-type="lines">Learning as I go.<br>Building as I grow.</figcaption>
+        </figure>
+
+        <div class="abt__text">
+          <div class="abt__intro reveal">
+            <div class="abt__body" id="about-body" data-cms="about.body" data-cms-type="paras">
+              <p>I'm Bishal Bhatta, an emerging professional interested in the intersection of education, business, and innovation.</p>
+              <p>My journey has involved working with people, exploring ideas, building initiatives, and understanding how meaningful solutions take shape.</p>
+              <p>From contributing to educational initiatives to exploring business strategy and developing new ventures, I enjoy working on ideas that create opportunities and bring practical value.</p>
+            </div>
+            <button class="abt__toggle" type="button" aria-expanded="false" aria-controls="about-body"><span>Read more</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+
+          <div class="abt__belief reveal">
+            <blockquote>
+              <p data-cms="about.belief">I believe meaningful work begins with curiosity, grows through action, and improves through continuous learning.</p>
+            </blockquote>
+            <span class="signature abt__sign" role="img" aria-label="Bishal Bhatta's signature"></span>
+          </div>
+
+          <ul class="abt__facts reveal" aria-label="At a glance" data-cms-list="about.facts">
+            <li class="abt__fact"><span class="abt__fact-label" data-cms-item="label">Based in</span><span class="abt__fact-value" data-cms-item="value">Kathmandu, Nepal</span></li>
+            <li class="abt__fact"><span class="abt__fact-label" data-cms-item="label">Currently</span><span class="abt__fact-value" data-cms-item="value">Director&nbsp;on&nbsp;Board, Note&nbsp;Swift</span></li>
+            <li class="abt__fact"><span class="abt__fact-label" data-cms-item="label">Focus</span><span class="abt__fact-value" data-cms-item="value">Education&nbsp;· Business&nbsp;· Innovation</span></li>
+          </ul>
+
+          <a class="cta abt__cta reveal" href="about/" data-route="about" data-cms-href="about.cta_link"><span data-cms="about.cta_label">More About Me</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
       </div>
     </section>
@@ -399,6 +400,7 @@
   <script src="js/cms.js"></script>
   <script src="js/drives.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/about.js"></script>
   <script src="js/people.js"></script>
   <script src="js/latest-notes.js"></script>
 </body>

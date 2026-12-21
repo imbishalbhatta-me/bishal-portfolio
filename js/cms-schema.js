@@ -36,11 +36,11 @@ window.CMS_SCHEMA = (function () {
         ], settings: [{ k: 'image_position', label: 'Portrait focus', type: 'select', options: POS }] },
         { key: 'about', label: 'Introduction (A little about me)', fields: [
           { k: 'title', label: 'Heading' },
-          { k: 'body', label: 'Introduction', type: 'textarea', rows: 7, hint: 'Leave a blank line between paragraphs.' },
+          { k: 'body', label: 'Introduction', type: 'textarea', rows: 7, hint: 'Leave a blank line between paragraphs. The first one always shows; the rest open with Read more.' },
           { k: 'belief', label: 'Belief statement', type: 'textarea' },
           { k: 'tile', label: 'Tile text', type: 'textarea', hint: 'One line per row.' },
-          { k: 'photo_1', label: 'Tall photograph', type: 'image' },
-          { k: 'photo_2', label: 'Small photograph', type: 'image' }
+          { k: 'portrait', label: 'Photo', type: 'image', hint: 'Portrait shape (4:5) works best. Shown in its natural colours.' },
+          { k: 'facts', label: 'At a glance', type: 'list', dom: true, titleKey: 'label', item: [{ k: 'label', label: 'Label' }, { k: 'value', label: 'Fact' }] }
         ].concat(cta('Link')) },
         { key: 'drives', label: 'What drives my work', fields: head(cta('Link')).concat([
           { k: 'items', label: 'Focus areas', type: 'list', site: 'drives', titleKey: 'title', item: [
