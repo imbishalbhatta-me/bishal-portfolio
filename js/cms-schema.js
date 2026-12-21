@@ -63,6 +63,8 @@ window.CMS_SCHEMA = (function () {
           ] }
         ]), settings: [{ k: 'source', label: 'What this section lists', type: 'select',
           options: [['', 'The manual list below'], ['projects', 'Published projects from Work & Projects']] }] },
+        { key: 'people', label: 'People Behind the Journey', defaultOrder: 35, fields: head(),
+          note: 'The people themselves are added, published, hidden and ordered in People Behind the Journey (admin menu). The section only appears once someone is published.' },
         { key: 'writing', label: 'Thoughts & Perspectives (featured writing)', fields: head(cta('Link')).concat([
           { k: 'items', label: 'Stories (manual list)', type: 'list', site: 'articles', titleKey: 'title', item: [
             { k: 'category', label: 'Category' }, { k: 'title', label: 'Title' }, { k: 'text', label: 'Description', type: 'textarea' },
@@ -229,7 +231,7 @@ window.CMS_SCHEMA = (function () {
   };
 
   var nav = [
-    ['overview', 'Overview'], ['profile', 'Profile'], ['pages', 'Pages & Sections'], ['work', 'Work & Projects'],
+    ['overview', 'Overview'], ['profile', 'Profile'], ['pages', 'Pages & Sections'], ['work', 'Work & Projects'], ['people', 'People Behind the Journey'],
     ['writing', 'Writing'], ['media', 'Media Library'], ['messages', 'Messages'], ['community', 'Community'],
     ['appearance', 'Appearance'], ['settings', 'Settings']
   ];

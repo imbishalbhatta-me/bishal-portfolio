@@ -566,6 +566,100 @@ a.venture__card:active { border-color: var(--line-strong); }
   :root:not([data-theme]) a.venture__card:hover { box-shadow: none; background: var(--bg-3); }
 }
 
+/* ---------- 8b. People Behind the Journey ----------
+   One featured profile at a time, centred, using the theme tokens so it
+   follows light and dark. The people come from the admin (js/people.js);
+   the section stays hidden until at least one person is published. */
+.people:not([data-people-state="ready"]) { display: none; }
+.people__stage { --lift: 0px; }
+.people__carousel { display: grid; justify-items: center; gap: clamp(22px, 3vw, 32px); }
+.people__track { display: grid; width: 100%; max-width: 980px; }
+
+.person {
+  grid-area: 1 / 1;
+  display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 24px;
+  padding: 22px 22px 30px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  text-align: center;
+  opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s linear .5s, background-color var(--t-theme) var(--ease);
+}
+.person.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s, background-color var(--t-theme) var(--ease); }
+.people__stage.is-still .person { transition: none; transform: none; }
+/* Phones: the card fits the person shown (no empty space under a short text) */
+@media (max-width: 639px) {
+  .people__track { position: relative; }
+  .person:not(.is-active) { position: absolute; top: 0; left: 0; right: 0; }
+}
+
+.person__portrait {
+  width: 100%; max-width: 340px; aspect-ratio: 4 / 5;
+  overflow: hidden; background: var(--bg-3); border-radius: var(--radius);
+}
+.person__portrait img { width: 100%; height: 100%; object-fit: cover; filter: var(--img-filter); }
+
+.person__body { display: flex; flex-direction: column; align-items: center; max-width: 60ch; }
+.person__name { font-size: clamp(1.625rem, 2.6vw, 2.375rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.08; text-wrap: balance; }
+.person__rel {
+  margin-top: 10px;
+  font-family: var(--font-serif); font-style: italic; font-weight: 500;
+  font-size: clamp(1.25rem, 1.6vw, 1.4375rem); line-height: 1.25; color: var(--ink-2);
+}
+.person__text {
+  align-self: stretch;
+  margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line);
+  color: var(--ink-2); line-height: 1.75; max-width: 56ch; text-wrap: pretty;
+}
+.person__links { margin-top: 22px; justify-content: center; }
+
+/* Discreet navigation, outside the card: previous · dots · next */
+.people__nav { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.people__btn {
+  width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid var(--line); color: var(--ink-2);
+  transition: color .25s var(--ease), border-color .25s var(--ease);
+}
+.people__btn svg { width: 18px; height: 18px; }
+.people__btn--prev svg { transform: scaleX(-1); }
+.people__btn:focus-visible { color: var(--ink); border-color: var(--ink); }
+.people__btn:active { color: var(--ink); }
+.people__btn:focus-visible { outline-offset: 3px; border-radius: 50%; }
+.people__dots { display: flex; align-items: center; }
+.people__dot { width: 28px; height: 44px; display: grid; place-items: center; }
+.people__dot::before {
+  content: ""; width: 6px; height: 6px; border-radius: 3px; background: var(--line-strong);
+  transition: width .35s var(--ease), background-color .25s var(--ease);
+}
+@media (hover: hover) {
+  .people__btn:hover { color: var(--ink); border-color: var(--ink); }
+  .people__dot:hover::before { background: var(--ink-2); }
+}
+.people__dot[aria-current="true"]::before { width: 18px; background: var(--ink); }
+.people__dot:focus-visible { outline-offset: -6px; }
+.people__empty { text-align: center; color: var(--muted); font-size: var(--fs-small); padding: 32px 0; border: 1px dashed var(--line); border-radius: var(--radius); width: 100%; }
+
+/* Tablet and up: portrait beside the words */
+@media (min-width: 640px) {
+  .person {
+    grid-template-columns: minmax(0, 38%) minmax(0, 1fr); align-items: center; align-content: center;
+    gap: clamp(28px, 4vw, 52px); padding: clamp(24px, 3vw, 36px);
+    justify-items: stretch; text-align: left;
+  }
+  .person__portrait { max-width: none; }
+  .person__body { align-items: flex-start; justify-content: center; }
+  .person__links { justify-content: flex-start; }
+}
+
+/* Desktop: an editorial lift — the portrait rises above the card's top edge */
+@media (min-width: 900px) {
+  .people__stage { --lift: clamp(28px, 3vw, 44px); padding-top: var(--lift); }
+  .person { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(40px, 5vw, 72px); padding: 0 clamp(36px, 4.4vw, 64px) clamp(32px, 3.6vw, 48px) clamp(32px, 3.6vw, 48px); align-items: start; }
+  .person__portrait { margin-top: calc(-1 * var(--lift)); box-shadow: 0 24px 48px -36px rgba(0, 0, 0, .35); }
+  .person__body { align-self: center; padding-top: clamp(32px, 3.6vw, 48px); }
+}
+
 /* ---------- 9. Thoughts & Perspectives ---------- */
 .journal { display: grid; gap: clamp(48px, 6vw, 72px); }
 .story__inner { display: grid; gap: 22px; }

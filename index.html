@@ -256,6 +256,21 @@
       </div>
     </section>
 
+    <!-- ===================== PEOPLE BEHIND THE JOURNEY =====================
+         The people come from the admin panel (People Behind the Journey) and
+         are drawn by js/people.js. Hidden until someone is published. -->
+    <section class="section people" id="people" aria-labelledby="people-title" data-section="about" data-cms-section="people" data-people-state="loading">
+      <div class="container">
+        <header class="section-head">
+          <h2 class="section-title reveal" id="people-title" data-cms="people.title">People Behind the Journey.</h2>
+          <div class="section-head__aside reveal">
+            <p class="section-lead" data-cms="people.lead">Some journeys are never built alone. These are a few people who have been part of mine.</p>
+          </div>
+        </header>
+        <div class="people__stage reveal" id="people-carousel"></div>
+      </div>
+    </section>
+
     <!-- ===================== WRITING ===================== -->
     <section class="section writing" id="writing" aria-labelledby="writing-title" data-section="writing" data-cms-section="writing">
       <div class="container">
@@ -371,5 +386,6 @@
   <script src="js/content.js"></script>
   <script src="js/cms.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/people.js"></script>
 </body>
 </html>

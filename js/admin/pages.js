@@ -118,7 +118,7 @@
       var sec = w.sections[s.key] = w.sections[s.key] || {};
       sec.content = sec.content || {}; sec.settings = sec.settings || {};
       if (sec.visible === undefined) sec.visible = true;
-      if (sec.order == null) sec.order = i * 10;
+      if (sec.order == null) sec.order = s.defaultOrder != null ? s.defaultOrder : i * 10;
       if (!s.fixed) movable.push(s.key);
     });
     return w;
