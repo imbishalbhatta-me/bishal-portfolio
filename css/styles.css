@@ -274,37 +274,52 @@ svg use { pointer-events: none; }
 .menu-open .menu-toggle__lines span:nth-child(2) { opacity: 0; }
 .menu-open .menu-toggle__lines span:nth-child(3) { top: 6.25px; transform: rotate(-45deg); }
 
-/* Compact side drawer (phones and tablets). The header stays on top, so the
-   same button closes it; a soft scrim covers the page behind. */
+/* Compact floating panel (phones and tablets). It sits above a soft,
+   slightly blurred scrim so the page stays visible around it. */
 .menu-overlay {
-  position: fixed; inset: var(--header-h) 0 0 0; z-index: 90;
-  display: flex; justify-content: flex-end;
-  background: rgba(10, 10, 10, .32);
+  position: fixed; inset: 0; z-index: 120;
+  display: flex; align-items: center; justify-content: center;
+  padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+           max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background: rgba(10, 10, 10, .42);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
   opacity: 0; visibility: hidden;
   transition: opacity .4s var(--ease), visibility 0s linear .45s;
 }
-:root[data-theme="light"] .menu-overlay { background: rgba(25, 25, 25, .14); }
+:root[data-theme="light"] .menu-overlay { background: rgba(25, 25, 25, .18); }
 .menu-overlay[hidden] { display: flex; }
 .menu-open .menu-overlay { opacity: 1; visibility: visible; transition: opacity .4s var(--ease); }
-.menu-overlay__inner.container {
-  width: min(86vw, 380px); max-width: none; margin: 0; height: 100%;
-  padding: 12px 28px 28px;
-  background: var(--bg); border-left: 1px solid var(--line);
-  display: flex; flex-direction: column; justify-content: space-between; gap: 32px;
+.menu-overlay__inner {
+  width: min(88vw, 390px, 100%); max-height: 100%;
+  display: flex; flex-direction: column;
+  padding: clamp(14px, 2.4svh, 22px) 22px clamp(10px, 1.6svh, 16px);
+  background: var(--bg-2); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .32);
   overflow-y: auto; overscroll-behavior: contain;
-  transform: translateX(100%);
-  transition: transform .45s var(--ease);
+  opacity: 0; transform: translateX(36px);
+  transition: transform .45s var(--ease), opacity .35s var(--ease);
 }
-.menu-open .menu-overlay__inner.container { transform: none; }
-.menu-overlay__list li { border-bottom: 1px solid var(--line); }
+:root[data-theme="light"] .menu-overlay__inner { background: var(--bg); box-shadow: 0 24px 60px rgba(25, 25, 25, .12); }
+.menu-open .menu-overlay__inner { opacity: 1; transform: none; }
+
+.menu-overlay__head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding-bottom: clamp(8px, 1.4svh, 12px); border-bottom: 1px solid var(--line);
+}
+.menu-overlay__brand { font-weight: 800; font-size: .875rem; letter-spacing: .1em; white-space: nowrap; }
+.menu-overlay__actions { display: flex; align-items: center; margin-right: -10px; }
+.menu-overlay__actions .icon-btn { width: 40px; height: 40px; }
+.menu-overlay__actions .icon-btn svg { width: 18px; height: 18px; }
+
+.menu-overlay__list { padding-block: clamp(10px, 2.2svh, 22px); }
 .menu-overlay__list a {
   display: flex; align-items: center; justify-content: space-between;
-  min-height: 56px; padding-block: 12px;
-  font-size: 1.375rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.1;
+  min-height: 44px; padding-block: clamp(2px, .9svh, 8px);
+  font-size: clamp(1.5625rem, 7vw, 1.8125rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.15;
   color: var(--ink-2);
   transition: color .25s var(--ease);
 }
-:root[data-theme="light"] .menu-overlay__list a { color: var(--nav-ink); }
 .menu-overlay__list a::after {
   content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
   opacity: 0; transition: opacity .25s var(--ease);
@@ -312,12 +327,24 @@ svg use { pointer-events: none; }
 .menu-overlay__list a:hover, .menu-overlay__list a.is-active { color: var(--ink); }
 .menu-overlay__list a.is-active::after { opacity: 1; }
 .menu-overlay__foot {
-  display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
-  padding-top: 20px; border-top: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding-top: clamp(6px, 1.2svh, 10px); border-top: 1px solid var(--line);
 }
-.menu-overlay__foot .serif-note { font-size: 1.25rem; }
+.menu-overlay__foot .serif-note { font-size: 1rem; }
+.menu-overlay__foot .link-inline { font-size: .8125rem; gap: 6px; }
+.menu-overlay__foot .link-inline svg { width: 13px; height: 13px; }
 .menu-open { overflow: hidden; }
-.menu-open .site-header { background: var(--bg); }
+
+/* Short screens: tighten so everything fits without scrolling */
+@media (max-height: 600px) {
+  .menu-overlay__list a { font-size: 1.375rem; min-height: 40px; padding-block: 0; }
+  .menu-overlay__list { padding-block: 6px; }
+}
+/* Tablets: a slimmer panel, set slightly to the right */
+@media (min-width: 600px) {
+  .menu-overlay { justify-content: flex-end; padding-right: max(clamp(24px, 7vw, 72px), env(safe-area-inset-right)); }
+  .menu-overlay__inner { width: min(350px, 100%); }
+}
 
 /* ---------- 5. Hero ---------- */
 .hero {

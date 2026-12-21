@@ -109,9 +109,21 @@
     </div>
   </header>
 
-  <!-- Full-screen overlay menu -->
+  <!-- Floating menu panel -->
   <div class="menu-overlay" id="menu-overlay" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
-    <div class="container menu-overlay__inner">
+    <div class="menu-overlay__inner">
+      <div class="menu-overlay__head">
+        <span class="menu-overlay__brand">BISHAL BHATTA</span>
+        <div class="menu-overlay__actions">
+          <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+            <svg class="theme-toggle__sun" aria-hidden="true"><use href="#i-sun"/></svg>
+            <svg class="theme-toggle__moon" aria-hidden="true"><use href="#i-moon"/></svg>
+          </button>
+          <button class="icon-btn menu-close" type="button" data-menu-close aria-label="Close menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
       <nav aria-label="Menu">
         <ol class="menu-overlay__list">
           <li><a href="../" data-route="home">Home</a></li>

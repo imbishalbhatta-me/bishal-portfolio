@@ -56,12 +56,13 @@
   }
 
   /* ---------------- ThemeToggle ---------------- */
-  function ThemeToggle(btn) {
-    if (!btn) return;
+  function ThemeToggle(btns) {
+    btns = (btns || []).filter(Boolean);
+    if (!btns.length) return;
     var mql = window.matchMedia('(prefers-color-scheme: light)');
     function current() { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
     function label() {
-      btn.setAttribute('aria-label', current() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+      btns.forEach(function (b) { b.setAttribute('aria-label', current() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'); });
       var meta = $$('meta[name="theme-color"]');
       meta.forEach(function (m) { m.setAttribute('content', current() === 'dark' ? '#1A1A1A' : '#F5F2EC'); });
     }
@@ -75,7 +76,7 @@
       if (persist) { try { localStorage.setItem('bb-theme', theme); } catch (e) {} }
       label();
     }
-    btn.addEventListener('click', function () { apply(current() === 'dark' ? 'light' : 'dark', true); });
+    btns.forEach(function (b) { b.addEventListener('click', function () { apply(current() === 'dark' ? 'light' : 'dark', true); }); });
     /* Follow the system only until the visitor makes a choice. */
     var onSystem = function (e) {
       var saved = null;
@@ -105,7 +106,7 @@
     if (!toggle || !overlay) return;
     var lastFocus = null;
     function focusables() {
-      return [toggle].concat($$('a[href], button:not([disabled])', overlay));
+      return $$('a[href], button:not([disabled])', overlay).filter(function (el) { return el.offsetParent !== null; });
     }
     function open() {
       lastFocus = document.activeElement;
@@ -114,7 +115,7 @@
       requestAnimationFrame(function () { root.classList.add('menu-open'); });
       toggle.setAttribute('aria-expanded', 'true');
       toggle.setAttribute('aria-label', 'Close menu');
-      var first = $('a', overlay);
+      var first = $('.menu-overlay__list a.is-active', overlay) || $('.menu-overlay__list a', overlay);
       if (first) setTimeout(function () { first.focus({ preventScroll: true }); }, 60);
       document.addEventListener('keydown', onKey);
     }
@@ -140,7 +141,8 @@
     $$('a', overlay).forEach(function (a) {
       a.addEventListener('click', function () { close(false); });
     });
-    /* A tap on the dimmed page beside the drawer closes it */
+    $$('[data-menu-close]', overlay).forEach(function (b) { b.addEventListener('click', function () { close(); }); });
+    /* A tap on the dimmed page around the panel closes it */
     overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
     /* The drawer is for small screens; growing past it closes it */
     var wide = window.matchMedia('(min-width: 900px)');
@@ -639,7 +641,7 @@
                 VentureRow: VentureRow, asset: asset, reduceMotion: reduceMotion, $: $, $$: $$ };
   (window.BB_PAGES || []).forEach(function (fn) { fn(window.BB); });
   Routes();
-  ThemeToggle($('#theme-toggle'));
+  ThemeToggle($$('#theme-toggle, [data-theme-toggle]'));
   Header($('#site-header'));
   MenuOverlay($('#menu-toggle'), $('#menu-overlay'));
   ActiveSection();
