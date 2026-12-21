@@ -1,0 +1,111 @@
+/* Thoughts & Perspectives: homepage article cards
+   Kept in its own file (loaded after styles.css) so it only restyles the
+   article cards (#article-grid) and never touches the notes block above them
+   or any other section. Every rule is scoped to .journal.
+   Layout: the featured article is one large card across the whole row
+   (image beside the text on desktop), the other articles sit side by side
+   below it in equal-height cards. Rounded cards with a soft surface and a
+   fine border, like the People Behind the Journey card. Photos show exactly
+   as uploaded (no filter or overlay). */
+
+.writing .journal { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(16px, 2vw, 24px); align-items: stretch; }
+.writing .journal__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(16px, 2vw, 24px); align-items: stretch; }
+
+/* The card */
+.journal .story.story--featured,
+.journal .story.story--compact { padding: 0; border: 0; display: flex; }
+.journal .story .story__inner {
+  position: relative;
+  display: flex; flex-direction: column; align-items: stretch; gap: 0;
+  width: 100%; height: 100%;
+  padding: 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(25, 25, 25, .04), 0 10px 28px -22px rgba(25, 25, 25, .18);
+  color: inherit; text-decoration: none;
+  transition: transform .45s var(--ease), border-color .3s var(--ease), box-shadow .45s var(--ease), background-color var(--t-theme) var(--ease);
+}
+:root[data-theme="dark"] .journal .story .story__inner,
+:root:not([data-theme]) .journal .story .story__inner { box-shadow: none; }
+.journal a.story__inner:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* Photo: inset with its own rounded corners, natural colours */
+.journal .story .story__img { flex: none; width: 100%; overflow: hidden; border-radius: 12px; background: var(--bg-3); aspect-ratio: 16 / 10; }
+.journal .story .story__img picture { display: block; width: 100%; height: 100%; }
+.journal .story .story__img img { display: block; width: 100%; height: 100%; object-fit: cover; filter: none; opacity: 1; transform: none; transition: transform .9s var(--ease); }
+
+/* Text */
+.journal .story .story__body { flex: 1 1 auto; display: flex; flex-direction: column; padding: 18px 8px 6px; }
+.journal .story .story__cat { gap: 10px; font-size: .6875rem; letter-spacing: .2em; color: var(--muted); }
+.journal .story .story__cat span { display: none; } /* no "Featured" tag: the layout says it */
+.journal .story .story__title { margin-top: 10px; font-size: clamp(1.1875rem, 1.6vw, 1.4rem); line-height: 1.2; letter-spacing: -.03em; font-weight: 700; }
+.journal .story .story__text { margin-top: 8px; font-size: .9375rem; line-height: 1.6; color: var(--ink-2); max-width: 48ch; }
+.journal .story .story__foot { margin-top: auto; padding-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* Date · reading time, or a small muted "Coming soon" pill */
+.journal .story .story__meta { font-family: var(--font-sans); font-style: normal; font-size: .8125rem; color: var(--muted); display: inline-flex; align-items: center; gap: 10px; }
+.journal .story .story__meta--soon {
+  padding: 5px 11px 5px 10px;
+  border: 1px solid var(--line-strong); border-radius: 999px;
+  font-size: .6875rem; font-weight: 600; letter-spacing: .06em; line-height: 1.2;
+  color: var(--muted); background: transparent;
+}
+.journal .story .story__meta--soon::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); opacity: .7; margin-right: -2px; }
+
+/* Arrow (only on cards that link to an article) */
+.journal .story .story__arrow {
+  display: inline-grid; place-items: center; flex: none;
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid var(--line-strong); color: var(--ink);
+  transition: background-color .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease);
+}
+.journal .story .story__arrow svg { width: 16px; height: 16px; transition: transform .35s var(--ease); }
+
+/* Featured: bigger type */
+.journal .story--featured .story__body { padding: 22px 10px 8px; }
+.journal .story--featured .story__title { font-size: clamp(1.625rem, 3vw, 2.5rem); line-height: 1.08; letter-spacing: -.04em; font-weight: 800; }
+.journal .story--featured .story__text { font-size: var(--fs-lead); max-width: 44ch; }
+
+/* Tablets: the two other articles side by side */
+@media (min-width: 640px) {
+  .writing .journal__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .journal .story .story__inner { padding: 14px; border-radius: 20px; }
+  .journal .story .story__img { border-radius: 13px; }
+  .journal .story--featured .story__img { aspect-ratio: 16 / 9; }
+}
+
+/* Desktop: featured card across the whole row, photo beside the text */
+@media (min-width: 900px) {
+  .writing .journal { grid-template-columns: minmax(0, 1fr); }
+  .journal .story.story--featured .story__inner {
+    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: stretch; padding: 16px; border-radius: 22px;
+  }
+  .journal .story--featured .story__img { position: relative; aspect-ratio: auto; height: auto; min-height: clamp(360px, 35vw, 480px); border-radius: 14px; }
+  .journal .story--featured .story__img picture,
+  .journal .story--featured .story__img img { position: absolute; inset: 0; }
+  .journal .story--featured .story__body { padding: clamp(24px, 3vw, 44px) clamp(20px, 2.6vw, 40px) clamp(12px, 1.4vw, 18px); justify-content: center; }
+  .journal .story--featured .story__foot { margin-top: 0; padding-top: clamp(24px, 3vw, 36px); }
+  .journal .story--compact .story__inner { border-radius: 20px; }
+  .journal .story--compact .story__img { aspect-ratio: 2 / 1; }
+  .journal .story--compact .story__body { padding: 20px 10px 8px; }
+}
+
+/* Hover: the card lifts a touch and the photo zooms slightly */
+@media (hover: hover) {
+  .journal .story .story__inner:hover { border-color: var(--line-strong); }
+  .journal .story:hover .story__img img { transform: scale(1.035); }
+  .journal a.story__inner:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(25, 25, 25, .05), 0 22px 40px -26px rgba(25, 25, 25, .28); }
+  :root[data-theme="dark"] .journal a.story__inner:hover,
+  :root:not([data-theme]) .journal a.story__inner:hover { background: var(--bg-3); box-shadow: none; }
+  .journal a.story__inner:hover .story__arrow { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .journal a.story__inner:hover .story__arrow svg { transform: translateX(2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journal .story .story__inner,
+  .journal .story .story__img img { transition: none; }
+  .journal a.story__inner:hover,
+  .journal .story:hover .story__img img { transform: none; }
+}
