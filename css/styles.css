@@ -707,22 +707,29 @@ a.contact-item:hover .contact-item__value { background-size: 100% 1px; }
 }
 .closing__lead { margin-top: clamp(28px, 3.4vw, 44px); color: var(--ink-2); font-size: var(--fs-lead); font-weight: 300; }
 
-/* Footer: wordmark and statement, navigation, social icons (managed in the
-   admin panel), then a fine bottom bar with copyright, location and back to top */
-.site-footer { border-top: 1px solid var(--line); padding-block: clamp(56px, 6vw, 80px) 28px; font-size: .9375rem; }
-.site-footer__main { display: grid; gap: 40px; }
-.site-footer__brand { display: grid; gap: 18px; justify-items: start; }
-.site-footer__statement { display: grid; gap: 2px; }
-.site-footer__motto { font-weight: 800; letter-spacing: -.01em; font-size: 1.0625rem; }
-.site-footer__statement .serif-note { font-size: 1.25rem; }
-.site-footer__nav ul { display: flex; flex-wrap: wrap; gap: 0 26px; }
-.site-footer__nav a { color: var(--ink-2); display: inline-flex; min-height: 44px; align-items: center; transition: color .25s var(--ease); }
-:root[data-theme="light"] .site-footer__nav a { color: var(--nav-ink); }
-.site-footer__nav a:hover { color: var(--ink); }
-.site-footer__connect { display: grid; gap: 14px; justify-items: start; align-content: start; }
-.site-footer__mail { font-size: var(--fs-small); font-weight: 600; color: var(--ink-2); min-height: 32px; display: inline-flex; align-items: center;
-  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .45s var(--ease), color .25s var(--ease); }
-.site-footer__mail:hover { color: var(--ink); background-size: 100% 1px; }
+/* Footer: centred name and line, Pages / Connect columns, fine copyright bar.
+   Connect links come from Profile > Social links in the admin (plus email). */
+.site-footer { border-top: 1px solid var(--line); padding-block: clamp(56px, 7vw, 96px) clamp(24px, 3vw, 32px); font-size: .9375rem; text-align: center; }
+.site-footer__intro { display: grid; justify-items: center; gap: 12px; max-width: 36rem; margin-inline: auto; }
+.site-footer__brand .brand__name { font-size: 1.0625rem; letter-spacing: .14em; }
+.site-footer__tagline { color: var(--ink-2); font-size: clamp(.9375rem, 1.1vw, 1.0625rem); line-height: 1.65; max-width: 34ch; text-wrap: balance; }
+.site-footer__cols {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px clamp(12px, 5vw, 72px);
+  width: min(100%, 30rem); margin: clamp(36px, 5vw, 56px) auto 0; text-align: left;
+}
+.site-footer__col { display: grid; align-content: start; gap: 12px; justify-self: center; min-width: 0; }
+.site-footer__label { font-size: var(--fs-label); font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+.site-footer__links { display: grid; }
+.site-footer__links a {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 36px; white-space: nowrap;
+  color: var(--ink-2); font-weight: 500; transition: color .25s var(--ease);
+}
+:root[data-theme="light"] .site-footer__links a { color: var(--nav-ink); }
+.site-footer__links svg { width: 16px; height: 16px; flex: none; color: var(--muted); transition: color .25s var(--ease); }
+.site-footer__text { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; padding-bottom: 1px; transition: background-size .4s var(--ease); }
+.site-footer__links a:focus-visible, .site-footer__links a:hover { color: var(--ink); }
+.site-footer__links a:focus-visible svg, .site-footer__links a:hover svg { color: var(--ink); }
+@media (hover: hover) { .site-footer__links a:hover .site-footer__text { background-size: 100% 1px; } }
 
 .social { display: flex; flex-wrap: wrap; gap: 8px; }
 .social__link {
@@ -734,23 +741,15 @@ a.contact-item:hover .contact-item__value { background-size: 100% 1px; }
 .social__link:hover, .social__link:focus-visible { color: var(--ink); border-color: var(--ink); }
 
 .site-footer__bar {
-  margin-top: clamp(40px, 5vw, 64px); padding-top: 20px; border-top: 1px solid var(--line);
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px;
-  font-size: .8125rem; color: var(--muted);
+  margin-top: clamp(36px, 5vw, 64px); padding-top: 22px; border-top: 1px solid var(--line);
+  display: grid; justify-items: center; gap: 4px; font-size: .8125rem; color: var(--muted);
 }
-.site-footer__copy { letter-spacing: .12em; }
-.site-footer__loc { display: inline-flex; align-items: center; gap: 6px; }
-.site-footer__loc svg { width: 14px; height: 14px; }
-.site-footer__legal { display: inline-flex; align-items: center; min-height: 32px; text-decoration: underline; text-underline-offset: 3px; }
-.site-footer__legal:hover { color: var(--ink); }
-.to-top {
-  margin-left: auto; display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
-  font-size: var(--fs-label); font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-2);
-  transition: color .25s var(--ease);
-}
-.to-top svg { width: 16px; height: 16px; transform: rotate(-90deg); transition: transform .35s var(--ease); }
-.to-top:hover { color: var(--ink); }
-.to-top:hover svg { transform: rotate(-90deg) translateX(3px); }
+.site-footer__copy { letter-spacing: .03em; text-wrap: balance; }
+.site-footer__legal-links { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
+.site-footer__legal-links li + li::before { content: "\00B7"; margin-inline: 10px; color: var(--line-strong); }
+.site-footer__legal { display: inline-flex; align-items: center; min-height: 32px; color: var(--muted); text-underline-offset: 3px; transition: color .25s var(--ease); }
+.site-footer__legal:hover, .site-footer__legal:focus-visible { color: var(--ink); text-decoration: underline; }
+@media (pointer: coarse) { .site-footer__links a { min-height: 44px; } }
 
 .visually-hidden {
   position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -841,7 +840,6 @@ a.contact-item:hover .contact-item__value { background-size: 100% 1px; }
   .venture__name { font-size: var(--fs-h3); }
   .venture__cat { font-size: var(--fs-label); letter-spacing: .2em; }
 
-  .site-footer__main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 
 @media (min-width: 900px) {
@@ -876,8 +874,6 @@ a.contact-item:hover .contact-item__value { background-size: 100% 1px; }
 
   .contact__grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: start; }
 
-  .site-footer__main { grid-template-columns: minmax(0, 1.1fr) auto minmax(0, .9fr); align-items: start; gap: 48px; }
-  .site-footer__connect { justify-items: end; }
 }
 
 /* Six nav links need a little less room at the narrowest desktop sizes */

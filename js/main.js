@@ -387,6 +387,23 @@
     return 'website';
   }
   function socialSvg(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (SOCIAL_ICONS[k] || SOCIAL_ICONS.website) + '</svg>'; }
+  /* Footer "Connect" column: admin social links as icon + name, LinkedIn from
+     the profile when the admin list has none, then email. Nothing is invented. */
+  function FooterConnect(list, email) {
+    var boxes = $$('[data-footer-connect]');
+    if (!boxes.length) return;
+    var person = SITE.person || {};
+    var rows = list.map(function (s) { var k = socialPlatform(s); return { k: k, name: s.label || SOCIAL_NAMES[k] || 'Profile', url: s.url }; });
+    var hasLinkedIn = (SITE.social || []).some(function (s) { return s && socialPlatform(s) === 'linkedin'; });
+    if (!hasLinkedIn && /^https:\/\//i.test(person.linkedin || '')) rows.unshift({ k: 'linkedin', name: 'LinkedIn', url: person.linkedin });
+    var html = rows.map(function (r) {
+      return '<li><a href="' + esc(r.url) + '" target="_blank" rel="noopener me">' + socialSvg(r.k) +
+        '<span class="site-footer__text">' + esc(r.name) + '</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>';
+    }).join('');
+    if (email) html += '<li><a href="mailto:' + esc(email) + '" title="' + esc(email) + '">' + socialSvg('mail') +
+      '<span class="site-footer__text">Email</span><span class="visually-hidden"> ' + esc(email) + '</span></a></li>';
+    boxes.forEach(function (ul) { ul.innerHTML = html; });
+  }
   function Socials() {
     var list = (SITE.social || []).filter(function (s) { return s && s.visible !== false && /^https:\/\//i.test(s.url || ''); });
     var email = (SITE.person || {}).email;
@@ -397,6 +414,7 @@
           '<span class="visually-hidden">' + esc(name) + ' (opens in a new tab)</span></a></li>';
       }).join('');
     $$('[data-social]').forEach(function (ul) { ul.innerHTML = items; });
+    FooterConnect(list, email);
     $$('[data-footer-mail]').forEach(function (a) { if (email) { a.href = 'mailto:' + email; a.textContent = email; a.hidden = false; } else a.hidden = true; });
     $$('[data-footer-location]').forEach(function (el) {
       var loc = (SITE.person || {}).location;
