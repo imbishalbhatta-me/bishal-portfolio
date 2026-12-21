@@ -1,0 +1,93 @@
+# Netlify configuration for this static site (no build step).
+# The site's files (index.html, css/, js/, assets/ ...) sit at the root of the
+# repository, so that is the folder Netlify publishes. This setting overrides the
+# publish directory saved in the project settings.
+[build]
+  publish = "."
+
+# Projects added in the admin get an address like /work/<slug>/ without a folder
+# of their own: serve the shared case-study page for them. Projects that do have
+# a folder (work/note-swift/ etc.) are served as files, because this rule is not
+# forced and Netlify only applies it when no file exists at that path.
+[[redirects]]
+  from = "/work/:slug"
+  to = "/work/project/index.html"
+  status = 200
+
+# Notes, database scripts and hosting config live next to the site files but are
+# not part of the website: answer them with the 404 page.
+[[redirects]]
+  from = "/supabase/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/.git/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/README.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/BACKUP.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/CMS-SETUP.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/RAILWAY.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/Caddyfile"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/railway.json"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify.toml"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# Same security headers the site uses on Railway (see Caddyfile).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://formsubmit.co https://*.supabase.co wss://*.supabase.co; frame-src 'self' https://www.youtube-nocookie.com; form-action 'self' https://formsubmit.co; base-uri 'self'; object-src 'none'; frame-ancestors 'self'"
+
+# Images and downloads: keep for a week.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# The publishing desk is never indexed.
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
