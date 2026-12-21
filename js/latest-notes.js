@@ -2,7 +2,7 @@
    Bishal Bhatta — "Latest notes" (homepage, Thoughts & Perspectives)
    --------------------------------------------------------------------------
    Shows the 3 newest PUBLISHED notes from the Supabase table public.notes,
-   under the featured articles, one card at a time (the same card look as
+   right under the section heading (above the articles), one card at a time (the same card look as
    the Writing page's thought cards, presented like People Behind the
    Journey: arrows, dots, gentle auto-rotation). Notes are written in the
    admin panel; nothing is built in here. If no note is published, or the
