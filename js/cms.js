@@ -236,7 +236,7 @@
     if (space) css += ':root{--section-y:' + space + '}';
     var radius = { sharp: '0px', soft: '6px' }[a.radius];
     if (radius) css += ':root{--radius:' + radius + '}';
-    if (a.images === 'natural') css += ':root,:root[data-theme]{--img-filter:none}';
+    if (a.images === 'mono') css += ':root,:root[data-theme]{--img-filter:grayscale(1) contrast(1.03)}';
     if (a.nav === 'solid') css += '.site-header{background:var(--bg);border-bottom-color:var(--line)}';
     var only = a.themes === 'dark' || a.themes === 'light' ? a.themes : null;
     if (only) css += '.theme-toggle{display:none!important}';

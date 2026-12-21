@@ -301,7 +301,7 @@
     { k: 'width', label: 'Page width', type: 'select', options: [['', 'Standard (current)'], ['narrow', 'Narrower'], ['wide', 'Wider']] },
     { k: 'spacing', label: 'Space between sections', type: 'select', options: [['', 'Standard (current)'], ['compact', 'Compact'], ['spacious', 'Spacious']] },
     { k: 'radius', label: 'Corners', type: 'select', options: [['', 'Standard (current)'], ['sharp', 'Square'], ['soft', 'Slightly rounded']] },
-    { k: 'images', label: 'Photos in dark mode', type: 'select', options: [['', 'Black and white (current)'], ['natural', 'Natural colour']] },
+    { k: 'images', label: 'Photos (the hero portrait stays black and white in dark mode)', type: 'select', options: [['', 'Natural colour (current)'], ['mono', 'Black and white']] },
     { k: 'nav', label: 'Top navigation', type: 'select', options: [['', 'Transparent until scrolling (current)'], ['solid', 'Always solid']] }
   ];
   function appearance(el) {

@@ -126,11 +126,10 @@ html:has(.page-sub) { scroll-padding-top: calc(var(--header-h) + 60px); }
 }
 .org__logo { height: 44px; display: flex; align-items: center; margin-bottom: 14px; }
 .org__logo-img { height: 100%; width: auto; max-width: 190px; object-fit: contain; object-position: left center;
-  filter: grayscale(1); opacity: .9; transition: filter .4s var(--ease), opacity .4s var(--ease); }
+  filter: none; opacity: 1; }
 .org--duo .org__logo-img--dark { display: none; }
 :root[data-theme="dark"] .org--duo .org__logo-img--light { display: none; }
 :root[data-theme="dark"] .org--duo .org__logo-img--dark { display: block; }
-.org:hover .org__logo-img { filter: none; opacity: 1; }
 .org__wordmark { font-weight: 800; font-size: clamp(1.75rem, 2.6vw, 2.25rem); letter-spacing: -.045em; line-height: 1; }
 .org__wordmark span { font-weight: 500; color: var(--ink-2); letter-spacing: -.02em; }
 .org__cat {
@@ -250,7 +249,7 @@ html:has(.page-sub) { scroll-padding-top: calc(var(--header-h) + 60px); }
 }
 .lightbox__inner > * { pointer-events: auto; }
 .lightbox__figure { display: grid; gap: 14px; justify-items: center; max-height: 100%; }
-.lightbox__figure img { max-width: 100%; max-height: calc(100dvh - 160px); width: auto; height: auto; object-fit: contain; filter: grayscale(1); }
+.lightbox__figure img { max-width: 100%; max-height: calc(100dvh - 160px); width: auto; height: auto; object-fit: contain; filter: none; }
 .lightbox__caption { display: flex; gap: 18px; font-size: var(--fs-label); letter-spacing: .2em; text-transform: uppercase; font-weight: 600; color: #B3B1AC; }
 .lightbox__count { color: #8C8A86; font-variant-numeric: tabular-nums; }
 .lightbox .icon-btn { color: #ECEAE6; position: absolute; }

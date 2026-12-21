@@ -59,7 +59,7 @@
   width: 40px; height: 40px; border-radius: 50%; overflow: hidden; flex: none;
   background: var(--bg-3); display: inline-block;
 }
-.w-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; filter: grayscale(1); transform: scale(1.5); transform-origin: 50% 10%; }
+.w-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; filter: none; transform: scale(1.5); transform-origin: 50% 10%; }
 
 .w-act {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px;
@@ -227,7 +227,7 @@
 
 /* ---------- 9. Comments ---------- */
 .w-avatar--sm { width: 32px; height: 32px; display: inline-grid; place-items: center; font-weight: 700; font-size: .8125rem; color: var(--ink-2); }
-.w-avatar--sm img { transform: none; filter: grayscale(1); }
+.w-avatar--sm img { transform: none; filter: none; }
 .cmt-count { font-size: var(--fs-label); font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
 .cmt-count:empty { display: none; }
 .cmt-who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: var(--fs-small); color: var(--ink-2); margin-bottom: 8px; }
