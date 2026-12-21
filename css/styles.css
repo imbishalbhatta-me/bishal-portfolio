@@ -520,39 +520,50 @@ svg use { pointer-events: none; }
 .focus__link:hover .focus__more { color: var(--ink); }
 .focus__link:hover .focus__more svg { transform: translateX(4px); }
 
-/* ---------- 8. Where I Contribute ---------- */
-.ventures { border-bottom: 1px solid var(--line); }
-.venture { border-top: 1px solid var(--line); transition: opacity .45s var(--ease); }
-.venture__row {
-  display: grid; gap: 14px;
-  padding-block: clamp(28px, 3.6vw, 48px);
-  position: relative;
+/* ---------- 8. Where I Contribute ----------
+   One full-width card per organisation: logo | company | role & contribution.
+   Colours come from the theme tokens, so the cards follow light and dark. */
+.ventures { display: grid; gap: clamp(14px, 1.6vw, 20px); }
+.venture__card {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px;
+  padding: clamp(20px, 5vw, 28px);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: border-color .35s var(--ease), background-color var(--t-theme) var(--ease), box-shadow .35s var(--ease);
 }
-.venture__name {
-  font-size: clamp(2.4rem, 5.6vw, 4.75rem);
-  line-height: .95; letter-spacing: -.05em; font-weight: 800;
-  transition: transform .6s var(--ease);
+a.venture__card { -webkit-tap-highlight-color: transparent; }
+a.venture__card:focus-visible { outline-offset: 3px; }
+a.venture__card:active { border-color: var(--line-strong); }
+
+/* Neutral plate so every official logo keeps its own colours in both themes */
+.venture__logo {
+  width: 120px; height: 84px; padding: 12px;
+  display: grid; place-items: center;
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius);
 }
-.venture__light {
-  display: block; margin-top: 14px;
-  font-size: var(--fs-label); font-weight: 600; letter-spacing: .32em; text-transform: uppercase;
-  color: var(--ink-2);
+:root[data-theme="dark"] .venture__logo,
+:root:not([data-theme]) .venture__logo { background: var(--ink); border-color: transparent; color: var(--solid-ink); }
+.venture__logo img { width: 100%; height: 100%; object-fit: contain; }
+.venture__mark {
+  font-size: .9375rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  line-height: 1.1; text-align: center; overflow-wrap: anywhere;
 }
-.venture__meta { display: grid; gap: 6px; }
-.venture__role { font-weight: 700; font-size: 1.0625rem; letter-spacing: -.01em; }
-.venture__cat { font-size: var(--fs-label); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+
+.venture__id { display: grid; gap: 8px; align-content: center; }
+.venture__name { font-size: var(--fs-h3); font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+.venture__cat { font-size: var(--fs-label); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); font-weight: 600; line-height: 1.6; }
 .venture__cat span { margin-inline: .15em; }
-.venture__text { color: var(--ink-2); line-height: 1.6; max-width: 40ch; }
-.venture__arrow {
-  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line);
-  display: grid; place-items: center; transition: background-color .35s var(--ease), color .35s var(--ease);
-}
-.venture__arrow svg { width: 18px; height: 18px; }
-a.venture__row:hover .venture__arrow { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.venture__desc { color: var(--ink-2); font-size: var(--fs-small); line-height: 1.55; }
+
+.venture__part { display: grid; gap: 8px; align-content: center; padding-top: 20px; border-top: 1px solid var(--line); }
+.venture__role { font-weight: 700; font-size: 1.0625rem; letter-spacing: -.01em; line-height: 1.35; }
+.venture__text { color: var(--ink-2); line-height: 1.6; max-width: 56ch; }
+
 @media (hover: hover) {
-  .ventures:hover .venture { opacity: .38; }
-  .ventures .venture:hover, .ventures .venture:focus-within { opacity: 1; }
-  .venture:hover .venture__name { transform: translateX(10px); }
+  a.venture__card:hover { border-color: var(--line-strong); box-shadow: 0 14px 32px -24px rgba(0, 0, 0, .28); }
+  :root[data-theme="dark"] a.venture__card:hover,
+  :root:not([data-theme]) a.venture__card:hover { box-shadow: none; background: var(--bg-3); }
 }
 
 /* ---------- 9. Thoughts & Perspectives ---------- */
@@ -811,9 +822,10 @@ a.contact-item:hover .contact-item__value { background-size: 100% 1px; }
 
   .story--compact .story__inner { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 28px; }
 
-  .venture__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px 40px; align-items: start; }
-  .venture__name { grid-column: 1 / -1; padding-right: 64px; }
-  .venture__arrow { position: absolute; right: 0; top: clamp(28px, 3.6vw, 48px); }
+  /* Logo beside the company; role and contribution below a fine rule */
+  .venture__card { grid-template-columns: auto minmax(0, 1fr); gap: 24px 28px; align-items: center; padding: 28px 32px; }
+  .venture__logo { width: 140px; height: 96px; padding: 14px; }
+  .venture__part { grid-column: 1 / -1; }
 
   .site-footer__main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
@@ -834,10 +846,11 @@ a.contact-item:hover .contact-item__value { background-size: 100% 1px; }
   .focus:nth-child(2) { margin-top: clamp(48px, 7vw, 112px); }
   .focus__img { aspect-ratio: 4 / 3; }
 
-  /* Name | role & category | description */
-  .venture__row { grid-template-columns: minmax(0, 1.35fr) minmax(0, .8fr) minmax(0, 1fr) auto; align-items: center; gap: 40px; }
-  .venture__name { grid-column: auto; padding-right: 0; }
-  .venture__arrow { position: static; }
+  /* Logo | company | role & contribution, with fine vertical rules */
+  .venture__card { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.2fr); gap: 0; align-items: stretch; padding: clamp(24px, 2.4vw, 32px); }
+  .venture__logo { width: 168px; height: 112px; padding: 16px; align-self: center; }
+  .venture__id, .venture__part { padding: 4px 0 4px clamp(28px, 3vw, 44px); margin-left: clamp(28px, 3vw, 44px); border-left: 1px solid var(--line); border-top: 0; }
+  .venture__part { grid-column: auto; }
 
   /* Featured story left, two compact stories stacked on the right */
   .journal { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(40px, 5vw, 80px); align-items: start; }

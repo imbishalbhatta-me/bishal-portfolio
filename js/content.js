@@ -92,14 +92,19 @@ window.SITE = {
     }
   ],
 
-  /* Where I Contribute. The organisation name is the hero of each row.
-     `wordmark` + `wordmarkLight` let a name be set as "VUMO Group" with the
-     second part lighter; leave them out to show `name` as is.
-     Add `url` to make a row clickable (an arrow appears). */
+  /* Where I Contribute: one full-width card per organisation, in this order.
+     `slug` opens the existing case study at work/<slug>/ (the whole card is
+     the link). `logo` = official logo file only (logoW/logoH = its pixel size);
+     without one the name is set in type in the logo box. `descriptor` is an
+     optional short line under the category; `hidden: true` hides a card.
+     The admin can manage all of this (Pages > Home > Where I Contribute, or
+     Work & Projects when that section follows the projects). */
   projects: [
     {
       id: "note-swift",
+      slug: "note-swift",
       name: "Note Swift",
+      logo: "assets/img/logos/note-swift-mark.png", logoW: 312, logoH: 206,
       role: "Former COO & current Director",
       category: "Education | EdTech",
       text: "Contributing to educational initiatives, academic operations, team coordination, and accessible learning resources.",
@@ -107,7 +112,9 @@ window.SITE = {
     },
     {
       id: "mitra",
+      slug: "mitra-learning-solutions",
       name: "MITRA Learning Solutions",
+      logo: "assets/img/logos/mitra-logo.png", logoW: 584, logoH: 96,
       wordmark: "MITRA",
       wordmarkLight: "Learning Solutions",
       role: "Founder",
@@ -117,6 +124,7 @@ window.SITE = {
     },
     {
       id: "vumo-group",
+      slug: "vumo-group",
       name: "VUMO Group",
       wordmark: "VUMO",
       wordmarkLight: "Group",
@@ -127,6 +135,7 @@ window.SITE = {
     },
     {
       id: "offscript",
+      slug: "offscript",
       name: "OFFSCRIPT",
       role: "Founder",
       category: "Media | Business | Innovation",

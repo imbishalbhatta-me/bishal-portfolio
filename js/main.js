@@ -266,25 +266,40 @@
   }
 
   function internalHref(u) { return typeof u === 'string' && /^[a-z0-9][a-z0-9._\/?=&%#-]*$/i.test(u) && u.indexOf('..') < 0 ? asset(u) : null; }
-  function VentureRow(p) {
-    var url = isWebUrl(p.url) ? p.url : (p.internal ? internalHref(p.url) : null);
-    var ext = isWebUrl(p.url);
-    var name = p.wordmark
-      ? esc(p.wordmark) + (p.wordmarkLight ? ' <span class="venture__light">' + esc(p.wordmarkLight) + '</span>' : '')
-      : esc(p.name);
+  /* Where I Contribute: one full-width card per organisation.
+     Fields (js/content.js or the admin): name, logo (+ logoW, logoH), category,
+     descriptor, role, text, slug (opens its existing work/<slug>/ page) or url,
+     hidden. Without an official logo the name is set in type in the logo box. */
+  function VentureCard(p) {
+    var slug = typeof p.slug === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.slug) ? p.slug : null;
+    var route = (SITE.routes || {}).project || 'work/{slug}/';
+    var url = slug ? asset(route.replace('{slug}', slug))
+      : (isWebUrl(p.url) ? p.url : (p.internal ? internalHref(p.url) : null));
+    var ext = !slug && isWebUrl(p.url);
+    var logo = typeof p.logo === 'string' && /^(https:\/\/|assets\/|data:image\/)/i.test(p.logo) ? p.logo : null;
+    var name = p.name || p.wordmark || '';
+    var cats = String(p.category || '').split('|').map(function (c) { return c.trim(); }).filter(Boolean);
     var inner =
-      '<h3 class="venture__name">' + name + '</h3>' +
-      '<div class="venture__meta">' +
-        '<p class="venture__role">' + esc(p.role) + '</p>' +
-        '<p class="venture__cat">' + esc(p.category).split(' | ').join(' <span aria-hidden="true">·</span> ') + '</p>' +
-      '</div>' +
-      '<p class="venture__text">' + esc(p.text) + '</p>' +
-      (url ? '<span class="venture__arrow" aria-hidden="true">' + icon('arrow-ur') + '</span>' : '');
-    var id = p.id ? ' id="project-' + esc(p.id) + '"' : '';
+      '<span class="venture__logo' + (logo ? '' : ' venture__logo--type') + '">' +
+        (logo
+          ? '<img src="' + esc(asset(logo)) + '" alt=""' + (p.logoW && p.logoH ? ' width="' + (+p.logoW) + '" height="' + (+p.logoH) + '"' : '') + ' loading="lazy" decoding="async">'
+          : '<span class="venture__mark" aria-hidden="true">' + esc(p.wordmark || name) + '</span>') +
+      '</span>' +
+      '<span class="venture__id">' +
+        '<h3 class="venture__name">' + esc(name) + '</h3>' +
+        (cats.length ? '<span class="venture__cat">' + cats.map(esc).join(' <span aria-hidden="true">\u00b7</span> ') + '</span>' : '') +
+        (p.descriptor ? '<span class="venture__desc">' + esc(p.descriptor) + '</span>' : '') +
+      '</span>' +
+      '<span class="venture__part">' +
+        (p.role ? '<span class="venture__role">' + esc(p.role) + '</span>' : '') +
+        (p.text ? '<span class="venture__text">' + esc(p.text) + '</span>' : '') +
+      '</span>';
+    var id = p.id || slug ? ' id="project-' + esc(p.id || slug) + '"' : '';
     return '<li class="venture reveal"' + id + '>' +
       (url
-        ? '<a class="venture__row" href="' + esc(url) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + inner + '</a>'
-        : '<div class="venture__row">' + inner + '</div>') +
+        ? '<a class="venture__card" href="' + esc(url) + '"' + (slug ? ' data-route="project" data-slug="' + slug + '"' : '') +
+          (ext ? ' target="_blank" rel="noopener"' : '') + '>' + inner + '</a>'
+        : '<div class="venture__card">' + inner + '</div>') +
     '</li>';
   }
 
@@ -400,7 +415,7 @@
     if (dl) dl.innerHTML = drives.map(FocusItem).join('');
 
     var pg = $('#project-grid');
-    if (pg) pg.innerHTML = (SITE.projects || []).map(VentureRow).join('');
+    if (pg) pg.innerHTML = (SITE.projects || []).filter(function (p) { return p && p.hidden !== true; }).map(VentureCard).join('');
 
     var ag = $('#article-grid');
     var arts = SITE.articles || [];

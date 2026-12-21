@@ -56,6 +56,19 @@
     o[keys[keys.length - 1]] = val;
   }
   function clone(v) { return v == null ? v : JSON.parse(JSON.stringify(v)); }
+  /* Built-in "Where I Contribute" records: a saved list or a project without a
+     logo, profile page or anchor borrows it from the same organisation here. */
+  var BUILTIN_PROJECTS = clone(SITE.projects) || [];
+  function withBuiltin(p) {
+    if (!p || typeof p !== 'object') return p;
+    var key = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
+    var b = BUILTIN_PROJECTS.filter(function (x) {
+      return (p.slug && x.slug === p.slug) || (p.id && x.id === p.id) || (key(x.name) && key(x.name) === key(p.name));
+    })[0];
+    if (b) ['id', 'slug', 'logo', 'logoW', 'logoH'].forEach(function (k) { if (!has(p[k]) && has(b[k])) p[k] = b[k]; });
+    if (!has(p.id) && has(p.slug)) p.id = p.slug;
+    return p;
+  }
   var BASE = root.getAttribute('data-base') || '';
   function assetUrl(src) {
     if (!src) return '';
@@ -440,14 +453,19 @@
       var work = map.work && map.work.settings || {};
       if (work.source === 'projects' && (bundle.projects || []).length) {
         var routes = SITE.routes || {};
-        SITE.projects = bundle.projects.filter(function (p) { return p.featured !== false; }).map(function (p) {
+        SITE.projects = bundle.projects.filter(function (p) {
+          return p.featured !== false && !(p.content && p.content.home_hidden === true);
+        }).map(function (p) {
+          var c = p.content || {};
           return {
-            id: p.slug, name: p.title, wordmark: p.wordmark || null, wordmarkLight: p.wordmark_light || null,
-            role: p.role || p.relationship || '', category: (p.category || []).join(' | '), text: p.description || '',
+            slug: p.slug, name: p.title, wordmark: p.wordmark || null, wordmarkLight: p.wordmark_light || null, logo: p.logo || null,
+            role: p.role || p.relationship || '', category: (p.category || []).join(' | '),
+            descriptor: c.home_descriptor || '', text: c.home_text || p.description || '',
             url: (routes.project || 'work/{slug}/').replace('{slug}', p.slug), internal: true
           };
         });
       }
+      if (Array.isArray(SITE.projects)) SITE.projects = SITE.projects.map(withBuiltin);
       var wr = map.writing && map.writing.settings || {};
       if (wr.source === 'latest' && (bundle.latest_articles || []).length) {
         var list = bundle.latest_articles.slice();

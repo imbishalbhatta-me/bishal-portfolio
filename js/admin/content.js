@@ -316,6 +316,8 @@
             { k: 'relationship', label: 'My involvement, if not a formal role (optional)' },
             { k: 'headline', label: 'Headline', type: 'textarea' }, { k: 'description', label: 'Short description', type: 'textarea', max: 1000 },
             { k: 'contribution', label: 'My contribution (summary on the Work page)', type: 'textarea' },
+            { k: 'content.home_descriptor', label: 'Homepage card: short company descriptor (optional)' },
+            { k: 'content.home_text', label: 'Homepage card: my contribution (optional)', type: 'textarea', hint: 'Shown under the role in Where I Contribute. Empty = the short description.' },
             { k: 'project_status', label: 'Project status', type: 'select', options: PROJECT_STATUS },
             { k: 'start_date', label: 'Start date', type: 'date' }, { k: 'end_date', label: 'End date (if it has ended)', type: 'date' },
             { k: 'website', label: 'External website', type: 'link' }, { k: 'website_label', label: 'Website label (optional)' }
@@ -348,6 +350,7 @@
           ] },
           { label: 'Publishing', defs: [
             { k: 'featured', label: 'Featured on the Work page', type: 'bool' },
+            { k: 'content.home_hidden', label: 'Hide from the homepage (Where I Contribute)', type: 'bool', hint: 'Applies when that section lists published projects. Order follows Display order.' },
             { k: 'display_order', label: 'Display order (smaller first)', type: 'number', nullable: false },
             { k: 'published_at', label: 'Publication date (a future date schedules it)', type: 'datetime' }
           ] }

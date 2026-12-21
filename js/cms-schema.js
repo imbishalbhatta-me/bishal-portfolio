@@ -50,11 +50,16 @@ window.CMS_SCHEMA = (function () {
           ] }
         ]) },
         { key: 'work', label: 'Selected work (Where I Contribute)', fields: head(cta('Link')).concat([
-          { k: 'items', label: 'Organisations (manual list)', type: 'list', site: 'projects', titleKey: 'name', item: [
-            { k: 'name', label: 'Name' }, { k: 'wordmark', label: 'Bold part of the name (optional)' },
-            { k: 'wordmarkLight', label: 'Light part of the name (optional)' }, { k: 'role', label: 'Role' },
-            { k: 'category', label: 'Categories', hint: 'Separate with |' }, { k: 'text', label: 'Description', type: 'textarea' },
-            { k: 'url', label: 'Website (optional)', type: 'link' }
+          { k: 'items', label: 'Organisations (manual list, shown in this order)', type: 'list', site: 'projects', titleKey: 'name', item: [
+            { k: 'name', label: 'Company name' },
+            { k: 'logo', label: 'Logo (official files only)', type: 'image-src', hint: 'Without one, the name is set in type in the logo box.' },
+            { k: 'category', label: 'Industry / categories', hint: 'Separate with |' },
+            { k: 'descriptor', label: 'Short company descriptor (optional)' },
+            { k: 'role', label: 'My role / title' }, { k: 'text', label: 'My contribution', type: 'textarea' },
+            { k: 'slug', label: 'Company profile page', hint: 'The existing work/<slug>/ page the card opens, e.g. note-swift or mitra-learning-solutions' },
+            { k: 'url', label: 'Other link (only when there is no profile page)', type: 'link' },
+            { k: 'wordmark', label: 'Name shown in the logo box when there is no logo (optional)' },
+            { k: 'hidden', label: 'Hide this card on the homepage', type: 'bool' }
           ] }
         ]), settings: [{ k: 'source', label: 'What this section lists', type: 'select',
           options: [['', 'The manual list below'], ['projects', 'Published projects from Work & Projects']] }] },
