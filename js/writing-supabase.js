@@ -47,7 +47,7 @@
   }
   function mapNote(n) {
     return {
-      id: n.id, slug: n.slug, content: n.content,
+      id: n.id, slug: n.slug, title: n.title || null, content: n.content,
       image: n.image_url ? { src: n.image_url, alt: n.image_alt || '' } : null,
       category: n.categories ? n.categories.name : null, status: n.status, published_at: n.published_at,
       /* added by supabase/writing-featured-migration.sql; absent until it runs */
@@ -325,11 +325,18 @@
     load();
   }
 
+  /* A reply from the Writing page: the same comment as in the note's discussion */
+  function reply(noteId, text) {
+    return client.from('comments').insert({ note_id: noteId, user_id: user && user.id, content: text }).then(check)
+      .catch(function (err) { throw new Error(friendly(err, 'Your reply couldn\u2019t be posted. It is still here, so please try again.')); });
+  }
+
   /* ---------- boot ---------- */
   window.BB_WRITING_BACKEND = {
     listNotes: listNotes, getNote: getNote, featuredNotes: featuredNotes,
     mountEngagement: mountEngagement, mountDiscussion: mountDiscussion,
-    signIn: signIn, signOut: signOut, askToSignIn: askToSignIn
+    signIn: signIn, signOut: signOut, askToSignIn: askToSignIn,
+    reply: reply, say: announce, signedIn: function () { return !!user; }
   };
 
   var VENDOR_READY = window.supabase && window.supabase.createClient ? Promise.resolve() : loadScript(base + VENDOR);

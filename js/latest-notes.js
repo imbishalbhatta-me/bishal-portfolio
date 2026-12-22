@@ -88,7 +88,7 @@
         (avatar ? '<span class="ln-card__avatar' + (n.author_image ? ' is-photo' : '') + '" aria-hidden="true"><img src="' + esc(avatar) + '" alt="" width="40" height="40" loading="lazy" decoding="async"></span>' : '') +
         '<a class="ln-card__arrow" href="' + esc(href) + '">' + ARROW_UR + '<span class="visually-hidden">Open this note</span></a>' +
       '</header>' +
-      '<blockquote class="ln-card__text"' + (isWeb(n.source_url) ? ' cite="' + esc(n.source_url) + '"' : '') + '>' + paras(n.content) + '</blockquote>' +
+      '<blockquote class="ln-card__text"' + (isWeb(n.source_url) ? ' cite="' + esc(n.source_url) + '"' : '') + '>' + (n.title ? '<h3 class="ln-card__title">' + esc(n.title) + '</h3>' : '') + paras(n.content) + '</blockquote>' +
       '<footer class="ln-card__foot">' +
         '<p class="ln-card__by"><span class="ln-card__author">' + esc(author) + '</span>' + source + '</p>' +
         '<p class="ln-card__meta">' + (date ? '<a class="ln-card__date" href="' + esc(href) + '"><time datetime="' + esc(n.published_at) + '">' + esc(date) + '</time></a>' : '') +

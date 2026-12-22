@@ -188,7 +188,7 @@
 
     /* ---------------- Notes ---------------- */
     function noteParas(t) {
-      return String(t || '').split(/\n\s*\n/).map(function (p) { return '<p>' + autoLink(p).replace(/\n/g, '<br>') + '</p>'; }).join('');
+      return String(t || '').trim().split(/\n\s*\n/).map(function (p) { return '<p>' + autoLink(p).replace(/\n/g, '<br>') + '</p>'; }).join('');
     }
     var SITE_AUTHOR = function () { return (Wr.author || {}).name || 'Bishal Bhatta'; };
     /* A note is Bishal's own unless another author is named; a quotation
@@ -229,7 +229,7 @@
           '<p class="note__meta">' + (opts.single ? time : routeLink('note', n.slug, time, 'note__time')) +
             (n.category ? '<span>' + esc(n.category) + '</span>' : '') + '</p></div>' +
         '</header>' +
-        '<div class="note__body">' + noteParas(n.content) + '</div>' + img +
+        (n.title ? '<h2 class="note__title">' + esc(n.title) + '</h2>' : '') + '<div class="note__body">' + noteParas(n.content) + '</div>' + img +
         '<footer class="note__actions">' + Engage(n, opts.single) + ShareButton(url, isOwn(n) ? 'A note by ' + SITE_AUTHOR() : 'A note shared by ' + SITE_AUTHOR()) + '</footer>' +
       '</article>';
     }
@@ -245,7 +245,7 @@
           '<span class="thought__glyph" title="' + (own ? 'Note' : 'Quotation') + '">' + (own ? GLYPH.note : GLYPH.quote) + '</span>' +
           noteAvatar(n) + arrow +
         '</header>' +
-        '<blockquote class="thought__text"' + (n.source_url && BB.isWebUrl(n.source_url) ? ' cite="' + esc(n.source_url) + '"' : '') + '>' + noteParas(n.content) + '</blockquote>' +
+        '<blockquote class="thought__text"' + (n.source_url && BB.isWebUrl(n.source_url) ? ' cite="' + esc(n.source_url) + '"' : '') + '>' + (n.title ? '<h3 class="thought__title">' + esc(n.title) + '</h3>' : '') + noteParas(n.content) + '</blockquote>' +
         '<footer class="thought__foot">' +
           '<p class="thought__by">' + Attribution(n, true) + '</p>' +
           '<p class="thought__meta">' + routeLink('note', n.slug, timeTag(n.published_at), 'thought__date') + (n.category ? '<span>' + esc(n.category) + '</span>' : '') + '</p>' +
@@ -270,70 +270,6 @@
 
     function matches(text, q) { return !q || String(text || '').toLowerCase().indexOf(q) > -1; }
 
-    /* ---------------- /writing ---------------- */
-    /* Featured area: the primary featured article leads, the primary featured
-       note stands beside it as a thought card, and any further featured
-       articles and notes follow in their chosen order. Everything here is set
-       in the admin panel (Writing › Featured); nothing is hardcoded. */
-    var featuredIds = { article: {}, note: {} };
-    function FeatureLead(a) {
-      var hasCover = a.cover_image && a.cover_image.src;
-      return '<article class="feat__lead' + (hasCover ? ' has-cover' : '') + ' reveal">' +
-        (hasCover ? routeLink('article', a.slug, Cover(a, true), 'feat__img', ' tabindex="-1" aria-hidden="true"') : '') +
-        '<div class="feat__text">' +
-          '<p class="feat__label">Featured article</p>' + ArticleMeta(a) +
-          '<h2 class="feat__title">' + routeLink('article', a.slug, esc(a.title)) + '</h2>' +
-          (a.excerpt ? '<p class="feat__excerpt">' + esc(a.excerpt) + '</p>' : '') +
-          routeLink('article', a.slug, '<span>Read Article</span>' + icon('arrow'), 'cta') +
-        '</div>' +
-      '</article>';
-    }
-    function FeatureMini(x) {
-      if (x._kind === 'note') return ThoughtCard(x);
-      return '<article class="feat__mini reveal">' + ArticleMeta(x) +
-        '<h3 class="feat__mini-title">' + routeLink('article', x.slug, esc(x.title)) + '</h3>' +
-        (x.excerpt ? '<p class="feat__mini-text">' + esc(x.excerpt) + '</p>' : '') +
-        routeLink('article', x.slug, icon('arrow'), 'feat__mini-arrow', ' aria-label="Read ' + esc(x.title) + '"') +
-      '</article>';
-    }
-    function Featured() {
-      var el = $('#featured-area'); if (!el) return Promise.resolve();
-      return Source.featuredNotes().then(function (fn) {
-        var fa = featuredArticles();
-        fn = (fn || []).filter(isLive).sort(byFeature);
-        featuredIds = { article: {}, note: {} };
-        fa.forEach(function (a) { featuredIds.article[a.id || a.slug] = 1; });
-        fn.forEach(function (n) { featuredIds.note[n.id || n.slug] = 1; });
-        var leadA = fa[0] || null, leadN = fn[0] || null;
-        var rest = fa.slice(1).map(function (a) { a._kind = 'article'; return a; })
-          .concat(fn.slice(1).map(function (n) { n._kind = 'note'; return n; })).sort(byFeature);
-        if (!leadA && !leadN) { el.hidden = true; el.innerHTML = ''; return; }
-        el.hidden = false;
-        el.className = 'feat' + (leadA && leadN ? ' feat--pair' : ' feat--single');
-        el.innerHTML =
-          '<div class="feat__top">' + (leadA ? FeatureLead(leadA) : '') +
-            (leadN ? '<div class="feat__note"><p class="feat__label">Featured note</p>' + ThoughtCard(leadN, { lead: true }) + '</div>' : '') +
-          '</div>' +
-          (rest.length ? '<div class="feat__more"><p class="feat__label">Also featured</p><div class="feat__grid">' + rest.map(FeatureMini).join('') + '</div></div>' : '');
-      }).catch(function () { el.hidden = true; });
-    }
-
-    function NotesPreview(term) {
-      var el = $('#notes-preview'); if (!el) return Promise.resolve(0);
-      Loading(el);
-      return Source.notes({ q: term || '', limit: 12, offset: 0 }).then(function (r) {
-        /* Featured notes already sit at the top; when searching, show every match */
-        var rows = term ? r.rows : r.rows.filter(function (n) { return !featuredIds.note[n.id || n.slug]; });
-        rows = rows.slice(0, 6);
-        el.innerHTML = rows.length ? rows.map(function (n) { return ThoughtCard(n); }).join('')
-          : Empty(term ? 'No notes match that search.' : 'No notes yet. Small thoughts will start appearing here soon.');
-        return term ? r.total : rows.length;
-      }, function () {
-        el.innerHTML = Empty('The notes couldn\u2019t load just now. Please refresh in a moment.');
-        return 0;
-      }).then(function (n) { Done(el); settle(el); return n; });
-    }
-
     /* Articles: a clean editorial list (category, date, reading time, title, excerpt) */
     function ArchiveItem(a) {
       return '<article class="arc reveal">' +
@@ -344,49 +280,6 @@
         '</div>' +
         routeLink('article', a.slug, icon('arrow'), 'arc__arrow', ' tabindex="-1" aria-hidden="true"') +
       '</article>';
-    }
-
-    function Archive() {
-      var list = $('#archive-list'); if (!list) return;
-      var q = $('#archive-q'), sort = $('#archive-sort'), clear = $('#archive-clear'), chips = $('#archive-cats'), count = $('#archive-count');
-      var cat = 'All', timer, seq = 0;
-      var withNotes = !!$('#notes-preview');
-      if (chips) { chips.outerHTML = Filters('archive-cats', Wr.articleCategories || [], 'Filter articles by category'); chips = $('#archive-cats'); bindChips(chips, function (c) { cat = c; draw(); }); }
-      function draw() {
-        var term = (q && q.value || '').trim().toLowerCase();
-        var filtered = term || cat !== 'All';
-        var rows = articles.filter(function (a) {
-          /* featured articles sit at the top; a search or filter looks through everything */
-          if (!filtered && featuredIds.article[a.id || a.slug]) return false;
-          return (cat === 'All' || a.category === cat) &&
-            (matches(a.title, term) || matches(a.excerpt, term) || matches(a.subtitle, term) || matches(a.content, term) || matches((a.tags || []).join(' '), term) || matches(a.category, term));
-        });
-        if (sort && sort.value === 'oldest') rows = rows.slice().reverse();
-        if (clear) clear.hidden = !filtered;
-        list.innerHTML = rows.length ? rows.map(ArchiveItem).join('')
-          : Empty(!articles.length ? 'No articles have been published yet.'
-            : filtered ? 'No articles match that search. Try another word or clear the filters.'
-            : 'Every published article is featured above.');
-        BB.$$('.reveal', list).forEach(function (r) { r.classList.add('is-visible'); });
-        Routes();
-        var mine = ++seq;
-        var aText = rows.length + (rows.length === 1 ? ' article' : ' articles');
-        if (count) count.textContent = filtered ? aText : '';
-        if (withNotes) {
-          var noteText = function (n) { return aText + ' \u00b7 ' + n + (n === 1 ? ' note' : ' notes'); };
-          if (term !== draw.noteKey) {
-            draw.noteKey = term; draw.noteCount = null;
-            NotesPreview(term).then(function (n) {
-              if (term) draw.noteCount = n;
-              if (mine === seq && count && term) count.textContent = noteText(n);
-            });
-          } else if (term && draw.noteCount != null && count) count.textContent = noteText(draw.noteCount);
-        }
-      }
-      if (q) q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(draw, 220); });
-      if (sort) sort.addEventListener('change', draw);
-      if (clear) clear.addEventListener('click', function () { if (q) q.value = ''; cat = 'All'; if (chips) resetChips(chips); draw(); if (q) q.focus(); });
-      draw();
     }
 
     /* ---------------- /notes ---------------- */
@@ -482,7 +375,7 @@
       Source.note(slug).then(function (n) {
         Done(el);
         if (!n || !isLive(n)) { Unavailable(el, 'note'); return; }
-        var first = String(n.content).split('\n')[0];
+        var first = n.title || String(n.content).split('\n')[0];
         setMeta((first.length > 60 ? first.slice(0, 57) + '\u2026' : first) + ' \u2014 a note by Bishal Bhatta', first.slice(0, 160));
         el.innerHTML = '<nav class="crumbs" aria-label="Breadcrumb"><ol><li>' + routeLink('notes', '', 'Notes') + '</li><li><span aria-current="page">' + esc(date(n.published_at)) + '</span></li></ol></nav>' +
           '<h1 class="visually-hidden">A note by Bishal Bhatta</h1>' +
@@ -513,15 +406,18 @@
 
     function boot() {
       prepare();
-      Featured().then(function () {
-        Archive();
-        ['#featured-area', '#archive-list'].forEach(function (sel) { var el = $(sel); if (el) { Done(el); settle(el); } });
-      });
+      /* /writing itself: js/writing-books.js */
+      if ($('#b-notes') && window.BB_BOOKS) {
+        var av = (Wr.author || {}).avatar || '';
+        window.BB_BOOKS({ articles: articles, featured: featuredArticles(), Source: Source, backend: backend, byFeature: byFeature, esc: esc, md: Markdown,
+          src: src, href: href, minutes: readingTime, paras: noteParas, isOwn: isOwn, authorOf: noteAuthor, engage: Engagement,
+          avatar: !av || /portrait\.webp$/.test(av) ? 'assets/img/writing/bishal.webp' : av });
+      }
       NotesFeed(); ArticlePage(); NotePage();
       ['#article'].forEach(function (sel) { var el = $(sel); if (el) { Done(el); settle(el); } });
     }
     function failed() {
-      ['#featured-area', '#notes-preview', '#archive-list', '#notes-feed', '#article', '#note'].forEach(function (sel) {
+      ['#b-notes', '#notes-feed', '#article', '#note'].forEach(function (sel) {
         var el = $(sel); if (el) { Done(el); el.innerHTML = Empty('Writing couldn\u2019t load just now. Please refresh the page in a moment.'); }
       });
     }
@@ -531,7 +427,7 @@
 
     var ready = window.BB_WRITING_READY;
     if (ready && typeof ready.then === 'function') {
-      ['#archive-list', '#article'].forEach(function (sel) { Loading($(sel)); });
+      ['#article'].forEach(function (sel) { Loading($(sel)); });
       ready.then(boot, failed);
     } else {
       boot();

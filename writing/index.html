@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Writing — Bishal Bhatta | Ideas & perspectives</title>
-  <meta name="claude:search" content="The Writing page of Bishal Bhatta's portfolio: a featured latest article, a preview of his latest short notes, and a searchable, filterable archive of all published articles. Monochrome editorial design in light and dark themes.">
+  <meta name="claude:search" content="The Writing page of Bishal Bhatta's portfolio: short notes to like and reply to, a featured article that lies open like a magazine, and the other articles as books that open and turn their pages. Monochrome editorial design in light and dark themes.">
   <meta name="description" content="Articles and short notes by Bishal Bhatta on education, entrepreneurship, innovation and the lessons along the way.">
   <meta name="author" content="Bishal Bhatta">
   <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)">
@@ -49,6 +49,7 @@
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="stylesheet" href="../css/pages.css">
   <link rel="stylesheet" href="../css/writing.css">
+  <link rel="stylesheet" href="../css/writing-books.css">
 </head>
 <body class="page-sub">
   <!-- Opening loader: typography reveal (first page of a visit only; see css/styles.css) -->
@@ -142,53 +143,30 @@
 
   <main id="main">
 
-    <!-- ===================== IDEAS & PERSPECTIVES: FEATURED ===================== -->
-    <section class="w-hero" aria-labelledby="writing-title" data-cms-section="featured" data-cms-fixed>
-      <div class="container">
-        <h1 class="w-hero__title" id="writing-title" data-cms="featured.title" data-cms-type="inline">Ideas &amp; Perspectives</h1>
-        <div class="feat" id="featured-area" aria-label="Featured writing and notes"></div>
-      </div>
-    </section>
-
-    <!-- ===================== ARTICLES & WRITINGS ===================== -->
-    <section class="section" id="explore" aria-labelledby="explore-title" data-cms-section="explore">
-      <div class="container">
-        <header class="section-head">
-          <h2 class="section-title reveal" id="explore-title" data-cms="explore.title">Articles &amp; writings.</h2>
-          <div class="section-head__aside reveal">
-            <p class="section-lead" data-cms="explore.lead">Articles, ideas and perspectives worth spending a little more time with.</p>
-          </div>
-        </header>
-        <div class="w-tools reveal">
-          <label class="w-search">
-            <svg aria-hidden="true"><use href="#i-search"/></svg>
-            <span class="visually-hidden">Search articles and notes</span>
-            <input id="archive-q" type="search" placeholder="Search articles and notes" autocomplete="off">
-          </label>
-          <label class="w-sort"><span class="visually-hidden">Sort</span>
-            <select id="archive-sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select>
-          </label>
-          <p class="w-count" id="archive-count" aria-live="polite"></p>
-          <button class="w-clear" type="button" id="archive-clear" hidden>Clear filters</button>
+    <!-- ===================== NOTES (js/writing-books.js) ===================== -->
+    <section class="wb b-notes" id="notes" aria-labelledby="notes-title" data-cms-section="notes" data-cms-fixed>
+      <div class="container b-nt">
+        <div class="b-txt">
+          <h1 id="notes-title" data-cms="notes.heading" data-cms-type="inline">Small thoughts. <em>Open conversations.</em></h1>
+          <p class="b-lead" data-cms="notes.lead">Not everything needs to become an article. Some thoughts are worth sharing as they come.</p>
+          <form class="b-reply" id="b-reply" hidden>
+            <label for="b-text">What’s your take?</label>
+            <div class="b-box"><textarea id="b-text" maxlength="1000" placeholder="Reply to this note"></textarea><button class="b-send" aria-label="Send your reply"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></div>
+            <a class="b-conv" id="b-conv" href="../notes/" hidden></a>
+          </form>
         </div>
-        <div id="archive-cats"></div>
-        <div class="archive archive--list" id="archive-list"></div>
+        <div class="b-stack" id="b-notes"><i class="b-pl"></i><i class="b-pl"></i><i class="b-pl"></i></div>
       </div>
     </section>
 
-    <!-- ===================== NOTES ===================== -->
-    <section class="section" id="notes" aria-labelledby="notes-title" data-cms-section="notes">
-      <div class="container">
-        <header class="section-head">
-          <h2 class="section-title reveal" id="notes-title" data-cms="notes.title">Notes.</h2>
-          <div class="section-head__aside reveal">
-            <p class="w-tagline" data-cms="notes.tagline">Small thoughts. Open conversations.</p>
-            <p class="section-lead" data-cms="notes.lead">Not everything needs to become an article. Some thoughts are worth sharing as they come.</p>
-          </div>
-        </header>
-        <div class="thoughts" id="notes-preview"></div>
-        <div class="w-more reveal"><a href="../notes/" data-route="notes" class="cta" data-cms-href="notes.cta_link"><span data-cms="notes.cta_label">Explore All Notes</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
-      </div>
+    <!-- ===================== FEATURED ARTICLES ===================== -->
+    <section class="wb b-featured" id="b-featured" aria-label="Featured articles" data-cms-section="featured" data-cms-fixed hidden><div class="container b-mount"></div></section>
+
+    <!-- ===================== MORE TO READ ===================== -->
+    <section class="wb b-more" id="explore" aria-labelledby="explore-title" data-cms-section="explore" data-cms-fixed hidden>
+      <h2 class="b-mast" id="explore-title" data-cms="explore.heading" data-cms-type="inline">More <em>to read.</em></h2>
+      <div class="b-shelf" id="b-shelf"></div>
+      <div class="b-ds" id="b-dots"></div>
     </section>
 
     <!-- ===================== CLOSING ===================== -->
@@ -244,6 +222,7 @@
   <script src="../js/content-writing.js"></script>
   <script src="../js/cms.js"></script>
   <script src="../js/writing-supabase.js"></script>
+  <script src="../js/writing-books.js"></script>
   <script src="../js/writing.js"></script>
   <script src="../js/main.js"></script>
 </body>

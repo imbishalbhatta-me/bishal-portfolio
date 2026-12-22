@@ -171,13 +171,11 @@ window.CMS_SCHEMA = (function () {
     writing: {
       title: 'Writing', path: 'writing/',
       sections: [
-        { key: 'featured', label: 'Ideas & Perspectives (featured)', fixed: true, fields: [
-          { k: 'title', label: 'Heading', hint: 'Wrap words in *stars* for italics.' }
-        ], note: 'Featured articles and notes are chosen and ordered in Writing \u203a Featured.' },
-        { key: 'notes', label: 'Notes preview', fields: [
-          { k: 'title', label: 'Heading' }, { k: 'tagline', label: 'Tagline' }, { k: 'lead', label: 'Supporting text', type: 'textarea' }
-        ].concat(cta('Link')) },
-        { key: 'explore', label: 'Articles & writings', fields: head() },
+        { key: 'notes', label: 'Notes (top of the page)', fixed: true, fields: [
+          { k: 'heading', label: 'Heading', hint: 'Wrap words in *stars* for the thin second line.' }, { k: 'lead', label: 'Supporting text', type: 'textarea' }
+        ], note: 'The newest notes appear here. Notes marked as featured come first.' },
+        { key: 'featured', label: 'Featured articles (magazine)', fixed: true, fields: [], note: 'Chosen and ordered in Writing \u203a Featured. With two or more, the magazine turns between them.' },
+        { key: 'explore', label: 'More to read (books)', fixed: true, fields: [{ k: 'heading', label: 'Heading', hint: 'Wrap words in *stars* for the thin part.' }] },
         { key: 'closing', label: 'Closing section', fixed: true, fields: [
           { k: 'title', label: 'Heading', hint: 'Wrap words in *stars* for italics.' }, { k: 'text', label: 'Text', type: 'textarea' }
         ].concat(cta('Link')) }

@@ -153,28 +153,28 @@ window.SITE = {
      only when the article is actually published. */
   articles: [
     {
-      category: "Business",
-      title: "What Nepal\u2019s Startups Can Teach Us",
-      text: "Key lessons from the new wave of Nepali entrepreneurship.",
-      image: "assets/img/article-1",
-      alt: "A laptop and a mug reading Dream. Plan. Build. on a sunlit desk",
-      url: null, date: null, readTime: null
+      category: "Personal Reflections",
+      title: "Where You Start Shouldn\u2019t Decide How Far You Can Go",
+      text: "I come from a small village in Sudurpashchim, Nepal.",
+      image: "assets/img/writing/where-you-start.webp",
+      alt: "A young person looking over a town towards snowy mountains at sunset",
+      url: "writing/article/?a=where-you-start-shouldnt-decide-how-far-you-can-go", internal: true, date: null, readTime: "3 min read"
     },
     {
-      category: "Education",
-      title: "Are Students Really Wanting It?",
-      text: "A closer look at today\u2019s learners.",
-      image: "assets/img/article-2",
-      alt: "An empty classroom with rows of desks facing a whiteboard",
-      url: null, date: null, readTime: null
+      category: "Education & Learning",
+      title: "Are Students Really Not Interested in Learning?",
+      text: "What if the problem isn\u2019t always the student?",
+      image: "assets/img/writing/learning.webp",
+      alt: "A student in a classroom, facing a chalkboard",
+      url: "writing/article/?a=are-students-really-not-interested-in-learning", internal: true, date: null, readTime: "3 min read"
     },
     {
-      category: "Innovation",
-      title: "Building a Practical STEM Ecosystem",
-      text: "From curiosity to creation.",
-      image: "assets/img/article-3",
-      alt: "A robotics kit car with wires and sensors on a dark surface",
-      url: null, date: null, readTime: null
+      category: "Innovation & Technology",
+      title: "Sometimes You Just Have to Start Building",
+      text: "An idea can feel incredibly clear in your head until you actually try to build it.",
+      image: "assets/img/writing/start-building.webp",
+      alt: "A young person at a desk putting together a small robotics car",
+      url: "writing/article/?a=sometimes-you-just-have-to-start-building", internal: true, date: null, readTime: "3 min read"
     }
   ]
 };

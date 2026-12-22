@@ -423,7 +423,7 @@
      has run, the new fields are left out of saves so nothing else breaks. */
   var featureReady = null;
   function probeFeatured() {
-    if (!featureReady) featureReady = A.db.from('notes').select('id, featured, featured_order, featured_primary, author_name, source').limit(1)
+    if (!featureReady) featureReady = A.db.from('notes').select('id, title, featured, featured_order, featured_primary, author_name, source').limit(1)
       .then(function (r) { return !r.error; }, function () { return false; });
     return featureReady;
   }
@@ -649,7 +649,7 @@
         });
       },
       row: function (n) {
-        return '<tr><td class="a-clip"><a href="#/writing/notes/' + n.id + '">' + esc(n.content.slice(0, 110)) + '</a>' + (n.featured ? ' <span class="a-pill">Featured</span>' : '') + (n.author_name ? ' <span class="a-small a-muted">\u2014 ' + esc(n.author_name) + '</span>' : '') + '</td><td>' + A.pill(A.statusOf(n)) + '</td>' +
+        return '<tr><td class="a-clip"><a href="#/writing/notes/' + n.id + '">' + esc((n.title || n.content).slice(0, 110)) + '</a>' + (n.featured ? ' <span class="a-pill">Featured</span>' : '') + (n.author_name ? ' <span class="a-small a-muted">\u2014 ' + esc(n.author_name) + '</span>' : '') + '</td><td>' + A.pill(A.statusOf(n)) + '</td>' +
           '<td class="a-hide-sm a-small">' + esc(A.date(n.published_at, true)) + '</td><td>' + n._likes + '</td><td>' + n._comments + '</td><td class="a-hide-sm">' + n._replies + '</td>' +
           '<td><a class="a-btn a-btn--sm" href="#/writing/notes/' + n.id + '">Edit</a></td></tr>';
       }
@@ -664,7 +664,7 @@
     var engagement = '';
     EntityEditor(el, {
       table: 'notes', type: 'note', id: id, label: 'the note', listHash: '#/writing/notes', autosave: true,
-      titleOf: function (w) { return w && w.content ? w.content.slice(0, 40) : ''; },
+      titleOf: function (w) { return w && (w.title || w.content) ? (w.title || w.content).slice(0, 40) : ''; },
       blank: function () { return { content: '', slug: '', status: 'draft' }; },
       afterLoad: function (w, row) {
         if (!row) return Promise.all([loadCats(), ready()]);
@@ -677,6 +677,8 @@
       banner: function () { return (FEATURE_OK ? '' : MIGRATION_NOTE) + engagement; },
       tabs: function () {
         return [{ label: 'Note', defs: [
+          { k: 'title', label: 'Title (optional)', max: 120, hint: 'Shown large on the card.' },
+          { k: 'author_image', label: 'Picture at the top left of the card (optional)', type: 'image-src', hint: 'Choose a different picture for this note. Leave empty to use your usual one.' },
           { k: 'content', label: 'Note', type: 'textarea', rows: 9, max: 5000, hint: 'Plain text. A blank line starts a new paragraph; links are detected automatically. Up to 5,000 characters.' },
           { k: 'image_url', label: 'Image (optional)', type: 'image-src' }, { k: 'image_alt', label: 'Image description (alt text)', max: 300 },
           { k: 'category_id', label: 'Category', type: 'select', options: catOptions('note') },
@@ -684,19 +686,18 @@
           { k: 'published_at', label: 'Publication date (a future date schedules it)', type: 'datetime' }
         ] }, { label: 'Author & source', defs: [
           { k: 'author_name', label: 'Author', max: 120, placeholder: 'Bishal Bhatta', hint: 'Leave empty for your own notes. For a quotation, the name of the person quoted.' },
-          { k: 'author_image', label: 'Author image (optional)', type: 'image-src', hint: 'Your own notes use your profile picture. For someone else, add their photo only when it is appropriate and you may use it; otherwise leave empty.' },
           { k: 'source', label: 'Attribution / source (optional)', max: 200, hint: 'For example a book, talk, interview or article title.' },
           { k: 'source_url', label: 'Link to the source (optional)', type: 'link' }
         ] }, { label: 'Featuring', defs: [
           { k: 'featured', label: 'Featured at the top of Writing', type: 'bool' },
-          { k: 'featured_primary', label: 'Primary featured note (shown beside the lead article)', type: 'bool', hint: 'Only one note can be primary; choosing this one replaces the previous primary.' },
+          { k: 'featured_primary', label: 'Show this note first', type: 'bool', hint: 'Only one note can be primary; choosing this one replaces the previous primary.' },
           { k: 'featured_order', label: 'Featured order (smaller first)', type: 'number', min: 0, maxn: 9999 }
         ] }];
       },
       onField: function (f, w) {
         if (f.k === 'content' && !id && !w._slugTouched) {
           w.slug = A.slugify(String(w.content || '').split(/\s+/).slice(0, 6).join(' ')) + '-' + (w._suffix || (w._suffix = Math.random().toString(36).slice(2, 7)));
-          var s = document.querySelector('[data-panel="0"] [data-fi="4"] input'); if (s) s.value = w.slug;
+          var s = document.querySelector('[data-panel="0"] [data-fi="6"] input'); if (s) s.value = w.slug;
         }
         if (f.k === 'slug') w._slugTouched = true;
       },
@@ -712,6 +713,7 @@
         var row = { content: String(w.content || '').trim(), slug: w.slug, image_url: w.image_url || null, image_alt: w.image_alt || null,
           category_id: w.category_id ? +w.category_id : null, published_at: w.published_at || null };
         if (FEATURE_OK) {
+          row.title = w.title ? String(w.title).trim() : null;
           row.author_name = w.author_name ? String(w.author_name).trim() : null; row.author_image = w.author_image || null;
           row.source = w.source ? String(w.source).trim() : null; row.source_url = w.source_url || null;
           row.featured = !!(w.featured || w.featured_primary); row.featured_primary = !!w.featured_primary;
@@ -726,7 +728,7 @@
         bundle: function (w, base) {
           var b = A.clone(base) || {};
           var now = new Date().toISOString();
-          b.preview_writing = { note: { id: w.id || '00000000-0000-0000-0000-000000000000', slug: w.slug || 'preview', content: w.content || ' ',
+          b.preview_writing = { note: { id: w.id || '00000000-0000-0000-0000-000000000000', slug: w.slug || 'preview', title: w.title || null, content: w.content || ' ',
             image: w.image_url ? { src: w.image_url, alt: w.image_alt || '' } : null, category: catName(w.category_id), status: 'published',
             published_at: w.published_at && w.published_at < now ? w.published_at : now,
             author_name: w.author_name || null, author_image: w.author_image || null, source: w.source || null, source_url: w.source_url || null } };
@@ -742,12 +744,12 @@
      use, so there is one source of truth. */
   function featuredManager(el) {
     A.crumbs([['Writing', '#/writing'], ['Featured']]);
-    el.innerHTML = '<div class="a-page-head"><div><h1 class="a-h1">Writing</h1><p class="a-lead">Choose what appears in \u201cIdeas &amp; Perspectives\u201d at the top of the Writing page. The primary article is the large lead story, the primary note sits beside it, and the rest appear under \u201cAlso featured\u201d in this order.</p></div></div>' +
+    el.innerHTML = '<div class="a-page-head"><div><h1 class="a-h1">Writing</h1><p class="a-lead">Featured articles lie open in the magazine on the Writing page, the primary one first. Featured notes come first in the note cards.</p></div></div>' +
       writingTabs('featured') + '<div data-feat class="a-grid-2"><p class="a-muted">Loading\u2026</p></div>';
     var box = A.$('[data-feat]', el);
     var KINDS = [
       { table: 'articles', label: 'Articles', one: 'article', cols: 'id, title, status, published_at, featured, featured_primary, featured_order', name: function (r) { return r.title || 'Untitled'; }, href: '#/writing/articles/' },
-      { table: 'notes', label: 'Notes', one: 'note', cols: 'id, content, author_name, status, published_at, featured, featured_primary, featured_order', name: function (r) { var t = String(r.content || '').replace(/\s+/g, ' ').trim(); return (t.length > 90 ? t.slice(0, 89) + '\u2026' : t) + (r.author_name ? ' \u2014 ' + r.author_name : ''); }, href: '#/writing/notes/' }
+      { table: 'notes', label: 'Notes', one: 'note', cols: 'id, title, content, author_name, status, published_at, featured, featured_primary, featured_order', name: function (r) { var t = String(r.title || r.content || '').replace(/\s+/g, ' ').trim(); return (t.length > 90 ? t.slice(0, 89) + '\u2026' : t) + (r.author_name ? ' \u2014 ' + r.author_name : ''); }, href: '#/writing/notes/' }
     ];
     var data = {};
     function sortFeat(a, b) {
