@@ -25,7 +25,7 @@
 
   /* What drives my work: the panels arrive one after another */
   .js .drv.reveal { opacity: 1; transform: none; }
-  .js .drv__item { transition: flex-grow .75s var(--drv-ease), opacity .7s ease-out var(--wait, 0s), transform .85s var(--in) var(--wait, 0s); }
+  .js .drv__item { transition: opacity .7s ease-out var(--wait, 0s), transform .85s var(--in) var(--wait, 0s); }
   .js .drv__item:nth-child(2) { --wait: .1s; }
   .js .drv__item:nth-child(3) { --wait: .2s; }
   .js .drv.reveal:not(.is-visible) .drv__item { opacity: 0; transform: translateY(var(--rise)); }
@@ -38,4 +38,12 @@
   .js .connect.reveal:not(.is-visible) .contact-list li { opacity: 0; transform: translateY(12px); }
 
   @media (min-width: 900px) { .js { --rise: 32px; } }
+}
+
+/* Phones and tablets: one calm, equal distance between all homepage sections */
+@media (max-width: 899px) {
+  :root { --section-y: clamp(56px, 9vw, 80px); --head-gap: clamp(28px, 5vw, 44px); --stack: 16px; }
+  .section-head { padding-top: 24px; }
+  .people .section-head { margin-bottom: var(--head-gap); }
+  .section.contact { padding-bottom: var(--section-y); }
 }

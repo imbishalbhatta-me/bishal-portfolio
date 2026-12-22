@@ -72,22 +72,22 @@ window.SITE = {
     {
       title: "Education & Learning",
       text: "Making learning more accessible, practical, and meaningful.",
-      image: "assets/img/drive-1",
-      alt: "A teacher guiding students around a table of laptops in a classroom",
+      image: "assets/img/drives-education.webp",
+      alt: "Three students working together with a laptop and notes",
       href: "#project-note-swift"
     },
     {
       title: "Business & Entrepreneurship",
       text: "Exploring business models, strategy, and opportunities.",
-      image: "assets/img/drive-2",
-      alt: "A presenter walking a team through a growth chart in a meeting room",
+      image: "assets/img/drives-business.webp",
+      alt: "A presenter talking a team through a sales chart in a meeting room",
       href: "#project-vumo-group"
     },
     {
       title: "Innovation & Technology",
       text: "Turning ideas into practical initiatives and real-world solutions.",
-      image: "assets/img/drive-3",
-      alt: "A small hand-built robot car with exposed wiring on a lab desk",
+      image: "assets/img/drives-innovation.webp",
+      alt: "Three children building a small robot car with exposed wiring",
       href: "#project-mitra"
     }
   ],

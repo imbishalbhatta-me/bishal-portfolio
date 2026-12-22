@@ -3,61 +3,52 @@
    Only this section's rules live here (classes drv-*), so other sections'
    styles are never touched. Content: SITE.drives (js/content.js or the admin).
    Phones/tablets: three stacked rounded panels; the open one is a tall photo
-   with its text, the others are slim strips with their title. Tap to switch.
-   Desktop (900px+): three panels side by side; the open one widens, the
-   others narrow to strips with an upright title. Hover, focus or tap switches.
+   with its text, the others are slim strips with their title.
+   Desktop (900px+): three panels side by side; the open one is wide, the
+   others narrow with an upright title.
+   js/drives.js moves the panels with transforms only. Every panel keeps its
+   open size (--drv-full) and is cut to a strip, so nothing is ever resized.
    Photos keep their natural colour; a soft scrim sits behind the text only.
    ========================================================================== */
 .drv {
-  --drv-ease: cubic-bezier(.65, 0, .25, 1);
+  --drv-ease: cubic-bezier(.45, .05, .15, 1);
   --drv-strip: 76px;
+  --drv-gap: 10px;
+  --drv-radius: 18px;
   --drv-ink: #F5F2EC;
-  list-style: none; margin: 0; padding: 0;
-  display: flex; flex-direction: column; gap: 10px;
+  position: relative; list-style: none; margin: 0; padding: 0;
   height: clamp(560px, calc(100vw + 230px), 700px);
 }
-.drv__item {
-  position: relative; min-width: 0; min-height: 0;
-  flex: 0 0 var(--drv-strip);
-  transition: flex-grow .75s var(--drv-ease);
+.drv__item { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.drv__link, .drv__win, .drv__in {
+  position: absolute; top: 0; left: 0; display: block; width: 100%; height: var(--drv-full, 100%);
+  will-change: transform;
 }
-.drv__item.is-active { flex-grow: 1; }
-
-.drv__link {
-  position: absolute; inset: 0; display: block; overflow: hidden; isolation: isolate;
-  border-radius: 18px;
-  background: var(--bg-2);
-  color: var(--drv-ink);
-  -webkit-tap-highlight-color: transparent;
-}
-.drv__link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.drv__link, .drv__win { overflow: hidden; border-radius: var(--drv-radius); }
+.drv__link { color: var(--drv-ink); outline: 0; -webkit-tap-highlight-color: transparent; }
+.drv__win { background: var(--bg-2); pointer-events: auto; }
 
 /* Photo: full bleed, natural colour */
-.drv__img { position: absolute; inset: 0; margin: 0; z-index: 0; }
+.drv__img { position: absolute; inset: 0; margin: 0; will-change: transform; }
 .drv__img picture, .drv__img img { display: block; width: 100%; height: 100%; max-width: none; }
-.drv__img img {
-  object-fit: cover; object-position: center 35%;
-  filter: var(--img-filter);
-  transform: scale(1.08);
-  transition: transform 1.2s var(--drv-ease);
-}
-.drv__item.is-active .drv__img img { transform: scale(1); }
+.drv__img img { object-fit: cover; object-position: center 35%; filter: var(--img-filter); --focus: .27; }   /* --focus: which part a closed strip shows, 0 = top or left, 1 = bottom or right */
 
 /* Scrims: behind the strip title, and behind the open panel's text */
-.drv__link::before,
-.drv__link::after {
+.drv__in::before,
+.drv__in::after {
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   transition: opacity .6s var(--drv-ease);
 }
-.drv__link::before {
+.drv__in::before {
   background: linear-gradient(90deg, rgba(14, 14, 14, .66) 0%, rgba(14, 14, 14, .42) 60%, rgba(14, 14, 14, .2) 100%);
 }
-.drv__link::after {
-  background: linear-gradient(0deg, rgba(12, 12, 12, .8) 0%, rgba(12, 12, 12, .5) 30%, rgba(12, 12, 12, 0) 62%);
+.drv__in::after {
+  background: linear-gradient(0deg, rgba(12, 12, 12, .84) 0%, rgba(12, 12, 12, .62) 38%, rgba(12, 12, 12, 0) 78%);
   opacity: 0;
 }
-.drv__item.is-active .drv__link::before { opacity: 0; }
-.drv__item.is-active .drv__link::after { opacity: 1; }
+.drv__item.is-active .drv__in::before { opacity: 0; }
+.drv__item.is-active .drv__in::after { opacity: 1; }
+.drv__link:focus-visible .drv__in::after { box-shadow: inset 0 0 0 3px var(--drv-ink); border-radius: var(--drv-radius); }
 
 /* Strip title (closed panels) */
 .drv__tab {
@@ -67,20 +58,20 @@
   font-size: 1.0625rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   text-shadow: 0 1px 12px rgba(0, 0, 0, .35);
-  transition: opacity .35s var(--drv-ease) .2s;
+  transition: opacity .4s ease-out .3s;
 }
-.drv__item.is-active .drv__tab { opacity: 0; transition-delay: 0s; }
+.drv__item.is-active .drv__tab { opacity: 0; transition: opacity .2s ease-out; }
 
-/* Open panel text */
+/* Open panel text: leaves first, arrives once there is room for it */
 .drv__body {
   position: absolute; z-index: 2; left: 20px; right: 20px; bottom: 22px;
   display: grid; gap: 10px; justify-items: start;
   opacity: 0; transform: translateY(14px); visibility: hidden;
-  transition: opacity .25s var(--drv-ease), transform .25s var(--drv-ease), visibility 0s linear .25s;
+  transition: opacity .16s ease-out, transform 0s .16s, visibility 0s .16s;
 }
 .drv__item.is-active .drv__body {
   opacity: 1; transform: none; visibility: visible;
-  transition: opacity .6s var(--drv-ease) .3s, transform .7s var(--drv-ease) .3s, visibility 0s;
+  transition: opacity .45s ease-out .38s, transform .6s cubic-bezier(.2, .7, .2, 1) .38s, visibility 0s .38s;
 }
 .drv__title {
   font-size: clamp(1.625rem, 6.6vw, 2.125rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.08;
@@ -99,7 +90,6 @@
 .drv__more svg { width: 16px; height: 16px; transition: transform .35s var(--drv-ease); }
 
 @media (hover: hover) {
-  .drv__item.is-active .drv__link:hover .drv__img img { transform: scale(1.03); }
   .drv__link:hover .drv__more { border-bottom-color: var(--drv-ink); }
   .drv__link:hover .drv__more svg { transform: translateX(4px); }
 }
@@ -110,18 +100,21 @@
   .drv__body { left: 28px; right: 28px; bottom: 28px; }
 }
 
-/* Desktop: side-by-side panels, the open one widens */
+/* Desktop: side-by-side panels */
 @media (min-width: 900px) {
-  .drv {
-    flex-direction: row; gap: clamp(10px, 1.1vw, 16px);
-    height: clamp(460px, 40vw, 580px);
-  }
-  .drv__item { flex: 1 1 0; }
-  .drv__item.is-active { flex-grow: 3.4; }
-  .drv__link { border-radius: 22px; }
+  .drv { --drv-gap: 14px; --drv-radius: 22px; height: clamp(460px, 40vw, 580px); }
+  .drv__link, .drv__win, .drv__in { width: var(--drv-full, 100%); height: 100%; }
 
-  .drv__link::before {
+  .drv__img img { --focus: .5; }
+  .drv__img img[src*="drives-education"] { --focus: .36; }
+  .drv__img img[src*="drives-business"] { --focus: .76; }
+
+  .drv__in::before {
     background: linear-gradient(90deg, rgba(14, 14, 14, .58) 0, rgba(14, 14, 14, .28) 96px, rgba(14, 14, 14, 0) 170px);
+  }
+
+  .drv__in::after {
+    background: linear-gradient(0deg, rgba(12, 12, 12, .8) 0%, rgba(12, 12, 12, .5) 30%, rgba(12, 12, 12, 0) 62%);
   }
 
   /* Strip title reads upward along the left edge */
@@ -137,7 +130,6 @@
     left: clamp(26px, 2.6vw, 40px); right: auto; bottom: clamp(26px, 2.6vw, 40px);
     width: min(27rem, calc(100% - 52px)); gap: 12px;
   }
-  .drv__item:not(.is-active) .drv__body { width: 27rem; }   /* no reflow while the panel grows */
   .drv__title { font-size: clamp(1.875rem, 2.6vw, 2.5rem); }
   .drv__text { font-size: 1.0625rem; }
 }
@@ -145,14 +137,6 @@
 /* The hold (js/drives.js wraps the list): the panels stay in the middle of the
    screen, below the header, for --drv-run of scrolling while they open in turn.
    They are sized to fit whole, also with a phone's address bar showing. */
-.drv.drv--live .drv__item { transition: opacity .7s ease-out var(--wait, 0s), transform .85s var(--in, ease) var(--wait, 0s); }
-.drv--live .drv__item .drv__tab { opacity: var(--tab, 0); transition: none; }
-.drv--live .drv__item .drv__body {
-  opacity: var(--text, 0); transform: translateY(calc((1 - var(--text, 0)) * 14px)); transition: none;
-}
-.drv--live .drv__item .drv__link::before { opacity: calc(1 - var(--text, 0)); transition: none; }
-.drv--live .drv__item .drv__link::after { opacity: var(--text, 0); transition: none; }
-@media (min-width: 900px) { .drv .drv__item .drv__body { width: 27rem; } }   /* the text never rewraps while a panel grows */
 @media (min-height: 540px) and (prefers-reduced-motion: no-preference) {
   .drv-hold {
     --drv-h: min(clamp(560px, calc(100vw + 230px), 700px), calc(100svh - var(--header-h) - 32px));
@@ -164,4 +148,7 @@
   @media (min-width: 900px) {
     .drv-hold { --drv-h: min(clamp(460px, 40vw, 580px), calc(100svh - var(--header-h) - 32px)); --drv-run: 105svh; }
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drv__item .drv__in::before, .drv__item .drv__in::after, .drv__item .drv__tab, .drv__item .drv__body { transition: none; }
 }
