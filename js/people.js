@@ -24,6 +24,9 @@
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var BASE = root.getAttribute('data-base') || '';
 
+  var Card = window.PeopleCard;   /* download and share (js/people-card.js) */
+  var shown = [];
+
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -72,7 +75,12 @@
         '<h3 class="person__name">' + esc(name) + '</h3>' +
         (p.relationship ? '<p class="person__rel">' + esc(p.relationship) + '</p>' : '') +
         (p.description ? '<p class="person__text">' + esc(p.description) + '</p>' : '') +
-        (links ? '<ul class="social person__links" aria-label="' + esc(name) + ' online">' + links + '</ul>' : '') +
+        (links || Card
+          ? '<div class="person__foot">' +
+              (links ? '<ul class="social person__links" aria-label="' + esc(name) + ' online">' + links + '</ul>' : '') +
+              (Card ? Card.tools(esc(name)) : '') +
+            '</div>'
+          : '') +
       '</div>' +
     '</article>';
   }
@@ -81,6 +89,7 @@
   function go(i, moveFocus) {
     var n = slides.length;
     if (!n) return;
+    if (Card) Card.close();
     var tr = slides[0].parentNode, h0 = tr.offsetHeight;
     current = ((i % n) + n) % n;
     slides.forEach(function (s, k) {
@@ -147,6 +156,14 @@
       return;
     }
     var many = people.length > 1;
+    shown = people.map(function (p) {
+      return {
+        id: p.id, full_name: p.full_name, relationship: p.relationship, description: p.description,
+        photos: [imgSrc(p.portrait_card_url), imgSrc(p.portrait_url)].filter(Boolean), position: position(p.portrait_position)
+      };
+    });
+    var asked = Card ? Card.asked(shown) : -1;
+    if (asked >= 0) current = asked;
     stage.innerHTML =
       '<div class="people__carousel"' + (many ? ' role="region" aria-roledescription="carousel" aria-label="People behind the journey"' : '') + '>' +
         '<div class="people__track"' + (many ? ' aria-live="polite"' : '') + '>' + people.map(Person).join('') + '</div>' +
@@ -166,7 +183,8 @@
     go(Math.min(current, slides.length - 1));
     state('ready');
     fit();
-    schedule();
+    schedule(asked >= 0 ? DELAY * 3 : DELAY);
+    if (asked >= 0 && window.pageYOffset < 80) section.scrollIntoView();   /* the section was hidden when the page looked for #people */
   }
 
   /* Controls: buttons, dots, arrow keys, swipe (finger, mouse or trackpad). */
@@ -236,7 +254,7 @@
      mouse is over it, while a control has keyboard focus, during a touch and
      when the tab is hidden. Off for visitors who prefer reduced motion. */
   var DELAY = 5000, timer = null, hovering = false, focused = false, held = false, onScreen = !('IntersectionObserver' in window);
-  function canRun() { return !reduceMotion && slides.length > 1 && onScreen && !hovering && !focused && !held && !document.hidden; }
+  function canRun() { return !reduceMotion && slides.length > 1 && onScreen && !hovering && !focused && !held && !document.hidden && !stage.classList.contains('has-menu'); }
   function schedule(wait) {
     clearTimeout(timer); timer = null;
     var t = stage.querySelector('.people__track');
@@ -289,6 +307,7 @@
       render([]);
     });
   }
+  if (Card) Card.init(stage, function (i) { return shown[i]; });
   state('loading');
   if (reduceMotion) stage.classList.add('is-still');
   load();

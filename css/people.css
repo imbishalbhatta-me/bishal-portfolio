@@ -62,7 +62,29 @@
   margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);
   color: var(--ink-2); font-size: .875rem; line-height: 1.62; max-width: 58ch; text-wrap: pretty;
 }
-.person__links { margin-top: 16px; justify-content: center; }
+.person__foot { align-self: stretch; margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* Download and share, opposite the social icons (js/people-card.js) */
+.person__tools { position: relative; flex: none; margin-left: auto; }
+.person__tools .is-busy svg { animation: person-busy 1s ease-in-out infinite alternate; }
+@keyframes person-busy { to { opacity: .25; } }
+.person__menu {
+  position: absolute; right: 0; bottom: calc(100% + 10px); z-index: 2;
+  display: grid; min-width: 156px; padding: 6px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 14px 30px -20px rgba(0, 0, 0, .4);
+  font-size: .875rem; line-height: 1.4; text-align: left;
+  animation: person-menu .25s var(--ease);
+}
+@keyframes person-menu { from { opacity: 0; transform: translateY(4px); } }
+.person__menu a, .person__menu button {
+  display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 7px;
+  color: var(--ink-2); text-align: left; text-decoration: none; transition: color .2s var(--ease), background-color .2s var(--ease);
+}
+.person__menu a:hover, .person__menu a:focus-visible,
+.person__menu button:hover, .person__menu button:focus-visible { color: var(--ink); background: var(--bg-2); }
+.person__menu--note { width: 210px; padding: 12px 14px; color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .person__menu, .person__tools .is-busy svg { animation: none; } }
 
 /* Discreet navigation, outside the card: previous · dots · next */
 .people__nav { display: flex; align-items: center; justify-content: center; gap: 14px; }
@@ -99,7 +121,6 @@
   }
   .person__portrait { max-width: none; }
   .person__body { align-items: flex-start; justify-content: center; }
-  .person__links { justify-content: flex-start; }
 }
 
 /* Desktop: an editorial lift — the portrait rises above the card's top edge */
@@ -131,14 +152,14 @@
     grid-column: 1 / -1; grid-row: 3; margin-top: 16px; padding-top: 14px;
     font-size: .84375rem; line-height: 1.55; max-width: none;
   }
-  .person__links { grid-column: 1 / -1; grid-row: 4; margin-top: 12px; justify-content: flex-start; }
-  .person__links .social__link { width: 36px; height: 36px; }
-  .person__links .social__link svg { width: 15px; height: 15px; }
+  .person__foot { grid-column: 1 / -1; grid-row: 4; margin-top: 12px; }
+  .person__foot .social__link { width: 36px; height: 36px; }
+  .person__foot .social__link svg { width: 15px; height: 15px; }
   /* A name too long to sit beside the photo: name and role go below it */
   .is-stacked .person { grid-template-rows: none; }
   .is-stacked .person__portrait { grid-column: 1 / -1; grid-row: 1; aspect-ratio: 4 / 3; }
   .is-stacked .person__name { grid-column: 1 / -1; grid-row: 2; margin-top: 16px; font-size: 1.375rem; }
   .is-stacked .person__rel { grid-column: 1 / -1; grid-row: 3; padding-bottom: 0; }
   .is-stacked .person__text { grid-row: 4; }
-  .is-stacked .person__links { grid-row: 5; }
+  .is-stacked .person__foot { grid-row: 5; }
 }
