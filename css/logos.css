@@ -23,7 +23,7 @@
   .ventures { --logo-h: 44px; }
   .venture__card {
     grid-template-columns: 76px 1px minmax(0, 1fr); gap: 0 12px; padding: 18px 16px;
-    transition: transform .28s cubic-bezier(.2, .9, .3, 1.25), box-shadow .28s var(--ease), border-color .28s var(--ease), background-color var(--t-theme) var(--ease);
+    transition: transform .55s cubic-bezier(.2, .8, .2, 1), box-shadow .55s var(--ease), border-color .4s var(--ease), background-color .4s var(--ease);
   }
   .venture__id, .venture__part { display: contents; }
   .venture__logo { grid-column: 1; grid-row: 1 / 3; align-self: center; min-height: 52px; padding: 0; border-radius: 0; background: none; }
@@ -36,8 +36,18 @@
   .venture__desc { grid-column: 1 / -1; grid-row: 3; margin-top: 16px; }
   .venture__text { grid-column: 1 / -1; grid-row: 4; margin-top: 16px; font-size: .9375rem; line-height: 1.55; }
   .venture__cat { grid-column: 1 / -1; grid-row: 5; margin-top: 10px; font-size: .75rem; font-weight: 600; }
-  /* Touch: the card pops up under the finger, then its page opens */
-  .venture__card.is-pressed { transform: translateY(-4px) scale(1.025); border-color: var(--muted); box-shadow: 0 18px 36px -18px rgba(0, 0, 0, .45); }
+  .venture__logo { transition: transform .55s cubic-bezier(.2, .8, .2, 1); }
+  /* Touch: the card springs up the moment a finger lands on it, also while
+     scrolling, and settles back softly afterwards */
+  .venture__card.is-pressed {
+    position: relative; z-index: 2;
+    transform: translateY(-6px) scale(1.045);
+    border-color: var(--line-strong); background: #FCFAF6;
+    box-shadow: 0 26px 44px -18px rgba(25, 25, 25, .38), 0 6px 14px -6px rgba(25, 25, 25, .16);
+    transition: transform .34s cubic-bezier(.3, 1.9, .5, 1), box-shadow .25s var(--ease), border-color .2s var(--ease), background-color .2s var(--ease);
+  }
+  :root[data-theme="dark"] .venture__card.is-pressed { background: #303030; border-color: #5A5A5A; box-shadow: 0 26px 44px -16px rgba(0, 0, 0, .8); }
+  .venture__card.is-pressed .venture__logo { transform: scale(1.1); transition: transform .4s cubic-bezier(.3, 1.9, .5, 1) .04s; }
 }
 @media (max-width: 359px) {
   .ventures { --logo-h: 36px; }
@@ -131,5 +141,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ventures *, .ventures .venture { transition-duration: .01s !important; transition-delay: 0s !important; }
-  .venture__card.is-pressed { transform: none; }
+  .venture__card.is-pressed, .venture__card.is-pressed .venture__logo { transform: none; }
 }

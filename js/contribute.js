@@ -3,7 +3,8 @@
    Desktop: the section holds while the companies open one by one; moving the
    mouse onto a name, or focusing it, opens that company straight away. A click
    on the open company follows its link.
-   Phones: a touched card pops up, then its page opens.
+   Phones: the card under the finger pops up at once, also while scrolling.
+   Only a real tap opens its page.
    Load before main.js (window.BB_PAGES).
    ========================================================================== */
 (function () {
@@ -113,16 +114,30 @@
       if (k >= 0 && k !== open) pick(k);
     }, { passive: true });
 
+    /* Phones: touch events keep coming while the page scrolls (pointer events stop),
+       so the pop follows the finger. The listeners are passive: scrolling stays smooth. */
+    var popped = null, letGo = 0;
+    function pop(card) {
+      clearTimeout(letGo);
+      if (card === popped) return;
+      if (popped) popped.classList.remove('is-pressed');
+      popped = card;
+      if (card) card.classList.add('is-pressed');
+    }
+    function under(e) {
+      var t = e.touches[0], el = e.touches.length === 1 && !wide.matches ? document.elementFromPoint(t.clientX, t.clientY) : null;
+      return el && list.contains(el) ? el.closest('.venture__card') : null;
+    }
+    function release() { clearTimeout(letGo); letGo = setTimeout(pop, 160, null); }   /* a short flick still shows the pop */
+    list.addEventListener('touchstart', function (e) { pop(under(e)); }, { passive: true });
+    list.addEventListener('touchmove', function (e) { pop(under(e)); }, { passive: true });
+    list.addEventListener('touchend', release, { passive: true });
+    list.addEventListener('touchcancel', release, { passive: true });
+
     items.forEach(function (it, k) {
-      var card = it.querySelector('.venture__card'), wasOpen = null, touch = false, timer = 0;
-      function press(on) { clearTimeout(timer); card.classList.toggle('is-pressed', on); }
+      var card = it.querySelector('.venture__card'), wasOpen = null, touch = false;
       card.addEventListener('pointerdown', function (e) {
         wasOpen = k === open; touch = e.pointerType !== 'mouse';
-        clearTimeout(timer);
-        if (touch && !wide.matches) timer = setTimeout(press, 60, true);   /* a quick flick to scroll doesn't pop it */
-      });
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) {
-        card.addEventListener(t, function () { clearTimeout(timer); timer = setTimeout(press, t === 'pointerup' ? 260 : 0, false); });
       });
       card.addEventListener('focus', function () {
         if (!wide.matches || wasOpen !== null) return;                     /* keyboard only */
@@ -134,11 +149,11 @@
         if (wide.matches) { if (!was) { e.preventDefault(); go(k); } return; }
         if (!byTouch || !card.href || card.target || e.ctrlKey || e.metaKey || still.matches) return;
         e.preventDefault();
-        press(true);
-        setTimeout(function () { window.location.href = card.href; }, 200);
+        pop(card);
+        setTimeout(function () { window.location.href = card.href; }, 220);
       });
     });
-    window.addEventListener('pageshow', function () { items.forEach(function (it) { it.querySelector('.venture__card').classList.remove('is-pressed'); }); });
+    window.addEventListener('pageshow', function () { pop(null); });
 
     /* Links to one company (#project-...) open it at its place in the hold */
     function find(hash) { var el = /^#project-/.test(hash) && document.getElementById(hash.slice(1)); return el ? items.indexOf(el) : -1; }
