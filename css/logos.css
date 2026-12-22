@@ -36,18 +36,14 @@
   .venture__desc { grid-column: 1 / -1; grid-row: 3; margin-top: 16px; }
   .venture__text { grid-column: 1 / -1; grid-row: 4; margin-top: 16px; font-size: .9375rem; line-height: 1.55; }
   .venture__cat { grid-column: 1 / -1; grid-row: 5; margin-top: 10px; font-size: .75rem; font-weight: 600; }
-  .venture__logo { transition: transform .55s cubic-bezier(.2, .8, .2, 1); }
-  /* Touch: the card springs up the moment a finger lands on it, also while
-     scrolling, and settles back softly afterwards */
+  /* Touch: a slight, quiet lift under the finger, also while scrolling */
   .venture__card.is-pressed {
-    position: relative; z-index: 2;
-    transform: translateY(-6px) scale(1.045);
-    border-color: var(--line-strong); background: #FCFAF6;
-    box-shadow: 0 26px 44px -18px rgba(25, 25, 25, .38), 0 6px 14px -6px rgba(25, 25, 25, .16);
-    transition: transform .34s cubic-bezier(.3, 1.9, .5, 1), box-shadow .25s var(--ease), border-color .2s var(--ease), background-color .2s var(--ease);
+    transform: translateY(-2px) scale(1.01);
+    border-color: var(--line-strong);
+    box-shadow: 0 10px 22px -14px rgba(25, 25, 25, .22);
+    transition: transform .35s ease-out, box-shadow .35s ease-out, border-color .35s ease-out;
   }
-  :root[data-theme="dark"] .venture__card.is-pressed { background: #303030; border-color: #5A5A5A; box-shadow: 0 26px 44px -16px rgba(0, 0, 0, .8); }
-  .venture__card.is-pressed .venture__logo { transform: scale(1.1); transition: transform .4s cubic-bezier(.3, 1.9, .5, 1) .04s; }
+  :root[data-theme="dark"] .venture__card.is-pressed { background: #262626; box-shadow: none; }
 }
 @media (max-width: 359px) {
   .ventures { --logo-h: 36px; }
@@ -141,5 +137,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ventures *, .ventures .venture { transition-duration: .01s !important; transition-delay: 0s !important; }
-  .venture__card.is-pressed, .venture__card.is-pressed .venture__logo { transform: none; }
+  .venture__card.is-pressed { transform: none; }
 }
