@@ -23,6 +23,12 @@
   --cc: #201f1d;
   --ccl: #201f1d;
 }
+.lt {
+  overflow-x: clip; /* the pen and long lines never widen the page */
+  touch-action: manipulation; /* no zoom on a double tap; pinching still works */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 .lt button {
   text-align: left;
 }
@@ -251,6 +257,8 @@
   position: relative;
 }
 .lt .k {
+  -webkit-user-select: none;
+  user-select: none;
   white-space: pre-wrap;
   overflow-wrap: break-word;
 }
@@ -300,6 +308,9 @@
 }
 .lt .fd ::selection {
   background: #8886;
+}
+.lt .fd:not(.act) ::selection {
+  background: transparent;
 }
 .lt .fd.hush {
   visibility: hidden;
@@ -592,69 +603,89 @@
   box-shadow: var(--lift);
   transition: opacity 0.5s;
 }
+/* Phones: one column that nothing floats over. The question sits on the paper, under the
+   line being written; after sending, the card comes first and the rest follows below it. */
 @media (max-width: 899px) {
+  .lt .sheet {
+    --f: clamp(1.3rem, 6.1vw, 1.65rem);
+  }
   .lt .ask {
-    position: sticky;
-    top: var(--header-h);
-    margin-inline: calc(var(--gutter) * -1);
-    padding: 16px var(--gutter) 14px;
+    padding: 26px 0 0;
+    z-index: auto;
+    background: none;
   }
-  .lt .ask:has(.wh) {
-    position: static;
+  .lt .ask .q > * + * {
+    margin-top: 12px;
   }
-  .lt .ask:has(.wh)::after {
-    display: none;
-  }
-  .lt .ask::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 100%;
-    height: 16px;
-    background: linear-gradient(var(--bg), transparent);
-    pointer-events: none;
-  }
-  .lt .q {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px 14px;
-    align-items: center;
-  }
-  .lt .q p,
-  .lt .op,
-  .lt .wh,
-  .lt .lk {
-    grid-column: 1/-1;
-  }
-  .lt .wh {
-    max-width: none;
-    margin-top: 8px;
-  }
-  .lt .go {
-    min-height: 46px;
-    padding: 0 20px;
-    font-size: 0.9375rem;
-  }
-  .lt .q p {
-    font-size: 0.9375rem;
-    max-width: none;
-  }
-  .lt .op {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 16px;
-  }
-  .lt .op button {
-    font-size: 1.1875rem;
-    min-height: 44px;
-    width: 100%;
+  .lt .ask :is(h1, h2) {
+    font-size: clamp(2.1rem, 10vw, 3.2rem);
   }
   .lt .stage {
-    margin: 14px -8px 0;
+    margin: 24px -8px 0;
   }
   .lt .card {
     margin: 40px auto 0;
+  }
+  .lt .sheet .q {
+    --ink: #1c1b19;
+    --ink-2: #5d5a54;
+    --bg: #f9f7f1;
+    --line: #1c1b1924;
+    margin: 12px 0 20px;
+    font: 400 1rem/1.5 var(--font-sans);
+    font-kerning: auto;
+  }
+  .lt .sheet .q.out {
+    transition-duration: 0.16s;
+  }
+  .lt .sheet .q h2 {
+    font-size: 1.1875rem;
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+  }
+  .lt .sheet .q h2 span + span {
+    display: inline;
+    font-weight: 800;
+    letter-spacing: inherit;
+  }
+  .lt .sheet .q p {
+    margin-top: 2px;
+    font-size: 0.9375rem;
+    max-width: none;
+  }
+  .lt .sheet .q a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .lt .sheet .go {
+    margin-top: 12px;
+    min-height: 48px;
+  }
+  .lt .op {
+    margin-top: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .lt .op button {
+    width: 100%;
+    min-height: 48px;
+    border-top: 1px solid var(--line);
+    font-size: 1.125rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .lt-page.sent .stage {
+    order: -1;
+  }
+  .lt-page.sent .ask {
+    padding-top: 34px;
+  }
+  .lt-page.sent .q h2 {
+    font-size: clamp(1.6rem, 7.4vw, 2.2rem);
+    overflow-wrap: anywhere;
+  }
+  .lt .wh {
+    max-width: none;
   }
 }
 @media (min-width: 900px) {
@@ -706,25 +737,6 @@
   .lt .pen,
   .lt .psh {
     display: none;
-  }
-}
-/* Phones: the site header makes room while a line is being written */
-@media (max-width: 899px) {
-  .site-header {
-    transition:
-      background-color 0.35s var(--ease),
-      transform 0.4s var(--ease);
-  }
-  .lt .ask {
-    transition:
-      background-color 0.4s,
-      top 0.4s var(--ease);
-  }
-  .lt-writing .site-header {
-    transform: translateY(-100%);
-  }
-  .lt-writing .lt .ask {
-    top: 0;
   }
 }
 /* Closing */

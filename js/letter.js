@@ -249,6 +249,7 @@ function letter(BB) {
     }
   };
   const write = (ns, typed) => {
+    if (ns.length) pen.classList.remove('gone');
     for (const n of ns) Q.push({ n, typed });
     run();
   };
@@ -278,14 +279,26 @@ function letter(BB) {
   F.ms.m.append(F.ms.z);
   const shrink = (f) => {
     if (f === F.ms) return;
-    f.m.style.fontSize = '';
-    f.i.style.fontSize = '';
+    f.m.style.fontSize = f.i.style.fontSize = '';
     const w = f.m.scrollWidth,
       W = (f === F.nm ? f.b.parentNode : f.b).clientWidth - 4;
     if (w > W) {
-      const r = ((W / w) * fsOf(f.m)).toFixed(2) + 'px';
-      f.m.style.fontSize = f.i.style.fontSize = r;
+      const size = (W / w) * fsOf(f.m);
+      f.m.style.fontSize = size.toFixed(2) + 'px';
+      f.i.style.fontSize = (fine ? size : Math.max(16, size)).toFixed(2) + 'px'; // under 16px iPhones zoom in
     }
+  };
+  /* one line of text that must not leave its box: the signature, a name in the headline */
+  const fit = (el, spare = 0) => {
+    el.style.fontSize = '';
+    const over = el.scrollWidth / (el.clientWidth - spare);
+    if (over > 1) el.style.fontSize = (fsOf(el) / over).toFixed(2) + 'px';
+  };
+  const sign = () => {
+    sg.replaceChildren();
+    const ns = spans(sg, F.nm.i.value.trim());
+    fit(sg, 14);
+    return ns;
   };
   function sync(f) {
     const a = f.v,
@@ -348,7 +361,13 @@ function letter(BB) {
       caret(f.i);
       keep();
     });
+    f.i.addEventListener('blur', () => {
+      try {
+        f.i.setSelectionRange(f.i.value.length, f.i.value.length); // no blue box stays on the paper
+      } catch (_) {}
+    });
     f.i.addEventListener('focus', () => {
+      if (!busy) pen.classList.remove('gone');
       act(f);
       idleAt = tail(f);
       run();
@@ -401,20 +420,32 @@ function letter(BB) {
     q = $('q');
   let qn = 0,
     shownQ = intro;
-  /* Shows a question in the headline; ask(null) brings back the page's own heading. */
+  /* Shows a question; ask(null) brings back the page's own heading.
+     Wide screens: in the headline beside the letter. Phones: on the paper itself,
+     right under the line being written, so it never covers any part of the letter. */
+  const home = q.parentNode,
+    page = home.parentNode,
+    line = (n) => [F.nm.b.parentNode, tp.parentNode, F.ms.b, F.em.b, sg][n];
+  let asked = null;
   async function ask(d, quick) {
-    const me = ++qn;
+    const me = ++qn,
+      onPaper = !wide.matches && !d?.after && !d?.top;
+    asked = d;
     if (!quick) {
-      shownQ.classList.add('out');
-      await wait(calm ? 0 : 260);
+      (onPaper ? q : shownQ).classList.add('out');
+      await wait(calm ? 0 : onPaper ? 180 : 260);
       if (me !== qn) return;
     }
-    shownQ = d ? q : intro;
-    intro.classList.toggle('sr', !!d);
+    const gone = !d || (onPaper && !d.b && !d.o); // nothing to answer while the letter is being folded
+    shownQ = d && !onPaper ? q : intro;
+    intro.classList.toggle('sr', shownQ === q);
     intro.classList.remove('out');
-    q.hidden = !d;
+    page.classList.toggle('sent', !!d?.after);
+    q.hidden = gone;
     q.replaceChildren();
-    if (!d) return;
+    if (onPaper && !gone) line(Math.max(0, step)).after(q);
+    else home.append(q);
+    if (gone) return;
     const h = document.createElement('h2'),
       [a, b] = d.h.split('|');
     h.append(document.createElement('span'), ' ');
@@ -431,7 +462,6 @@ function letter(BB) {
       g.onclick = d.do || next;
       if (typeof d.b === 'string') g.textContent = d.b;
       const t = typeof d.p === 'function' ? d.p() : d.p;
-      if (!wide.matches) q.append(g);
       if (t) {
         const p = document.createElement('p');
         p.id = 'lt-qp';
@@ -444,7 +474,7 @@ function letter(BB) {
         }
         q.append(p);
       }
-      if (wide.matches) q.append(g);
+      q.append(g);
     } else if (d.p) {
       const p = document.createElement('p');
       p.textContent = d.p;
@@ -486,8 +516,15 @@ function letter(BB) {
       q.append(l);
     }
     refresh();
+    if (d.after && wide.matches) {
+      h.style.whiteSpace = 'nowrap';
+      fit(h);
+    }
     q.classList.remove('out');
   }
+  wide.addEventListener('change', () => {
+    if (asked) ask(asked, true);
+  });
   function refresh() {
     const g = $('go'),
       a = ASK[step];
@@ -501,23 +538,48 @@ function letter(BB) {
   addEventListener('focusout', () => setTimeout(refresh));
   const lead = (n) => [...sheet.querySelectorAll(`[data-w="${n}"] .k span`)];
   const show = (el) => {
-    if (wide.matches) {
-      const r = el.getBoundingClientRect();
-      if (r.bottom > innerHeight - 90) scrollBy({ top: r.bottom - innerHeight + 150, behavior: calm ? 'auto' : 'smooth' });
-      return;
-    }
-    const y = el.getBoundingClientRect().top + scrollY - Math.max(150, q.parentNode.offsetHeight) - 34 - (ASK[step].f ? 0 : HEAD),
-      end = sheet.getBoundingClientRect().bottom + scrollY - innerHeight + 24;
-    scrollTo({ top: Math.max(0, step === 4 ? Math.min(y, end) : y), behavior: calm ? 'auto' : 'smooth' });
+    const r = el.getBoundingClientRect();
+    if (r.bottom > innerHeight - 90) scrollBy({ top: r.bottom - innerHeight + 150, behavior: calm ? 'auto' : 'smooth' });
+  };
+  /* Phones: scrolls only when the line and its question are not already in sight,
+     and only as far as needed. The keyboard counts as the end of the screen. */
+  function view() {
+    if (wide.matches || busy || step < 0 || q.parentNode !== sheet) return;
+    const v = window.visualViewport;
+    if (v && v.scale > 1.05) return; // zoomed in by hand: leave the page where it is
+    const lo = HEAD + 12,
+      hi = (v ? v.height : innerHeight) - 14,
+      paper = sheet.getBoundingClientRect(),
+      row = line(step).getBoundingClientRect(),
+      bottom = q.hidden ? row.bottom : q.getBoundingClientRect().bottom;
+    let top = Math.max(row.top - 40, row.bottom - 120);
+    if (step === 4 && paper.height < hi - lo) top = paper.top;
+    let d = bottom > hi ? bottom - hi : 0;
+    if (top - d < lo) d = top - lo;
+    if (Math.abs(d) > 6) scrollBy({ top: d, behavior: calm ? 'auto' : 'smooth' });
+  }
+  let vt = 0;
+  const viewSoon = () => {
+    clearTimeout(vt);
+    vt = setTimeout(view, 90);
+  };
+  window.visualViewport?.addEventListener('resize', () => {
+    if (sheet.contains(document.activeElement)) viewSoon();
+  });
+  for (const f of Object.values(F)) f.i.addEventListener('input', viewSoon);
+  /* the fixed words up to step n that the pen has not written yet */
+  const unwritten = (n) => {
+    const all = [];
+    for (let k = 0; k <= n; k++) all.push(...lead(k));
+    return all.filter((s) => !s.classList.contains('on') && !Q.some((x) => x.n === s) && !(cur && cur.n === s));
   };
   async function to(n, focus = true) {
     step = n;
     top_ = Math.max(top_, n);
     keep();
     const a = ASK[n],
-      fresh = lead(n).some((s) => !s.classList.contains('on'));
-    const p = ask(a);
-    if (fresh) write(lead(n));
+      p = ask(a);
+    if (wide.matches) write(unwritten(n));
     if (a.f) {
       const f = F[a.f];
       f.b.classList.remove('hush');
@@ -535,29 +597,39 @@ function letter(BB) {
             }
           : null;
     }
-    if (n > 0) {
+    if (!wide.matches) {
+      await p; // the question has moved out of the way of the next line
+      if (step !== n) return;
+      write(unwritten(n));
+      viewSoon();
+    } else if (n > 0) {
       await p;
       show(n === 1 ? tp.parentNode : n === 4 ? sheet.querySelector('.end') : F[a.f].b);
     }
     if (n === 4) {
-      sg.replaceChildren();
-      write(spans(sg, F.nm.i.value.trim()));
+      write(sign());
       idleAt = () => {
         const o = at(sg.lastChild || sg);
         return { x: Math.min(o.r + 30, stage.clientWidth - 40), y: o.y + 8 };
       };
     }
     run();
+    if (!wide.matches && !a.f) {
+      /* nothing to write now: the pen is put away so the whole letter can be read */
+      await done();
+      await wait(calm ? 0 : 500);
+      if (step === n && !Q.length && !cur && !busy && q.parentNode === sheet) {
+        pen.classList.add('gone');
+        psh.style.opacity = 0;
+      }
+    }
   }
   let pre = -1;
   function choose(i) {
     topic = i;
     const again = tp.childNodes.length > 0;
     if (again) flush();
-    else {
-      const l = lead(1).filter((n) => !n.classList.contains('on') && !Q.some((q) => q.n === n) && !(cur && cur.n === n));
-      if (l.length) write(l);
-    }
+    else write(unwritten(1));
     tp.replaceChildren();
     tp.tabIndex = 0;
     const ns = spans(tp, topics()[i].phrase + '.');
@@ -614,8 +686,7 @@ function letter(BB) {
     });
   $('nm').addEventListener('input', () => {
     if (top_ === 4) {
-      sg.replaceChildren();
-      spans(sg, F.nm.i.value.trim()).forEach((n) => n.classList.add('on'));
+      sign().forEach((n) => n.classList.add('on'));
     }
   });
   $('nm').addEventListener('focus', () => {
@@ -697,7 +768,8 @@ function letter(BB) {
     pen.classList.add('gone');
     psh.style.opacity = 0;
     act(null);
-    ask({ h: 'Folding|it up.' });
+    const folding = ask({ h: 'Folding|it up.' });
+    if (!wide.matches) await folding;
     if (!calm)
       await post().catch(() =>
         sheet
@@ -735,6 +807,14 @@ function letter(BB) {
     RT = $('rt'),
     SIG = $('sig');
   let rid = 0;
+  /* a long email address gets a slightly smaller line instead of being cut in two */
+  const whole = (k) => {
+    const words = [[]];
+    for (const n of k.children) n.textContent.trim() ? words.at(-1).push(n) : words.push([]);
+    const cutUp = () =>
+      words.some((w) => w.length && Math.abs(w[0].getBoundingClientRect().top - w.at(-1).getBoundingClientRect().top) > 4);
+    for (let size = 0.95; size > 0.55 && cutUp(); size -= 0.05) k.style.fontSize = size + 'em';
+  };
   async function reply(lines, signed = true) {
     const me = ++rid;
     sheet.hidden = true;
@@ -754,6 +834,7 @@ function letter(BB) {
       p.append(a, k);
       RT.append(p);
       all.push(...spans(k, t));
+      whole(k);
     }
     if (!calm)
       await RP.animate(
@@ -795,6 +876,11 @@ function letter(BB) {
         );
         requestAnimationFrame(go);
       } else {
+        if (!wide.matches) {
+          pen.classList.add('gone'); // small paper: nothing lies on Bishal's words
+          psh.style.opacity = 0;
+          return;
+        }
         idleAt = () => ({ x: Math.min(X + b.width + 34, stage.clientWidth - 70), y: Y + b.height * 0.82 });
         run();
       }
@@ -1035,20 +1121,6 @@ function letter(BB) {
     else F.nm.i.focus({ preventScroll: true });
   }
 
-  /* ---------- phones: the site header makes room while a line is being written ---------- */
-  if (!fine) {
-    const writing = () => root.classList.toggle('lt-writing', !!document.activeElement?.closest?.('.lt .fd'));
-    let t = 0;
-    sheet.addEventListener('focusin', () => {
-      clearTimeout(t);
-      writing();
-    });
-    sheet.addEventListener('focusout', () => {
-      clearTimeout(t);
-      t = setTimeout(writing, 700);
-    });
-  }
-
   /* ---------- start ---------- */
   /* fixed lines become ink; screen readers get the plain sentence */
   for (const e of sheet.querySelectorAll('[data-w]')) {
@@ -1068,6 +1140,7 @@ function letter(BB) {
     if (rw !== innerWidth) {
       rw = innerWidth;
       Object.values(F).forEach(shrink);
+      if (sg.firstChild) fit(sg, 14);
       run();
     }
   });
@@ -1128,7 +1201,7 @@ function letter(BB) {
       /* inside the admin preview the page stands still, so its own heading can be edited */
       for (const n of sheet.querySelectorAll('[data-w] .k span')) n.classList.add('on');
     } else if (closed) {
-      ask({ h: 'Letters are|closed for now.', p: 'My email address is on the card here.' }, true);
+      ask({ h: 'Letters are|closed for now.', p: 'My email address is on the card here.', top: true }, true);
       reply([SITE.formClosedNote || 'My letterbox is closed at the moment. Please use my email address instead.'], false);
     } else {
       const d = draft();
