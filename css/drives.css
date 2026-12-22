@@ -37,7 +37,7 @@
 .drv__in::before,
 .drv__in::after {
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  transition: opacity .6s var(--drv-ease);
+  transition: opacity .4s ease-out;
 }
 .drv__in::before {
   background: linear-gradient(90deg, rgba(14, 14, 14, .66) 0%, rgba(14, 14, 14, .42) 60%, rgba(14, 14, 14, .2) 100%);
@@ -58,20 +58,20 @@
   font-size: 1.0625rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   text-shadow: 0 1px 12px rgba(0, 0, 0, .35);
-  transition: opacity .4s ease-out .3s;
+  transition: opacity .3s ease-out .16s;
 }
-.drv__item.is-active .drv__tab { opacity: 0; transition: opacity .2s ease-out; }
+.drv__item.is-active .drv__tab { opacity: 0; transition: opacity .12s ease-out; }
 
 /* Open panel text: leaves first, arrives once there is room for it */
 .drv__body {
   position: absolute; z-index: 2; left: 20px; right: 20px; bottom: 22px;
   display: grid; gap: 10px; justify-items: start;
   opacity: 0; transform: translateY(14px); visibility: hidden;
-  transition: opacity .16s ease-out, transform 0s .16s, visibility 0s .16s;
+  transition: opacity .12s ease-out, transform 0s .12s, visibility 0s .12s;
 }
 .drv__item.is-active .drv__body {
   opacity: 1; transform: none; visibility: visible;
-  transition: opacity .45s ease-out .38s, transform .6s cubic-bezier(.2, .7, .2, 1) .38s, visibility 0s .38s;
+  transition: opacity .35s ease-out .18s, transform .5s cubic-bezier(.2, .7, .2, 1) .18s, visibility 0s .18s;
 }
 .drv__title {
   font-size: clamp(1.625rem, 6.6vw, 2.125rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.08;

@@ -147,7 +147,7 @@
     if (!imgs.length) return;
     var plateLight = box.classList.contains('venture__logo--light'), plateDark = box.classList.contains('venture__logo--dark');
     box.classList.add('is-preparing');
-    pair(imgs[0].src, imgs[1] && imgs[1].src).then(function (r) {
+    return pair(imgs[0].src, imgs[1] && imgs[1].src).then(function (r) {
       var second = imgs[1] || box.appendChild(imgs[0].cloneNode());
       [[imgs[0], plateDark ? r.dark : r.light, '--light'], [second, plateLight ? r.light : r.dark, '--dark']].forEach(function (v) {
         var el = v[0];
@@ -167,13 +167,21 @@
 
   window.BBLogos = { pair: pair };
   (window.BB_PAGES = window.BB_PAGES || []).push(function () {
-    var jobs = [['.venture__logo', 'venture__img'], ['div.org__logo', 'org__logo-img']];
+    var jobs = [['.venture__logo', 'venture__img'], ['div.org__logo', 'org__logo-img']], line = [];
+    /* Preparing a logo is heavy work: do it early, one at a time while the browser
+       is idle, so it never gets in the way of the scroll animations above it. */
+    var idle = window.requestIdleCallback ? function (f) { window.requestIdleCallback(f, { timeout: 2000 }); } : function (f) { setTimeout(f, 200); };
+    function next() { var job = line.shift(); if (job) idle(function () { Promise.resolve(job()).then(next); }); }
     jobs.forEach(function (j) {
       Array.prototype.forEach.call(document.querySelectorAll(j[0]), function (box) {
-        if (!('IntersectionObserver' in window)) { fit(box, j[1]); return; }
-        var io = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { io.disconnect(); fit(box, j[1]); } }, { rootMargin: '1000px 0px' });
-        io.observe(box);
+        var io = null, done = false;
+        function go() { if (done) return null; done = true; if (io) io.disconnect(); return fit(box, j[1]); }
+        line.push(go);
+        if (!('IntersectionObserver' in window)) return;
+        io = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) go(); }, { rootMargin: '300px 0px' });
+        io.observe(box);                  /* already close by: don't wait in the line */
       });
     });
+    if (document.readyState === 'complete') next(); else window.addEventListener('load', next);
   });
 })();
