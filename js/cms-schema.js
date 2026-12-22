@@ -185,22 +185,24 @@ window.CMS_SCHEMA = (function () {
     contact: {
       title: 'Contact', path: 'contact/',
       sections: [
-        { key: 'intro', label: 'Introduction', fixed: true, fields: [
-          { k: 'eyebrow', label: 'Small label' }, { k: 'title', label: 'Heading', type: 'textarea', hint: 'One line per row.' },
+        { key: 'intro', label: 'Opening', fixed: true, fields: [
+          { k: 'title', label: 'Heading', type: 'textarea', hint: 'Two rows: the first is bold, the second light. Visitors see it for a moment before the pen starts writing.' },
           { k: 'lead', label: 'Supporting text', type: 'textarea' }
         ] },
-        { key: 'direct', label: 'Direct contact', fields: [{ k: 'location', label: 'Location shown here' }],
+        { key: 'direct', label: 'Calling card', fixed: true, fields: [{ k: 'location', label: 'Location shown here' }],
           note: 'Email and LinkedIn come from Profile.' },
-        { key: 'form', label: 'Contact form', fields: [
-          { k: 'title', label: 'Heading' }, { k: 'lead', label: 'Supporting text', type: 'textarea' },
-          { k: 'purposes', label: 'Purpose options', type: 'list', dom: true, titleKey: 'label', item: [{ k: 'label', label: 'Option' }] },
-          { k: 'success_title', label: 'Success heading' }, { k: 'success_text', label: 'Success text', type: 'textarea' }
-        ], note: 'Turn the form on or off and set where emails go in Settings \u203a Contact.' },
-        { key: 'topics', label: 'Conversation categories', fields: head([
-          { k: 'items', label: 'Categories', type: 'list', dom: true, titleKey: 'title', item: [
-            { k: 'title', label: 'Title' }, { k: 'text', label: 'Description', type: 'textarea' }
+        { key: 'form', label: 'The letter', fixed: true, fields: [
+          { k: 'reply', label: 'Card that writes back', type: 'textarea', hint: 'One sentence per row, shown after a letter is sent. {email} becomes the visitor\u2019s address, {name} their first name.' },
+          { k: 'success_text', label: 'Text under \u201cThank you\u201d', type: 'textarea' }
+        ], note: 'Turn letters on or off and set where emails go in Settings \u203a Contact.' },
+        { key: 'topics', label: 'Topics', fields: [
+          { k: 'title', label: 'Heading', hint: 'Wrap words in *stars* for the light second line.' },
+          { k: 'items', label: 'Topics', type: 'list', dom: true, titleKey: 'title', item: [
+            { k: 'title', label: 'Title' }, { k: 'text', label: 'Description', type: 'textarea' },
+            { k: 'phrase', label: 'Words in the letter', hint: 'Finishes the sentence \u201cI\u2019m writing about \u2026\u201d, for example: a business idea' },
+            { k: 'hint', label: 'Question for the visitor', hint: 'Shown while they write their message.' }
           ] }
-        ]) },
+        ], note: 'Visitors choose one of these when they write a letter.' },
         { key: 'closing', label: 'Closing statement', fixed: true, fields: [{ k: 'title', label: 'Heading' }, { k: 'line', label: 'Line', type: 'textarea' }] }
       ]
     },

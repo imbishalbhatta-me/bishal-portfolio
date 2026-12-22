@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contact — Bishal Bhatta</title>
-  <meta name="claude:search" content="The Contact page of Bishal Bhatta's personal portfolio: his email with a copy button, LinkedIn and general location, a working contact form with a purpose dropdown, the kinds of conversations he is open to, and a closing line. Monochrome editorial design in light and dark themes.">
+  <meta name="claude:search" content="The Contact page of Bishal Bhatta's personal portfolio: a letter on textured paper that a fountain pen writes while the visitor types, folded and posted once it has been delivered; a calling card with his email, LinkedIn and location; the topics he is open to; and a closing line. Monochrome editorial design in light and dark themes.">
   <meta name="description" content="Get in touch with Bishal Bhatta about business opportunities, collaborations, education and innovation initiatives, media enquiries, speaking invitations, or simply a good conversation.">
   <meta name="author" content="Bishal Bhatta">
   <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)">
@@ -45,7 +45,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Manrope:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=La+Belle+Aurore&family=Manrope:wght@300;400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="stylesheet" href="../css/pages.css">
   <link rel="stylesheet" href="../css/contact.css">
@@ -140,140 +140,111 @@
     </div>
   </div>
 
-  <main id="main">
+  <main id="main" class="lt">
 
-    <!-- ===================== OPENING ===================== -->
-    <section class="ct-hero" aria-labelledby="contact-title" data-cms-section="intro" data-cms-fixed>
-      <div class="container">
-        <p class="eyebrow" data-cms="intro.eyebrow">Get in touch</p>
-        <h1 class="ct-hero__title" id="contact-title" data-cms="intro.title" data-cms-type="inline"><span>Have something</span> <span>in mind?</span></h1>
-        <p class="ct-hero__lead" data-cms="intro.lead">Whether it's an idea, an opportunity, a collaboration or just a conversation worth having — I'd be glad to hear from you.</p>
-      </div>
-    </section>
-
-    <!-- ===================== DIRECT CONTACT ===================== -->
-    <section class="ct-direct" aria-label="Direct contact" data-cms-section="direct">
-      <div class="container">
-        <dl class="ct-direct__list">
-          <div class="ct-row ct-row--email reveal">
-            <dt>Email</dt>
-            <dd>
-              <a class="ct-email" href="mailto:imbishalbhatta@gmail.com">imbishalbhatta@gmail.com</a>
-              <button class="copy-btn" type="button" data-copy-text="imbishalbhatta@gmail.com"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy email</span></button>
-            </dd>
-          </div>
-          <div class="ct-row reveal">
-            <dt>LinkedIn</dt>
-            <dd><a class="ct-link" href="https://www.linkedin.com/in/bishal-bhatta-42a20b34a/" target="_blank" rel="noopener">linkedin.com/in/bishal-bhatta-42a20b34a <svg aria-hidden="true"><use href="#i-arrow-ur"/></svg><span class="visually-hidden">(opens in a new tab)</span></a></dd>
-          </div>
-          <div class="ct-row reveal">
-            <dt>Location</dt>
-            <dd><span class="ct-plain" data-cms="direct.location">Nepal</span></dd>
-          </div>
-        </dl>
-      </div>
-    </section>
-
-    <!-- ===================== FORM ===================== -->
-    <section class="section ct-form" id="message" aria-labelledby="message-title" data-cms-section="form">
-      <div class="container">
-        <div class="ct-form__grid">
-          <div class="ct-form__intro">
-            <h2 class="section-title reveal" id="message-title" data-cms="form.title">Send me a message.</h2>
-            <p class="section-lead reveal" data-cms="form.lead">Have something specific in mind? Share a few details and I'll get back to you.</p>
-          </div>
-
-          <div class="ct-form__body reveal">
-            <form class="contact-form" id="contact-form" novalidate data-success-panel="cf-success" data-source="Contact page">
-              <div class="field-row">
-                <div class="field">
-                  <label for="cf-name">Name</label>
-                  <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="100" aria-describedby="cf-name-err">
-                  <p class="field__error" id="cf-name-err" aria-live="polite"></p>
-                </div>
-                <div class="field">
-                  <label for="cf-email">Email address</label>
-                  <input id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="160" aria-describedby="cf-email-err">
-                  <p class="field__error" id="cf-email-err" aria-live="polite"></p>
-                </div>
-              </div>
-              <div class="field field--select">
-                <label for="cf-subject">Subject / purpose</label>
-                <select id="cf-subject" name="subject" required aria-describedby="cf-subject-err" data-cms-list="form.purposes" data-cms-list-skip="1">
-                  <option value="">Choose one</option>
-                  <option data-cms-item="label">Business &amp; Professional Opportunities</option><option data-cms-item="label">Collaboration</option><option data-cms-item="label">Speaking &amp; Events</option><option data-cms-item="label">Media &amp; Press</option><option data-cms-item="label">Education &amp; Innovation</option><option data-cms-item="label">General Enquiry</option><option data-cms-item="label">Other</option>
-                </select>
-                <p class="field__error" id="cf-subject-err" aria-live="polite"></p>
-              </div>
-              <div class="field">
-                <div class="field__top">
-                  <label for="cf-message">Message</label>
-                  <p class="field__count" data-count-for="cf-message" aria-hidden="true"></p>
-                </div>
-                <textarea id="cf-message" name="message" rows="6" required maxlength="2000" placeholder="Tell me a little about what you have in mind..." aria-describedby="cf-message-err cf-message-hint"></textarea>
-                <p class="visually-hidden" id="cf-message-hint">Between 10 and 2,000 characters.</p>
-                <p class="field__error" id="cf-message-err" aria-live="polite"></p>
-              </div>
-              <!-- Spam trap: humans never see or fill this. -->
-              <div class="hp" aria-hidden="true">
-                <label for="cf-company">Company</label>
-                <input id="cf-company" name="company" type="text" tabindex="-1" autocomplete="off">
-              </div>
-              <div class="contact-form__actions">
-                <button class="btn-solid" type="submit" id="cf-submit">
-                  <span class="btn-solid__label">Send Message</span>
-                  <svg aria-hidden="true"><use href="#i-arrow"/></svg>
-                </button>
-              </div>
-              <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-            </form>
-
-            <div class="ct-success" id="cf-success" role="status" aria-live="polite" hidden>
-              <h3 class="ct-success__title" data-cms="form.success_title">Message sent successfully.</h3>
-              <p data-cms="form.success_text">Thank you for reaching out. Your message has been received.</p>
-              <button class="cta" type="button" data-send-another><span>Send another message</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
-            </div>
-          </div>
+    <!-- ===================== THE LETTER (js/letter.js) ===================== -->
+    <div class="container lt-page">
+      <section class="ask" aria-labelledby="contact-title" data-cms-section="intro" data-cms-fixed>
+        <div class="q" id="lt-intro">
+          <h1 id="contact-title" data-cms="intro.title" data-cms-type="inline"><span>Have something</span> <span>in mind?</span></h1>
+          <p data-cms="intro.lead">An idea, an opportunity, or just a conversation worth having. Write me a letter and it comes straight to me.</p>
         </div>
-      </div>
-    </section>
+        <div class="q" id="lt-q" aria-live="polite" hidden></div>
+      </section>
 
-    <!-- ===================== CONVERSATIONS ===================== -->
-    <section class="section" id="topics" aria-labelledby="topics-title" data-cms-section="topics">
-      <div class="container">
-        <header class="section-head">
-          <h2 class="section-title reveal" id="topics-title" data-cms="topics.title">What can we connect about?</h2>
-          <div class="section-head__aside reveal">
-            <p class="section-lead" data-cms="topics.lead">Different ideas, different opportunities. Here are a few areas I'm particularly open to discussing.</p>
-          </div>
-        </header>
-        <ol class="ct-topics" data-cms-list="topics.items">
-          <li class="ct-topic reveal">
-            <span class="ct-topic__n" aria-hidden="true" data-cms-n>01</span>
-            <h3 class="ct-topic__title" data-cms-item="title">Business &amp; Strategy</h3>
-            <p class="ct-topic__text" data-cms-item="text">Business opportunities, strategic conversations, organisational development and advisory discussions.</p>
+      <div class="stage" id="lt-stage" data-cms-section="form" data-cms-fixed>
+        <form class="sheet" id="lt-sheet" aria-label="Letter to Bishal" novalidate autocomplete="off">
+          <div class="pp"></div><img class="lh" src="../assets/img/logo-mark.png" alt="" width="22" height="27">
+          <p data-w="0">Dear Bishal,</p>
+          <p><span data-w="0">My name is </span><span class="fd one nm hush"><span class="k" aria-hidden="true"></span><input id="lt-nm" name="name" aria-label="Your name" maxlength="60" autocomplete="name" autocapitalize="words" spellcheck="false" enterkeyhint="next"></span></p>
+          <p><span data-w="1">and I'm writing about </span><button type="button" class="tp k" id="lt-tp" aria-label="Change the topic" tabindex="-1"></button></p>
+          <div class="fd ms hush"><div class="k" aria-hidden="true"></div><textarea id="lt-ms" name="message" aria-label="Your message" maxlength="2000"></textarea></div>
+          <p data-w="3">You can write back to me at</p>
+          <div class="fd one hush"><div class="k" aria-hidden="true"></div><input id="lt-em" name="email" type="email" inputmode="email" aria-label="Your email address" maxlength="120" autocomplete="email" spellcheck="false" enterkeyhint="next"></div>
+          <p class="end" data-w="4">Warmly,</p>
+          <div class="sg k" id="lt-sg" aria-hidden="true"></div>
+          <!-- Spam trap: people never see or fill this. -->
+          <div class="hp" aria-hidden="true"><input id="lt-trap" name="letter_ref" type="text" tabindex="-1" autocomplete="off"></div>
+        </form>
+
+        <!-- Bishal's card, written after a letter has been delivered -->
+        <div class="sheet reply" id="lt-reply" role="status" hidden>
+          <div class="pp"></div><img class="lh" src="../assets/img/logo-mark.png" alt="" width="22" height="27">
+          <div id="lt-rt"></div>
+          <img class="sig" id="lt-sig" src="../assets/img/signature-b.png" alt="Bishal's signature" width="640" height="307" loading="lazy">
+        </div>
+        <p id="lt-answer" data-cms="form.reply" data-cms-type="lines" hidden>Thank you for writing to me.<br>I'll read your letter and write back to you at {email}.</p>
+        <p id="lt-thanks" data-cms="form.success_text" hidden>Your letter is on its way. While you wait, have a look around.</p>
+
+      <canvas id="lt-nib"></canvas>
+      <div class="psh gone" id="lt-psh"><svg aria-hidden="true"><path d="M0 0C4-9 8-20 8-36L10-190Q0-202-10-190L-8-36C-8-20-4-9 0 0Z" fill="var(--sd)"/></svg></div>
+      <div class="pen gone" id="lt-pen"><svg aria-hidden="true"><defs>
+        <linearGradient id="lt-g1" x1="0" x2="1"><stop offset="0" style="stop-color:var(--b1)"/><stop offset=".22" style="stop-color:var(--b2)"/><stop offset=".36" style="stop-color:var(--b3)"/><stop offset=".8" style="stop-color:var(--b4)"/><stop offset="1" style="stop-color:var(--b1)"/></linearGradient>
+        <linearGradient id="lt-g2" x1="0" x2="1"><stop offset="0" stop-color="#77767a"/><stop offset=".3" stop-color="#fbfbfa"/><stop offset=".6" stop-color="#bcbab6"/><stop offset="1" stop-color="#6a6966"/></linearGradient></defs>
+        <g transform="rotate(37)"><path d="M0 0C2.4-8 7-17 6.4-33H-6.4C-7-17-2.4-8 0 0Z" fill="url(#lt-g2)"/><path d="M0-1V-19" stroke="#3a3937" stroke-width=".8"/><circle cy="-20.5" r="1.7" fill="#2a2927"/>
+        <path d="M-6-31H6L7.4-62H-7.4Z" fill="url(#lt-g1)"/><rect x="-8" y="-66" width="16" height="5" rx="1" fill="url(#lt-g2)"/><path d="M-8.6-66H8.6L9.4-120 8-186Q0-196-8-186L-9.4-120Z" fill="url(#lt-g1)"/><rect x="-9.6" y="-126" width="19.2" height="3" rx="1" fill="url(#lt-g2)"/><rect x="-8.3" y="-182" width="16.6" height="2.4" rx="1" fill="url(#lt-g2)"/></g></svg></div>
+      </div>
+
+      <aside class="card" aria-label="Contact details" data-cms-section="direct" data-cms-fixed>
+        <img src="../assets/img/logo-mark.png" alt="" width="20" height="25">
+        <b>Bishal Bhatta</b>
+        <small data-cms="direct.location">Nepal</small>
+        <button type="button" data-copy-text="imbishalbhatta@gmail.com"><i>imbishalbhatta@gmail.com</i><span>Copy</span></button>
+        <a href="https://www.linkedin.com/in/bishal-bhatta-42a20b34a/" target="_blank" rel="noopener"><i>LinkedIn</i><span>Open</span></a>
+      </aside>
+    </div>
+
+    <!-- ===================== TOPICS ===================== -->
+    <section class="lt-topics" id="topics" aria-labelledby="topics-title" data-cms-section="topics">
+      <div class="container lt-topics__grid">
+        <div class="tl">
+          <h2 id="topics-title" data-cms="topics.title" data-cms-type="inline">What can we <em>connect about?</em></h2>
+          <ul id="lt-topics" data-cms-list="topics.items">
+          <li class="ti">
+            <h3><button type="button" data-cms-item="title">Business &amp; Strategy</button></h3>
+            <div class="tm"><div>
+              <p data-cms-item="text">Business opportunities, strategic conversations, organisational development and advisory discussions.</p>
+              <button class="go" type="button">Start this letter</button>
+            </div></div>
+            <span data-cms-item="phrase" hidden>a business idea</span><span data-cms-item="hint" hidden>What is the opportunity, and where would I come in?</span>
           </li>
-          <li class="ct-topic reveal">
-            <span class="ct-topic__n" aria-hidden="true" data-cms-n>02</span>
-            <h3 class="ct-topic__title" data-cms-item="title">Education &amp; Innovation</h3>
-            <p class="ct-topic__text" data-cms-item="text">Learning initiatives, educational technology, practical STEM education and innovation-driven projects.</p>
+          <li class="ti">
+            <h3><button type="button" data-cms-item="title">Education &amp; Innovation</button></h3>
+            <div class="tm"><div>
+              <p data-cms-item="text">Learning initiatives, educational technology, practical STEM education and innovation-driven projects.</p>
+              <button class="go" type="button">Start this letter</button>
+            </div></div>
+            <span data-cms-item="phrase" hidden>an education project</span><span data-cms-item="hint" hidden>Who is it for, and what should it help them do?</span>
           </li>
-          <li class="ct-topic reveal">
-            <span class="ct-topic__n" aria-hidden="true" data-cms-n>03</span>
-            <h3 class="ct-topic__title" data-cms-item="title">Collaborations</h3>
-            <p class="ct-topic__text" data-cms-item="text">Working together on ideas, projects, initiatives and opportunities that create meaningful outcomes.</p>
+          <li class="ti">
+            <h3><button type="button" data-cms-item="title">Collaborations</button></h3>
+            <div class="tm"><div>
+              <p data-cms-item="text">Working together on ideas, projects, initiatives and opportunities that create meaningful outcomes.</p>
+              <button class="go" type="button">Start this letter</button>
+            </div></div>
+            <span data-cms-item="phrase" hidden>a collaboration</span><span data-cms-item="hint" hidden>What would you like us to make or do together?</span>
           </li>
-          <li class="ct-topic reveal">
-            <span class="ct-topic__n" aria-hidden="true" data-cms-n>04</span>
-            <h3 class="ct-topic__title" data-cms-item="title">Media &amp; Speaking</h3>
-            <p class="ct-topic__text" data-cms-item="text">Interviews, publications, media enquiries, events and speaking invitations.</p>
+          <li class="ti">
+            <h3><button type="button" data-cms-item="title">Media &amp; Speaking</button></h3>
+            <div class="tm"><div>
+              <p data-cms-item="text">Interviews, publications, media enquiries, events and speaking invitations.</p>
+              <button class="go" type="button">Start this letter</button>
+            </div></div>
+            <span data-cms-item="phrase" hidden>a talk or interview</span><span data-cms-item="hint" hidden>What is it about, and when is it happening?</span>
           </li>
-          <li class="ct-topic reveal">
-            <span class="ct-topic__n" aria-hidden="true" data-cms-n>05</span>
-            <h3 class="ct-topic__title" data-cms-item="title">Something Else</h3>
-            <p class="ct-topic__text" data-cms-item="text">An interesting idea, a question or a conversation that doesn't fit into a particular category.</p>
+          <li class="ti">
+            <h3><button type="button" data-cms-item="title">Something Else</button></h3>
+            <div class="tm"><div>
+              <p data-cms-item="text">An interesting idea, a question or a conversation that doesn't fit into a particular category.</p>
+              <button class="go" type="button">Start this letter</button>
+            </div></div>
+            <span data-cms-item="phrase" hidden>something on my mind</span><span data-cms-item="hint" hidden>Whatever it is, I’m listening.</span>
           </li>
-        </ol>
+          </ul>
+        </div>
+        <div class="tv" aria-hidden="true">
+          <div class="nt"><div class="pp"></div><img class="lh" src="../assets/img/logo-mark.png" alt="" width="22" height="27"><p>Dear Bishal,</p><p>I'm writing about</p><p class="nv" id="lt-nv"></p></div>
+        </div>
       </div>
     </section>
 
@@ -283,7 +254,6 @@
         <div class="ct-close__inner">
           <h2 class="ct-close__title reveal" id="close-title" data-cms="closing.title">Good things often begin with a conversation.</h2>
           <p class="ct-close__line reveal" data-cms="closing.line">If you have something worth discussing, my inbox is open.</p>
-          <a class="ab-contact__mail reveal" href="mailto:imbishalbhatta@gmail.com">imbishalbhatta@gmail.com</a>
         </div>
       </div>
     </section>
@@ -329,6 +299,9 @@
   <script src="../js/content.js"></script>
   <script src="../js/cms.js"></script>
   <script src="../js/pages.js"></script>
+  <script src="../js/letter-strokes.js"></script>
+  <script src="../js/letter-post.js"></script>
+  <script src="../js/letter.js"></script>
   <script src="../js/main.js"></script>
 </body>
 </html>

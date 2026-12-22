@@ -481,10 +481,79 @@
   }
   function asset(path) { return /^(https?:)?\/\//i.test(path || '') || /^data:image\//i.test(path || '') ? path : BASE + String(path || '').replace(/^\//, ''); }
 
+  /* ---------------- Delivery ----------------
+     Sends one message ({name, email, subject, message, category, page}) to
+     Bishal. Resolves only when the inbox or the email service has accepted it.
+     Shared by ContactForm (homepage) and the letter (js/letter.js). */
+  function connected() {
+    var cfg = SITE.form || {}, db = SITE.supabase || {};
+    return { db: !!(db.url && db.anonKey), mail: isWebUrl(cfg.endpoint) && cfg.notify !== false };
+  }
+  function deliver(msg) {
+    var cfg = SITE.form || {}, db = SITE.supabase || {};
+    var hasDb = connected().db, hasMail = connected().mail;
+    function timed(ms) {
+      var ctrl = 'AbortController' in window ? new AbortController() : null;
+      return { signal: ctrl ? ctrl.signal : undefined, t: setTimeout(function () { if (ctrl) ctrl.abort(); }, ms) };
+    }
+
+    /* 1. Private inbox in the admin panel (the record of truth).
+          A refusal with a reason (too many messages, duplicate, form closed)
+          stops here; if the database is simply unreachable, email still goes. */
+    function saveToInbox() {
+      if (!hasDb) return Promise.resolve({ stored: false });
+      var tm = timed(12000);
+      return fetch(db.url.replace(/\/$/, '') + '/rest/v1/rpc/submit_contact_message', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: db.anonKey, Authorization: 'Bearer ' + db.anonKey },
+        body: JSON.stringify({
+          p_name: msg.name, p_email: msg.email, p_subject: msg.subject, p_message: msg.message,
+          p_category: msg.category || null, p_page: msg.page, p_hp: null
+        }),
+        signal: tm.signal
+      }).then(function (res) {
+        clearTimeout(tm.t);
+        if (res.ok) return { stored: true };
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (data && data.code === 'P0001' && data.message) { var err = new Error(data.message); err.userFacing = true; throw err; }
+          return { stored: false };
+        });
+      }, function () { clearTimeout(tm.t); return { stored: false }; });
+    }
+
+    /* 2. Email notification through FormSubmit */
+    function sendEmail() {
+      if (!hasMail) return Promise.resolve(false);
+      var mail = {};
+      ['name', 'email', 'subject', 'message'].forEach(function (k) { mail[k] = msg[k]; });
+      if (cfg.accessKey) mail.access_key = cfg.accessKey;
+      if (cfg.extra) Object.keys(cfg.extra).forEach(function (k) { mail[k] = cfg.extra[k]; });
+      mail._subject = (cfg.extra && cfg.extra._subject ? cfg.extra._subject + ': ' : '') + msg.subject;
+      mail.page = msg.page;
+      var tm = timed(15000);
+      return fetch(cfg.endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(mail),
+        signal: tm.signal
+      }).then(function (res) {
+        clearTimeout(tm.t);
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          return res.ok && String(data.success) !== 'false' && data.ok !== false;
+        });
+      }, function () { clearTimeout(tm.t); return false; });
+    }
+
+    return saveToInbox().then(function (r) {
+      return sendEmail().then(function (mailed) {
+        if (!r.stored && !mailed) throw new Error('not delivered');
+      });
+    });
+  }
+
   /* ---------------- ContactForm ---------------- */
   function ContactForm(form) {
     if (!form) return;
-    var cfg = SITE.form || {};
     var button = $('#cf-submit', form);
     var labelEl = $('.btn-solid__label', button);
     var status = $('#form-status', form);
@@ -580,10 +649,7 @@
       // Spam trap filled → quietly stop.
       if (field('company').value) { form.reset(); return; }
 
-      var db = SITE.supabase || {};
-      var hasDb = !!(db.url && db.anonKey);
-      var hasMail = isWebUrl(cfg.endpoint) && cfg.notify !== false;
-      if (!hasDb && !hasMail) {
+      if (!connected().db && !connected().mail) {
         setStatus('This form isn\u2019t connected to an inbox yet, so your message was <strong>not sent</strong>.' + fallback);
         return;
       }
@@ -595,65 +661,11 @@
         subject: field('subject').value.trim(),
         message: field('message').value.trim()
       };
-      var source = form.getAttribute('data-source') || 'Homepage';
 
       setLoading(true);
-      function timed(ms) {
-        var ctrl = 'AbortController' in window ? new AbortController() : null;
-        return { signal: ctrl ? ctrl.signal : undefined, t: setTimeout(function () { if (ctrl) ctrl.abort(); }, ms) };
-      }
-
-      /* 1. Private inbox in the admin panel (the record of truth).
-            A refusal with a reason (too many messages, duplicate, form closed)
-            stops here; if the database is simply unreachable, email still goes. */
-      function saveToInbox() {
-        if (!hasDb) return Promise.resolve({ stored: false });
-        var tm = timed(12000);
-        return fetch(db.url.replace(/\/$/, '') + '/rest/v1/rpc/submit_contact_message', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', apikey: db.anonKey, Authorization: 'Bearer ' + db.anonKey },
-          body: JSON.stringify({
-            p_name: payload.name, p_email: payload.email, p_subject: payload.subject, p_message: payload.message,
-            p_category: isSelect ? payload.subject : null, p_page: source, p_hp: field('company').value || null
-          }),
-          signal: tm.signal
-        }).then(function (res) {
-          clearTimeout(tm.t);
-          if (res.ok) return { stored: true };
-          return res.json().catch(function () { return {}; }).then(function (data) {
-            if (data && data.code === 'P0001' && data.message) { var err = new Error(data.message); err.userFacing = true; throw err; }
-            return { stored: false };
-          });
-        }, function () { clearTimeout(tm.t); return { stored: false }; });
-      }
-
-      /* 2. Email notification through FormSubmit */
-      function sendEmail() {
-        if (!hasMail) return Promise.resolve(false);
-        var mail = {};
-        Object.keys(payload).forEach(function (k) { mail[k] = payload[k]; });
-        if (cfg.accessKey) mail.access_key = cfg.accessKey;
-        if (cfg.extra) Object.keys(cfg.extra).forEach(function (k) { mail[k] = cfg.extra[k]; });
-        mail._subject = (cfg.extra && cfg.extra._subject ? cfg.extra._subject + ': ' : '') + payload.subject;
-        mail.page = source;
-        var tm = timed(15000);
-        return fetch(cfg.endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify(mail),
-          signal: tm.signal
-        }).then(function (res) {
-          clearTimeout(tm.t);
-          return res.json().catch(function () { return {}; }).then(function (data) {
-            return res.ok && String(data.success) !== 'false' && data.ok !== false;
-          });
-        }, function () { clearTimeout(tm.t); return false; });
-      }
-
-      saveToInbox().then(function (r) {
-        return sendEmail().then(function (mailed) {
-          if (!r.stored && !mailed) throw new Error('not delivered');
-        });
+      deliver({
+        name: payload.name, email: payload.email, subject: payload.subject, message: payload.message,
+        category: isSelect ? payload.subject : null, page: form.getAttribute('data-source') || 'Homepage'
       }).then(function () {
         lastSentAt = Date.now();
         form.reset();
@@ -681,7 +693,7 @@
   function boot() {
   render();
   window.BB = { esc: esc, icon: icon, picture: picture, isWebUrl: isWebUrl, safeHref: safeHref,
-                VentureCard: VentureCard, asset: asset, reduceMotion: reduceMotion, $: $, $$: $$ };
+                VentureCard: VentureCard, asset: asset, deliver: deliver, connected: connected, reduceMotion: reduceMotion, $: $, $$: $$ };
   (window.BB_PAGES || []).forEach(function (fn) { fn(window.BB); });
   Routes();
   ThemeToggle($$('#theme-toggle, [data-theme-toggle]'));

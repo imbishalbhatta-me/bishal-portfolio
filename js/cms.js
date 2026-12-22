@@ -354,6 +354,7 @@
     }
     if (contact.email_notifications === false && SITE.form) SITE.form.notify = false;
     SITE.formClosed = contact.form_enabled === false;
+    SITE.formClosedNote = has(contact.closed_message) ? contact.closed_message : null;   // read by js/letter.js
     if (SITE.formClosed) {
       Array.prototype.forEach.call(document.querySelectorAll('#contact-form'), function (form) {
         var note = document.createElement('p');

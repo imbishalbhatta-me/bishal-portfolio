@@ -37,11 +37,16 @@ Note: the form can't send from the Claude preview link (the preview blocks outsi
 - To add a project: add it to `projects`, copy one `work/<slug>/` folder, and change `data-project` and the head tags.
 - Note Swift and MITRA use screenshots of their own websites (`assets/img/work/*-site*`, taken Dec 2026). Retake them if the sites change.
 
-## Contact page (added 2026-12-20)
-- `contact/index.html`, styles in `css/contact.css`. The form uses the same FormSubmit
-  service as the homepage (`SITE.contact` in `js/content.js`), with a purpose dropdown,
-  2,000-character limit, honeypot spam trap, and a success panel shown only after the
-  service confirms. FormSubmit sends a one-time activation email on the first real submission.
+## Contact page (letter, 2026-12-23)
+- `contact/index.html` (markup and wording), `css/contact.css`, `js/letter.js` (the pen, the
+  questions, sending), `js/letter-post.js` (folding, envelope, wax seal; WebGL 2, falls back
+  to a fade), `js/letter-strokes.js` (pen paths of the handwriting), paper texture in
+  `assets/img/letter/`.
+- Sending goes through `deliver()` in `js/main.js`, shared with the homepage form: private
+  inbox first, then FormSubmit. The letter folds only after one of them has accepted it; if
+  neither does, everything the visitor wrote stays on the page.
+- Topics, the reply card, location and headings are editable in the admin (Pages, Contact).
+  An unsent letter survives a reload in the same tab (`sessionStorage`).
 
 ## Writing & Notes (added 2026-12-20)
 - Pages: `writing/` (featured article, notes preview, searchable archive), `notes/`
