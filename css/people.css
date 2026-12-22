@@ -64,9 +64,17 @@
 }
 .person__foot { align-self: stretch; margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
-/* Download and share, opposite the social icons (js/people-card.js) */
+/* The small menu (download, share), opposite the social icons (js/people-card.js) */
 .person__tools { position: relative; flex: none; margin-left: auto; }
-.person__tools .is-busy svg { animation: person-busy 1s ease-in-out infinite alternate; }
+.person__more {
+  display: grid; place-items: center; width: 40px; height: 40px; margin-right: -9px;
+  color: var(--muted); border-radius: 50%; transition: color .25s var(--ease);
+}
+.person__more svg { width: 22px; height: 22px; }
+.person__more:focus-visible, .person__more[aria-expanded="true"] { color: var(--ink); }
+@media (hover: hover) { .person__more:hover { color: var(--ink); } }
+.person__menu svg { flex: none; width: 17px; height: 17px; }
+.person__menu .is-busy svg { animation: person-busy 1s ease-in-out infinite alternate; }
 @keyframes person-busy { to { opacity: .25; } }
 .person__menu {
   position: absolute; right: 0; bottom: calc(100% + 10px); z-index: 2;
@@ -78,13 +86,13 @@
 }
 @keyframes person-menu { from { opacity: 0; transform: translateY(4px); } }
 .person__menu a, .person__menu button {
-  display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 7px;
+  display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; white-space: nowrap; border-radius: 7px;
   color: var(--ink-2); text-align: left; text-decoration: none; transition: color .2s var(--ease), background-color .2s var(--ease);
 }
 .person__menu a:hover, .person__menu a:focus-visible,
 .person__menu button:hover, .person__menu button:focus-visible { color: var(--ink); background: var(--bg-2); }
-.person__menu--note { width: 210px; padding: 12px 14px; color: var(--ink-2); }
-@media (prefers-reduced-motion: reduce) { .person__menu, .person__tools .is-busy svg { animation: none; } }
+.person__menu p { width: 200px; padding: 8px 10px; color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .person__menu, .person__menu .is-busy svg { animation: none; } }
 
 /* Discreet navigation, outside the card: previous · dots · next */
 .people__nav { display: flex; align-items: center; justify-content: center; gap: 14px; }
@@ -127,7 +135,12 @@
 @media (min-width: 900px) {
   .people__stage { --lift: clamp(20px, 2.2vw, 30px); padding-top: var(--lift); }
   .person { grid-template-columns: minmax(0, 230px) minmax(0, 1fr); gap: clamp(28px, 3.4vw, 44px); padding: 0 clamp(28px, 3.2vw, 44px) clamp(24px, 2.6vw, 34px) clamp(24px, 2.6vw, 34px); align-items: start; align-content: stretch; border-radius: 16px; }
-  .person__portrait { margin-top: calc(-1 * var(--lift)); box-shadow: 0 16px 32px -26px rgba(0, 0, 0, .3); }
+  /* The photo runs down to the end of the words, cropped to fit */
+  .person__portrait {
+    position: relative; align-self: stretch; aspect-ratio: auto; min-height: 288px; max-height: 640px;
+    margin-top: calc(-1 * var(--lift)); box-shadow: 0 16px 32px -26px rgba(0, 0, 0, .3);
+  }
+  .person__portrait img { position: absolute; inset: 0; }
   .person__body { align-self: center; padding-top: clamp(24px, 2.6vw, 34px); }
 }
 
