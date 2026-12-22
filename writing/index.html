@@ -170,12 +170,17 @@
     </section>
 
     <!-- ===================== CLOSING ===================== -->
-    <section class="section w-close" aria-labelledby="w-close-title" data-cms-section="closing" data-cms-fixed>
-      <div class="container">
-        <div class="w-close__inner">
-          <h2 class="w-close__title reveal" id="w-close-title" data-cms="closing.title" data-cms-type="inline">Still learning. <em>Still writing.</em></h2>
-          <p class="w-close__text reveal" data-cms="closing.text">New articles and notes appear here as they are written. If something stays with you, I'd like to hear about it.</p>
-          <div class="reveal"><a href="../contact/" data-route="contact" class="cta" data-cms-href="closing.cta_link"><span data-cms="closing.cta_label">Start a conversation</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+    <section class="wb b-last" aria-labelledby="w-close-title" data-cms-section="closing" data-cms-fixed>
+      <div class="b-lb" id="b-last">
+        <div class="b-lr"><form class="b-fc b-pap b-R b-ask" action="../contact/">
+          <label for="b-next" data-cms="closing.question">What should I write about next?</label>
+          <textarea id="b-next" maxlength="600" placeholder="This page is still blank…"></textarea>
+          <button class="b-btn b-dk" data-cms="closing.cta_label">Send it to Bishal</button>
+          <p role="status">Opens as a letter, with your words already in it.</p>
+        </form></div>
+        <div class="b-ll">
+          <div class="b-fc b-lid0" aria-hidden="true"><img src="../assets/img/logo-mark.png" alt=""></div>
+          <div class="b-fc b-pap b-L b-back b-still"><h2 id="w-close-title" data-cms="closing.title" data-cms-type="inline">Still learning. <em>Still writing.</em></h2><p data-cms="closing.text">New articles and notes appear here as they are written.</p></div>
         </div>
       </div>
     </section>

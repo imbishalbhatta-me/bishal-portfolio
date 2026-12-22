@@ -38,7 +38,7 @@ window.BB_BOOKS = x => {
       <div class="b-say">${n.title ? `<h2>${esc(n.title)}</h2>` : ''}${x.paras(text)}${more}</div>
       <footer class="b-ft">${backend ? `<button type="button" data-like="${esc(n.id)}" aria-pressed="false">${svg('heart')}<span class="b-off">Like</span><span class="b-on">Liked</span><b data-like-count hidden>0</b></button><button type="button" data-b="reply">${svg('talk')}Reply<b data-comment-count hidden>0</b></button>` : ''}<button type="button" class="b-nx" data-b="next" aria-label="Next note">${svg('arrow')}</button></footer></article>`;
   }
-  function show(i) { cur = mod(i, cards.length); cards.forEach((c, k) => { c.classList.toggle('is-on', k === cur); c.inert = k !== cur; }); counts(); }
+  function show(i) { cur = mod(i, cards.length); cards.forEach((c, k) => { c.classList.toggle('is-on', k === cur); c.inert = k !== cur; }); if (tall.length) stack.style.height = tall[cur] + 'px'; counts(); }
   /* counts come from the database; a zero is simply not shown */
   function counts() {
     if (!cards.length) return;
@@ -47,6 +47,15 @@ window.BB_BOOKS = x => {
     if (form) form.hidden = !n || !backend;
     if (conv) { conv.hidden = !k; if (k) { conv.href = href('note', n.slug) + '#discussion'; conv.textContent = k === 1 ? 'See 1 reply' : `See ${k} replies`; } }
   }
+  /* phones: the card is as tall as the note it shows (the change is eased, as in the People cards) and ends above the
+     fold; only the text of a long note gives way a little for that */
+  let tall = [];
+  function fitNotes() {
+    tall = []; stack.style.height = ''; cards.forEach(c => c.style.removeProperty('--ns')); if (wide()) return;
+    const room = innerHeight - (stack.getBoundingClientRect().top + scrollY) - 18; stack.classList.add('is-measured');
+    tall = cards.map(c => { for (const k of [1, .96, .92, .88]) { c.style.setProperty('--ns', k); if (c.offsetHeight <= room) break; } return c.offsetHeight; });
+    stack.classList.remove('is-measured'); stack.style.height = tall[cur] + 'px';
+  }
   function drawNotes(list) {
     notes = list;
     stack.innerHTML = '<i class="b-pl"></i>'.repeat(3) + (list.length
@@ -54,7 +63,7 @@ window.BB_BOOKS = x => {
       : '<article class="b-card"><div class="b-say"><h2>Small thoughts will start appearing here soon.</h2></div></article>');
     cards = $$('.b-card', stack);
     if (list.length < 2) $$('.b-nx', stack).forEach(b => { b.hidden = !list.length; });
-    show(0); x.engage(stack);
+    show(0); x.engage(stack); fitNotes(); document.fonts.ready.then(fitNotes);
     new MutationObserver(counts).observe(stack, { subtree: true, childList: true, characterData: true });
     let kept = null; try { kept = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) {}
     if (kept && form && backend) {      /* back from signing in: the reply is still there */
@@ -62,6 +71,14 @@ window.BB_BOOKS = x => {
       if (k >= 0) { show(k); box.value = kept.text; if (backend.signedIn()) { backend.say('You’re signed in. Send your reply when you’re ready.'); box.focus({ preventScroll: true }); } }
     }
     swipe(stack, d => show(cur + d));
+    /* computers: a sideways two-finger swipe or the arrow keys, one note at a time, as in the People cards */
+    let sum = 0, did = false, tm, nw = innerWidth;
+    stack.addEventListener('wheel', e => {
+      if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); clearTimeout(tm); tm = setTimeout(() => { sum = 0; did = false; }, 140); if (did) return;
+      sum += e.deltaX * (e.deltaMode ? 16 : 1); if (Math.abs(sum) > 70) { did = true; show(cur + Math.sign(sum)); }
+    }, { passive: false });
+    stack.addEventListener('keydown', e => { if (/^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); show(cur + (e.key === 'ArrowRight' ? 1 : -1)); const b = $('.b-nx', cards[cur]); if (b) b.focus({ preventScroll: true }); } });
+    addEventListener('resize', () => { if (innerWidth !== nw) { nw = innerWidth; fitNotes(); } });
   }
   if (stack) Promise.all([Source.featuredNotes(), Source.notes({ q: '', limit: 12, offset: 0 })])
     .then(r => { const f = (r[0] || []).slice().sort(x.byFeature), ids = f.map(n => n.id); drawNotes(f.concat(r[1].rows.filter(n => !ids.includes(n.id))).slice(0, 12)); },
@@ -86,6 +103,24 @@ window.BB_BOOKS = x => {
     if (b.dataset.b === 'next') show(cur + 1);
     if (b.dataset.b === 'reply') box.focus();
   });
+
+  /* ---------- the last page: opens when it is reached; its text is handed to the letter on the Contact page ---------- */
+  const lb = $('#b-last');
+  if (lb) {
+    const ask = $('form', lb), words = $('textarea', ask), open = () => lb.classList.add('is-open');
+    if (window.IntersectionObserver) { const io = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { open(); io.disconnect(); } }, { threshold: wide() ? .45 : .15 }); io.observe(lb); } else open();
+    lb.addEventListener('focusin', open);
+    ask.addEventListener('submit', e => {
+      e.preventDefault(); const text = words.value.trim();
+      if (!text) { $('p[role]', ask).textContent = 'Write a line first, then send it.'; return words.focus(); }
+      const m = 'An idea for your next article: ' + text;
+      try {      /* the letter's own draft (js/letter.js): name, message, email, topic ("Something Else"), how far it is */
+        const d = JSON.parse(sessionStorage.getItem('bb-letter') || '{}'), had = String(d.m || '').trim();
+        sessionStorage.setItem('bb-letter', JSON.stringify({ n: d.n || '', m: !had || had === m ? m : had + '\n\n' + m, e: d.e || '', t: d.t >= 0 ? d.t : 4, s: 2 }));
+      } catch (err) {}
+      location.href = href('contact');
+    });
+  }
 
   /* ---------- books ---------- */
   const lead = x.featured.length ? x.featured : x.articles.slice(0, 1), F = lead.length;
