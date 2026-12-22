@@ -47,3 +47,9 @@
   .people .section-head { margin-bottom: var(--head-gap); }
   .section.contact { padding-bottom: var(--section-y); }
 }
+
+/* Desktop: the same calm rhythm, a little wider */
+@media (min-width: 900px) {
+  :root { --section-y: clamp(72px, 6.6vw, 112px); --head-gap: clamp(40px, 3.8vw, 64px); }
+  .section.contact { padding-bottom: var(--section-y); }
+}
