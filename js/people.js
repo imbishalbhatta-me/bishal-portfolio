@@ -77,12 +77,49 @@
     '</article>';
   }
 
-  var current = 0, slides = [], dots = [];
-  function go(i, moveFocus) {
-    var n = slides.length;
-    if (!n) return;
-    var tr = slides[0].parentNode, h0 = tr.offsetHeight;
-    current = ((i % n) + n) % n;
+  /* The slider. `pos` is where the row of cards is, in cards (0 = first card
+     centred, 0.4 = 40% of the way to the next). A drag or a trackpad swipe
+     moves it directly; letting go, the buttons, the dots and the rotation set
+     a `target` and it glides there. The row loops, so there is no end. */
+  var current = 0, slides = [], dots = [], track = null;
+  var pos = 0, target = 0, speed = 0, frame = 0, last = 0, heights = null;
+  var phone = window.matchMedia ? window.matchMedia('(max-width: 639px)') : { matches: false };
+  function wrap(i) { var n = slides.length; return ((i % n) + n) % n; }
+
+  function paint() {
+    var n = slides.length, rest = pos === target && !drag;
+    slides.forEach(function (s, k) {
+      var d = ((k - pos + n / 2) % n + n) % n - n / 2, off = Math.abs(d);   /* cards away from the centre */
+      if (rest) { s.style.transform = s.style.opacity = s.style.visibility = ''; return; }
+      s.style.visibility = off < 1 ? 'visible' : 'hidden';
+      s.style.opacity = off < 1 ? String(1 - off * off) : '0';
+      s.style.transform = 'translate3d(calc(' + (d * 100).toFixed(3) + '% + ' + (d * 28).toFixed(2) + 'px), 0, 0)';
+    });
+    /* Phones size the card to the person shown, so the height follows the slide */
+    if (rest || !phone.matches) { heights = null; track.style.height = track.style.clipPath = ''; return; }
+    if (!heights) heights = slides.map(function (s) { return s.offsetHeight; });
+    var from = Math.floor(pos), h0 = heights[wrap(from)], h1 = heights[wrap(from + 1)];
+    track.style.height = (h0 + (h1 - h0) * (pos - from)).toFixed(1) + 'px';
+    track.style.clipPath = 'inset(-120px -100vw 0 -100vw)';   /* clip only the bottom: the lifted portrait stays whole */
+  }
+  function glide(now) {
+    var dt = Math.min((now - last) / 1000, 0.034); last = now;
+    for (var i = 0; i < 4; i++) {   /* a soft spring that never overshoots */
+      speed += ((target - pos) * 110 - speed * 21) * dt / 4;
+      pos += speed * dt / 4;
+    }
+    if (Math.abs(target - pos) < 0.0008 && Math.abs(speed) < 0.01) {
+      pos = target = wrap(target); speed = 0; frame = 0;
+    } else frame = requestAnimationFrame(glide);
+    paint();
+  }
+  function settle(v) {
+    speed = v || 0;
+    if (reduceMotion) { cancelAnimationFrame(frame); frame = 0; pos = target = wrap(target); speed = 0; paint(); return; }
+    if (!frame) { last = performance.now(); frame = requestAnimationFrame(glide); }
+  }
+  function show(moveFocus) {
+    current = wrap(target);
     slides.forEach(function (s, k) {
       var on = k === current;
       s.classList.toggle('is-active', on);
@@ -92,22 +129,40 @@
     dots.forEach(function (d, k) {
       if (k === current) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
     });
-    if (!reduceMotion && h0) easeHeight(tr, h0);
     if (moveFocus && dots[current]) dots[current].focus({ preventScroll: true });
   }
-  /* Phones size the card to the person shown: ease the height change instead of jumping */
-  var heightTimer = null;
-  function easeHeight(tr, h0) {
-    clearTimeout(heightTimer);
-    tr.style.transition = ''; tr.style.height = ''; tr.style.clipPath = '';
-    var h1 = tr.offsetHeight;
-    if (!(Math.abs(h1 - h0) >= 2)) return;
-    tr.style.clipPath = 'inset(-120px -60px 0 -60px)';  /* clip only the bottom: the lifted portrait stays whole */
-    tr.style.height = h0 + 'px';
-    void tr.offsetHeight;
-    tr.style.transition = 'height .5s var(--ease)';
-    tr.style.height = h1 + 'px';
-    heightTimer = setTimeout(function () { tr.style.transition = ''; tr.style.height = ''; tr.style.clipPath = ''; }, 560);
+  function step(by, moveFocus, v) { if (!slides.length) return; target += by; show(moveFocus); settle(v === undefined ? speed : v); }
+  function go(i) {
+    var n = slides.length, by = wrap(i) - current;
+    if (Math.abs(by) > n / 2) by -= by > 0 ? n : -n;   /* the shorter way round */
+    step(by);
+  }
+
+  /* Names and roles stay on one line: the type shrinks just enough to fit. If a
+     name would get too small beside the photo on a phone, every card puts its
+     name and role below the photo instead, across the whole card. */
+  function fitLine(el, min) {
+    el.style.fontSize = ''; el.style.whiteSpace = '';
+    var room = el.clientWidth, need = el.scrollWidth;
+    if (!room || need <= room) return true;
+    var size = Math.floor(parseFloat(getComputedStyle(el).fontSize) * room / need * 4) / 4 - 0.25;
+    el.style.fontSize = Math.max(size, min) + 'px';
+    return size >= min;
+  }
+  function fit() {
+    if (!slides.length) return;
+    function all(minName, minRole) {
+      return slides.map(function (s) {
+        var name = s.querySelector('.person__name'), role = s.querySelector('.person__rel');
+        var a = fitLine(name, minName), b = !role || fitLine(role, minRole);
+        if (!a) name.style.whiteSpace = 'normal';
+        if (!b) role.style.whiteSpace = 'normal';
+        return a && b;
+      }).every(Boolean);
+    }
+    stage.classList.remove('is-stacked');
+    if (!all(phone.matches ? 16 : 18, 12) && phone.matches) { stage.classList.add('is-stacked'); all(16, 12); }
+    heights = null;
   }
 
   function render(rows) {
@@ -115,7 +170,7 @@
     if (!people.length) {
       stage.innerHTML = root.classList.contains('cms-preview')
         ? '<p class="people__empty">No one is published here yet. Add people in the admin panel under People Behind the Journey.</p>' : '';
-      slides = []; dots = [];
+      slides = []; dots = []; track = null;
       state(root.classList.contains('cms-preview') ? 'ready' : 'empty');
       return;
     }
@@ -136,36 +191,92 @@
     slides = Array.prototype.slice.call(stage.querySelectorAll('.person'));
     dots = Array.prototype.slice.call(stage.querySelectorAll('.people__dot'));
     stage.classList.toggle('is-single', !many);
-    go(Math.min(current, slides.length - 1));
+    track = stage.querySelector('.people__track');
+    pos = target = Math.min(current, slides.length - 1);
+    show(); paint();
     state('ready');
+    fit();
     schedule();
   }
 
-  /* Controls: buttons, dots, arrow keys, swipe. */
+  /* Controls: buttons, dots, arrow keys, dragging, trackpad swipe. */
   stage.addEventListener('click', function (e) {
     var b = e.target.closest('[data-step], [data-go]');
     if (!b || !stage.contains(b)) return;
     if (b.hasAttribute('data-go')) go(+b.getAttribute('data-go'));
-    else go(current + (+b.getAttribute('data-step')));
+    else step(+b.getAttribute('data-step'));
     schedule();
   });
   stage.addEventListener('keydown', function (e) {
     if (slides.length < 2 || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
     if (e.target.closest && e.target.closest('input, textarea, select')) return;
     e.preventDefault();
-    go(current + (e.key === 'ArrowRight' ? 1 : -1), !!(e.target.closest && e.target.closest('.people__dots')));
+    step(e.key === 'ArrowRight' ? 1 : -1, !!(e.target.closest && e.target.closest('.people__dots')));
   });
-  var touch = null;
-  stage.addEventListener('touchstart', function (e) {
-    if (slides.length < 2 || e.touches.length !== 1) { touch = null; return; }
-    touch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  }, { passive: true });
-  stage.addEventListener('touchend', function (e) {
-    if (!touch || !e.changedTouches.length) return;
-    var dx = e.changedTouches[0].clientX - touch.x, dy = e.changedTouches[0].clientY - touch.y;
-    touch = null;
-    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) go(current + (dx < 0 ? 1 : -1));
-  }, { passive: true });
+
+  /* Drag with a finger, pen or mouse: the card follows, then moves on or
+     returns. Up-and-down gestures still scroll the page (touch-action: pan-y). */
+  var drag = null, dragged = false;
+  stage.addEventListener('pointerdown', function (e) {
+    dragged = false;
+    if (slides.length < 2 || !e.isPrimary || e.button || !track.contains(e.target)) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, from: 0, at: e.timeStamp, lx: e.clientX, v: 0 };
+  });
+  stage.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.x, width = track.offsetWidth + 28;
+    if (!drag.on) {
+      if (Math.abs(dx) < 6 || Math.abs(dx) <= Math.abs(e.clientY - drag.y)) return;
+      drag.on = dragged = true;
+      cancelAnimationFrame(frame); frame = 0; speed = 0;
+      drag.x = e.clientX; drag.from = pos; dx = 0;   /* start from here: no jump */
+      try { track.setPointerCapture(e.pointerId); } catch (err) {}
+      track.classList.add('is-dragging');
+    }
+    var dt = e.timeStamp - drag.at;
+    if (dt > 0) { drag.v = drag.v * 0.6 + (drag.lx - e.clientX) / width / dt * 1000 * 0.4; drag.at = e.timeStamp; drag.lx = e.clientX; }
+    pos = drag.from + Math.max(-1, Math.min(1, -dx / width));
+    paint();
+  });
+  function drop(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var d = drag; drag = null;
+    if (!d.on) return;
+    track.classList.remove('is-dragging');
+    var v = e.type === 'pointerup' && e.timeStamp - d.at < 90 ? Math.max(-6, Math.min(6, d.v)) : 0;
+    var moved = pos - target, by = 0;
+    if (e.type === 'pointerup') {
+      if (moved > 0.2 || (moved > 0.03 && v > 0.6)) by = 1;
+      else if (moved < -0.2 || (moved < -0.03 && v < -0.6)) by = -1;
+    }
+    step(by, false, v);
+    schedule(DELAY * 1.6);
+  }
+  ['pointerup', 'pointercancel'].forEach(function (t) { stage.addEventListener(t, drop); });
+  stage.addEventListener('dragstart', function (e) { if (slides.length > 1) e.preventDefault(); });
+  stage.addEventListener('click', function (e) { if (dragged && track.contains(e.target)) { e.preventDefault(); e.stopPropagation(); } dragged = false; }, true);
+
+  /* Trackpad: a sideways two-finger swipe moves one card per swipe */
+  var swipe = 0, swiped = false, swipeEnd = null;
+  stage.addEventListener('wheel', function (e) {
+    if (slides.length < 2 || drag || e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !track.contains(e.target)) return;
+    e.preventDefault();
+    clearTimeout(swipeEnd);
+    swipeEnd = setTimeout(function () { if (!swiped) step(0); swipe = 0; swiped = false; }, 140);
+    if (swiped) return;
+    var by = e.deltaX * (e.deltaMode ? 16 : 1);
+    swipe += by;
+    if (Math.abs(swipe) > 70) { swiped = true; step(swipe > 0 ? 1 : -1); return; }
+    cancelAnimationFrame(frame); frame = 0;
+    pos += by / (track.offsetWidth + 28);
+    paint();
+  }, { passive: false });
+
+  /* Refit the names when the width or the font changes */
+  var fitted = 0;
+  function refit() { if (stage.offsetWidth !== fitted) { fitted = stage.offsetWidth; fit(); } }
+  if ('ResizeObserver' in window) new ResizeObserver(refit).observe(stage); else window.addEventListener('resize', refit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
   /* Gentle auto-rotation: the next person every 5 seconds, only with two or
      more people and only while the section is on screen. Pauses while the
@@ -180,7 +291,7 @@
     if (!canRun()) return;
     timer = setTimeout(function () {
       timer = null;
-      if (canRun()) go(current + 1);
+      if (canRun()) step(1);
       schedule();
     }, wait || DELAY);
   }
@@ -226,6 +337,5 @@
     });
   }
   state('loading');
-  if (reduceMotion) stage.classList.add('is-still');
   load();
 })();

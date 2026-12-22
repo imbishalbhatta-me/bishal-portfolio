@@ -1,0 +1,82 @@
+/* Homepage: Let's Connect + Drop a message, one panel
+   Own file, every rule scoped to .connect, so no other section (or the Contact
+   page's form) is touched. The copy button and arrow come from js/connect.js. */
+.connect {
+  display: grid; gap: 8px; padding: 8px;
+  background: var(--bg-2); border: 1px solid var(--line); border-radius: 24px;
+}
+.connect__info { display: flex; flex-direction: column; padding: 28px 16px 20px; }
+.connect__title { font-size: clamp(2.75rem, 5.4vw, 4.75rem); }
+.connect__lead { margin-top: 18px; max-width: 32ch; }
+
+/* Contact rows: icon, label over value, action */
+.connect .contact-list { margin-top: 28px; }
+.connect .contact-list li { position: relative; display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--line); }
+.connect .contact-list li:last-child { border-bottom: 0; }
+.connect .contact-item { flex: 1; grid-template-columns: 40px minmax(0, 1fr); gap: 1px 12px; padding-block: 14px; }
+.connect .contact-item__icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--bg); color: var(--ink); }
+.connect .contact-item__icon svg { width: 18px; height: 18px; }
+.connect .contact-item__label { align-self: end; font-size: .75rem; line-height: 1.4; letter-spacing: .02em; text-transform: none; font-weight: 500; color: var(--ink-2); }
+.connect .contact-item__value { align-self: start; font-size: min(1rem, 3.75vw); line-height: 1.4; letter-spacing: -.01em; }
+.connect__go { flex: none; width: 40px; height: 40px; display: grid; place-items: center; color: var(--ink-2); pointer-events: none; transition: transform .3s var(--ease), color .3s var(--ease); }
+.connect__go svg { width: 18px; height: 18px; }
+.connect__copy {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--line-strong);
+  font-size: .8125rem; font-weight: 600;
+  transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease);
+}
+.connect__copy::after { content: ""; position: absolute; width: 48px; height: 48px; }   /* comfortable tap area */
+.connect__copy svg { width: 16px; height: 16px; flex: none; }
+.connect__copy span { display: none; }
+.connect__copy:focus-visible { border-radius: 999px; outline-offset: 2px; }
+.connect__copy.is-done { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+/* The message sheet */
+.connect__sheet { padding: 28px 16px 16px; background: var(--bg); border-radius: 17px; }
+.connect__heading { font-size: clamp(1.625rem, 2.5vw, 2.125rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.1; }
+.connect__sub { margin-top: 8px; color: var(--ink-2); font-size: 1rem; line-height: 1.5; }
+.connect .contact-form, .connect .field-row { gap: 18px; }
+.connect .contact-form { margin-top: 24px; }
+.connect .field { gap: 8px; align-content: start; }
+.connect .field label { font-size: .875rem; line-height: 1.4; letter-spacing: -.005em; text-transform: none; color: var(--ink); }
+.connect .field input, .connect .field textarea {
+  min-height: 52px; padding: 12px 16px; font-size: 1rem; line-height: 1.5;
+  background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px;
+}
+.connect .field textarea { min-height: 152px; }
+.connect .field input:hover, .connect .field textarea:hover { border-color: var(--line-strong); }
+.connect .field input:focus, .connect .field textarea:focus { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.connect .field [aria-invalid="true"] { border: 1px solid var(--ink); }
+.connect .field__error::before { content: none; }
+.connect .contact-form__actions { padding-top: 2px; }
+.connect .btn-solid { width: 100%; }
+.connect .form-status { padding: 14px 16px; border: 0; border-radius: 12px; background: var(--bg-2); }
+
+.connect + .contact__statement { margin-top: clamp(48px, 6vw, 80px); }
+
+@media (max-width: 639px) { .connect__go { width: 24px; } }
+@media (hover: hover) {
+  .connect__copy:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .connect .contact-item:hover + .connect__go { transform: translate(2px, -2px); color: var(--ink); }
+}
+@media (min-width: 640px) {
+  .connect { gap: 12px; padding: 12px; border-radius: 28px; }
+  .connect__info { padding: 36px 32px 24px; }
+  .connect__sheet { padding: 36px 32px 32px; border-radius: 18px; }
+  .connect__copy { width: auto; padding-inline: 16px; }
+  .connect__copy span { display: inline; }
+  .connect .contact-item__value { font-size: 1.0625rem; }
+}
+/* Desktop: details left (heading at the top, rows at the foot), form right */
+@media (min-width: 900px) {
+  .connect { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
+  .connect__info { padding: clamp(32px, 3vw, 44px) clamp(24px, 2.8vw, 40px) 14px; }
+  .connect__sheet { padding: clamp(32px, 3vw, 44px) clamp(28px, 3vw, 44px); }
+  .connect .contact-list { margin-top: auto; padding-top: 40px; }
+}
+@media (min-width: 900px) and (max-width: 1099px) {   /* narrow columns: icon-only copy button */
+  .connect__copy { width: 40px; padding: 0; }
+  .connect__copy span { display: none; }
+  .connect .contact-item__value { font-size: .9375rem; }
+}

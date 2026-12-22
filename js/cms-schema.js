@@ -79,7 +79,7 @@ window.CMS_SCHEMA = (function () {
           options: [['', 'The manual list below'], ['latest', 'The latest published articles (featured first)']] }] },
         { key: 'contact', label: 'Let\u2019s connect (contact)', fields: [
           { k: 'title', label: 'Heading' }, { k: 'lead', label: 'Supporting text', type: 'textarea' },
-          { k: 'form_eyebrow', label: 'Form label' }, { k: 'form_title', label: 'Form heading' },
+          { k: 'form_eyebrow', label: 'Form heading' }, { k: 'form_title', label: 'Small line under it' },
           { k: 'statement', label: 'Closing statement' }
         ], note: 'Email, social links and location come from Profile. The footer follows directly after this section.' }
       ]
