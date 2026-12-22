@@ -141,3 +141,27 @@
   .drv__title { font-size: clamp(1.875rem, 2.6vw, 2.5rem); }
   .drv__text { font-size: 1.0625rem; }
 }
+
+/* The hold (js/drives.js wraps the list): the panels stay in the middle of the
+   screen, below the header, for --drv-run of scrolling while they open in turn.
+   They are sized to fit whole, also with a phone's address bar showing. */
+.drv.drv--live .drv__item { transition: opacity .7s ease-out var(--wait, 0s), transform .85s var(--in, ease) var(--wait, 0s); }
+.drv--live .drv__item .drv__tab { opacity: var(--tab, 0); transition: none; }
+.drv--live .drv__item .drv__body {
+  opacity: var(--text, 0); transform: translateY(calc((1 - var(--text, 0)) * 14px)); transition: none;
+}
+.drv--live .drv__item .drv__link::before { opacity: calc(1 - var(--text, 0)); transition: none; }
+.drv--live .drv__item .drv__link::after { opacity: var(--text, 0); transition: none; }
+@media (min-width: 900px) { .drv .drv__item .drv__body { width: 27rem; } }   /* the text never rewraps while a panel grows */
+@media (min-height: 540px) and (prefers-reduced-motion: no-preference) {
+  .drv-hold {
+    --drv-h: min(clamp(560px, calc(100vw + 230px), 700px), calc(100svh - var(--header-h) - 32px));
+    --drv-run: 90svh;
+    height: calc(var(--drv-h) + var(--drv-run));
+  }
+  .drv-hold__stick { position: sticky; top: calc(var(--header-h) + (100svh - var(--header-h) - var(--drv-h)) / 2); }
+  .drv-hold .drv { height: var(--drv-h); }
+  @media (min-width: 900px) {
+    .drv-hold { --drv-h: min(clamp(460px, 40vw, 580px), calc(100svh - var(--header-h) - 32px)); --drv-run: 105svh; }
+  }
+}
