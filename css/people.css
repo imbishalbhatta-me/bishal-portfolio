@@ -23,13 +23,16 @@
   border-radius: 14px;
   box-shadow: 0 1px 2px rgba(25, 25, 25, .04), 0 10px 28px -22px rgba(25, 25, 25, .18);
   text-align: center;
-  opacity: 0; visibility: hidden;   /* js/people.js slides the cards */
+  opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s linear .5s, background-color var(--t-theme) var(--ease);
 }
-.person.is-active { opacity: 1; visibility: visible; }
-/* Sliding: grab with the mouse, swipe with a finger or trackpad */
-.people { overflow-x: clip; }
-.people__stage:not(.is-single) .people__track { touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
-.people__stage .people__track.is-dragging, .people__stage .people__track.is-dragging a { cursor: grabbing; }
+.person.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s, background-color var(--t-theme) var(--ease); }
+.people__stage.is-still .person { transition: none; transform: none; }
+/* Desktop: grab with the mouse */
+@media (hover: hover) and (pointer: fine) {
+  .people__stage:not(.is-single) .people__track { cursor: grab; -webkit-user-select: none; user-select: none; }
+  .people__stage:not(.is-single) .people__track:active { cursor: grabbing; }
+}
 :root[data-theme="dark"] .person,
 :root:not([data-theme]) .person { box-shadow: none; }
 /* Phones: the card fits the person shown (no empty space under a short text) */
