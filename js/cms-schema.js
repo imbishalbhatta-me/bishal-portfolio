@@ -53,8 +53,8 @@ window.CMS_SCHEMA = (function () {
         { key: 'work', label: 'Selected work (Where I Contribute)', fields: head(cta('Link')).concat([
           { k: 'items', label: 'Organisations (manual list, shown in this order)', type: 'list', site: 'projects', titleKey: 'name', item: [
             { k: 'name', label: 'Company name' },
-            { k: 'logo', label: 'Logo (official files only)', type: 'image-src', hint: 'Without one, the name is set in type in the logo box.' },
-            { k: 'logoDark', label: 'Logo for the dark theme (optional)', type: 'image-src', hint: 'An official light-coloured version. Without one, the same logo is used in both themes.' },
+            { k: 'logo', label: 'Logo (official files only)', type: 'image-src', hint: 'Any size or background: it is cleaned, matched in size and turned white for the dark theme automatically. The preview shows the result.' },
+            { k: 'logoDark', label: 'Logo for the dark theme (optional)', type: 'image-src', hint: 'Only if you want your own version instead of the automatic white one.' },
             { k: 'logoBg', label: 'Logo background', type: 'select', options: [['', 'Theme surface (default)'], ['none', 'No background'], ['light', 'Light, in both themes'], ['dark', 'Dark, in both themes']] },
             { k: 'category', label: 'Industry / categories', hint: 'Separate with |' },
             { k: 'descriptor', label: 'Short company descriptor (optional)' },
@@ -113,7 +113,7 @@ window.CMS_SCHEMA = (function () {
             { k: 'text', label: 'Description', type: 'textarea' }, { k: 'url', label: 'Website (optional)', type: 'link' },
             { k: 'urlLabel', label: 'Website label (optional)' },
             { k: 'logo', label: 'Official logo for the light theme (optional)', type: 'image-src', hint: 'Official files only. Without a logo the name is set in type.' },
-            { k: 'logoDark', label: 'Official logo for the dark theme (optional)', type: 'image-src', hint: 'A white or light version. If empty, the light-theme logo is used.' }
+            { k: 'logoDark', label: 'Official logo for the dark theme (optional)', type: 'image-src', hint: 'Only if you want your own version instead of the automatic white one.' }
           ] }
         ]) },
         { key: 'experience', label: 'Experience & milestones', fields: head([

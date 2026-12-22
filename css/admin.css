@@ -360,3 +360,12 @@ button { cursor: pointer; }
 }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---------- Logo preview (js/admin/logo-preview.js) ---------- */
+.a-logos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.a-logos__card { margin: 0; display: grid; place-items: center; min-height: 128px; padding: 18px 12px 28px; position: relative; border: 1px solid var(--line-2); border-radius: 12px; }
+.a-logos__card img { height: auto; }
+.a-logos__card--light { background: #EEEAE2; color: #77736D; }
+.a-logos__card--dark { background: #212121; color: #B3B1AC; }
+.a-logos__card figcaption { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 11px; }
+.a-logos > p { grid-column: 1 / -1; }

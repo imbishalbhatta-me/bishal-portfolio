@@ -342,7 +342,7 @@
             { k: 'cover_image', label: 'Cover image', type: 'image-src', hint: 'Without one, the page shows a typographic title card.' },
             { k: 'cover_alt', label: 'Cover image description (alt text)' },
             { k: 'logo', label: 'Logo (official files only)', type: 'image-src' },
-            { k: 'content.logo_dark', label: 'Logo for the dark theme (optional)', type: 'image-src', hint: 'Used on the homepage card in the dark theme.' },
+            { k: 'content.logo_dark', label: 'Logo for the dark theme (optional)', type: 'image-src', hint: 'Only if you want your own version instead of the automatic white one.' },
             { k: 'content.logo_bg', label: 'Homepage card: logo background', type: 'select', options: [['', 'Theme surface (default)'], ['none', 'No background'], ['light', 'Light, in both themes'], ['dark', 'Dark, in both themes']] },
             { k: 'plate', label: 'Title-card style (when there is no cover image)', type: 'select', options: [['a', 'Style A'], ['b', 'Style B'], ['c', 'Style C'], ['d', 'Style D']] },
             { k: 'content.gallery', label: 'Image gallery', type: 'list', titleKey: 'caption', itemLabel: 'image', item: [

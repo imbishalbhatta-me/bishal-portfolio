@@ -1,0 +1,17 @@
+/* Where I Contribute: logo sizes and theme versions. js/logos.js prepares each
+   logo and sets --lw, its balanced width in pixels. */
+.venture__logo { --logo-scale: .8; }
+.venture__img.is-fitted {
+  width: calc(var(--lw) * var(--logo-scale) * 1px); max-width: 100%;
+  height: auto; max-height: none; object-fit: contain;
+}
+.venture__img { transition: opacity .4s var(--ease); }
+.is-preparing > .venture__img { opacity: 0; }
+@media (min-width: 640px) { .venture__logo { --logo-scale: .9; } }
+@media (min-width: 900px) { .venture__logo { --logo-scale: 1; } }
+
+/* Dark theme: a slightly soft white that brightens with the card */
+@media (hover: hover) {
+  .venture__logo:not(.is-preparing) .venture__img--dark { opacity: .92; }
+  .venture__card:hover .venture__img--dark, .venture__card:focus-visible .venture__img--dark { opacity: 1; }
+}
