@@ -68,13 +68,12 @@ window.SITE.work = {
       wordmark: "MITRA",
       wordmarkLight: "Learning Solutions",
       category: ["STEM Education", "Robotics", "Innovation"],
-      role: null,
-      relationship: "Involved in the MITRA concept and its practical STEM education direction",
+      role: "Founder",
       previousRole: null,
       status: null,
       headline: "Bringing practical STEM learning into classrooms.",
       summary: "An initiative focused on making practical STEM education more accessible through robotics, electronics, project-based learning, learning kits, and teacher support.",
-      involvement: "I have been involved in the MITRA concept and its practical STEM education direction, including MITRA-related work for the Hult Prize focused on robotics learning access for school students.",
+      involvement: "I founded MITRA Learning Solutions and guide its practical STEM education direction, including MITRA-related work for the Hult Prize focused on robotics learning access for school students.",
       url: "https://mitra-learning.vercel.app",
       urlLabel: "mitra-learning.vercel.app",
       plate: "b",
@@ -89,8 +88,8 @@ window.SITE.work = {
       ],
       contribution: {
         current: {
-          label: "Concept & educational direction",
-          text: "My involvement is in the MITRA concept and its practical STEM education direction.",
+          label: "Now · Founder",
+          text: "As the founder of MITRA Learning Solutions, I work on:",
           list: ["The MITRA concept", "Practical STEM education direction", "MITRA-related work for the Hult Prize, on robotics learning access for school students"]
         },
         previous: null
@@ -112,12 +111,12 @@ window.SITE.work = {
       wordmark: "VUMO",
       wordmarkLight: "Group",
       category: ["Business", "Strategy", "Advisory"],
-      role: "Business Advisor",
+      role: "Strategic Advisor",
       previousRole: null,
       status: null,
       headline: "Strategy, decisions and business thinking.",
       summary: "Work involving business strategy development, organisational decision-making, and business advisory.",
-      involvement: "I serve as a Business Advisor to VUMO Group, contributing to business strategy development and organisational decision-making.",
+      involvement: "I serve as a Strategic Advisor to VUMO Group, contributing to business strategy development and organisational decision-making.",
       url: null,
       plate: "c",
       context: [
@@ -128,14 +127,14 @@ window.SITE.work = {
       ],
       contribution: {
         current: {
-          label: "Now · Business Advisor",
-          text: "As a Business Advisor to VUMO Group, I contribute to:",
+          label: "Now · Strategic Advisor",
+          text: "As a Strategic Advisor to VUMO Group, I contribute to:",
           list: ["Business strategy development", "Organisational decision-making", "Business advisory"]
         },
         previous: null
       },
       journey: [
-        { when: "Now", title: "Business Advisor", text: "Advisory work across business strategy and organisational decisions." }
+        { when: "Now", title: "Strategic Advisor", text: "Advisory work across business strategy and organisational decisions." }
       ],
       outcomes: [],
       gallery: [],
@@ -147,8 +146,7 @@ window.SITE.work = {
       name: "OFFSCRIPT",
       wordmark: "OFFSCRIPT",
       category: ["Media", "Entrepreneurship", "Business Storytelling"],
-      role: null,
-      relationship: "Developing the initiative",
+      role: "Founder",
       previousRole: null,
       status: "In development",
       headline: "Every business has a story worth understanding.",
@@ -164,7 +162,7 @@ window.SITE.work = {
       ],
       contribution: {
         current: {
-          label: "Now · Developing the initiative",
+          label: "Now · Founder",
           text: "I am developing OFFSCRIPT, shaping what it covers and the formats it will use."
         },
         previous: null
@@ -192,8 +190,8 @@ window.SITE.work = {
     },
     {
       title: "Hult Prize / MITRA",
-      meta: "Practical STEM education and robotics learning access for school students",
-      text: "Involvement in the MITRA-related concept and its educational direction.",
+      meta: "STEM education",
+      text: "Work on the MITRA concept and its educational direction.",
       url: null
     },
     {

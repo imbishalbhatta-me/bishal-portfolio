@@ -61,22 +61,22 @@ window.SITE.about = {
   areas: [
     {
       title: "Education",
-      image: "assets/img/drive-1",
-      alt: "Students gathered around laptops in a classroom",
+      image: "assets/img/drives-education.webp",
+      alt: "Three students working together with a laptop and notes",
       text: "Making learning more accessible, practical, and meaningful.",
       involvement: "Academic leadership and accessible learning resources at Note Swift, and practical STEM learning through MITRA Learning Solutions."
     },
     {
       title: "Entrepreneurship",
-      image: "assets/img/drive-2",
-      alt: "A presenter walking a team through a growth chart",
+      image: "assets/img/drives-business.webp",
+      alt: "A presenter talking a team through a sales chart in a meeting room",
       text: "Exploring business models, strategy, and opportunities.",
-      involvement: "Business strategy and organisational decision-making as a Business Advisor to VUMO Group, and building new initiatives from the ground up."
+      involvement: "Business strategy and organisational decision-making as a Strategic Advisor to VUMO Group, and building new initiatives from the ground up."
     },
     {
       title: "Innovation",
-      image: "assets/img/drive-3",
-      alt: "A small hand-built robot car on a desk",
+      image: "assets/img/drives-innovation.webp",
+      alt: "Three children building a small robot car with exposed wiring",
       text: "Turning ideas into practical initiatives and real-world solutions.",
       involvement: "Robotics and electronics, project-based learning, and telling the stories behind business and innovation through OFFSCRIPT."
     }
@@ -104,7 +104,7 @@ window.SITE.about = {
     },
     {
       id: "vumo-group", name: "VUMO Group", wordmark: "VUMO", wordmarkLight: "Group",
-      role: "Business Advisor",
+      role: "Strategic Advisor",
       category: "Business | Strategy",
       text: "Business strategy development, organisational decision-making, and business advisory work.",
       url: null
@@ -132,7 +132,7 @@ window.SITE.about = {
     },
     {
       year: "Now", kind: "Advisory",
-      title: "Business Advisor",
+      title: "Strategic Advisor",
       org: "VUMO Group",
       text: "Advisory work across strategy and organisational decisions.",
       contribution: "Business strategy development and organisational decision-making.",
@@ -215,11 +215,11 @@ window.SITE.media = {
     },
     {
       id: "standard", label: "Standard bio", hint: "about 130 words",
-      text: "Bishal Bhatta is an education professional and entrepreneur from Nepal whose work sits at the intersection of education, entrepreneurship, and innovation. He is interested in building initiatives, developing educational solutions, exploring business ideas, and creating opportunities through learning.\n\nHe serves on the Board of Directors of Note Swift Pvt. Ltd., an online learning platform focused on making educational resources more accessible, where he previously served as Director of Academics and Chief Operating Officer. He is also a Business Advisor to VUMO Group, contributing to business strategy and organisational decision-making.\n\nAlongside these roles, he is building MITRA Learning Solutions, an initiative focused on practical STEM education through robotics and project-based learning, and OFFSCRIPT, a developing media platform for business stories, entrepreneurship, and innovation."
+      text: "Bishal Bhatta is an education professional and entrepreneur from Nepal whose work sits at the intersection of education, entrepreneurship, and innovation. He is interested in building initiatives, developing educational solutions, exploring business ideas, and creating opportunities through learning.\n\nHe serves on the Board of Directors of Note Swift Pvt. Ltd., an online learning platform focused on making educational resources more accessible, where he previously served as Director of Academics and Chief Operating Officer. He is also a Strategic Advisor to VUMO Group, contributing to business strategy and organisational decision-making.\n\nAlongside these roles, he is building MITRA Learning Solutions, an initiative focused on practical STEM education through robotics and project-based learning, and OFFSCRIPT, a developing media platform for business stories, entrepreneurship, and innovation."
     },
     {
       id: "extended", label: "Extended bio", hint: "about 300 words",
-      text: "Bishal Bhatta is an education professional and entrepreneur from Nepal working across education, entrepreneurship, and innovation. Having grown up in a small village in Sudurpashchim, he is interested in how exposure and opportunity shape what young people believe is possible, and in building initiatives, educational solutions, and business ideas that widen those opportunities through learning and innovation.\n\nBishal serves on the Board of Directors of Note Swift Pvt. Ltd., an online learning platform focused on making educational resources and digital learning more accessible. Before joining the Board, he served as Director of Academics and Chief Operating Officer, contributing to academic leadership, educational operations, and the development of accessible learning resources. He is also a Business Advisor to VUMO Group, where he is involved in business strategy development, organisational decision-making, and advisory work.\n\nHe is building MITRA Learning Solutions, an initiative focused on practical STEM education through robotics, electronics, project-based learning, and teacher support, and OFFSCRIPT, a developing media platform focused on business stories, entrepreneurship, innovation, experiences, and learning.\n\nBishal has published a research case study in the Embark Research Review (ERR) and contributed to an anti-drug awareness documentary through scriptwriting and acting. In 2024 he took part in Yantra 9.0 Teens with the Roborangers of Sudurpashchim, whose team achieved recognition at the event.\n\nHis interests include learning accessibility, entrepreneurship and business development, organisational strategy, product development, practical STEM education and robotics, technology-enabled learning, youth leadership, and business storytelling. He speaks Nepali and English, and believes meaningful work begins with curiosity, grows through action, and improves through continuous learning."
+      text: "Bishal Bhatta is an education professional and entrepreneur from Nepal working across education, entrepreneurship, and innovation. Having grown up in a small village in Sudurpashchim, he is interested in how exposure and opportunity shape what young people believe is possible, and in building initiatives, educational solutions, and business ideas that widen those opportunities through learning and innovation.\n\nBishal serves on the Board of Directors of Note Swift Pvt. Ltd., an online learning platform focused on making educational resources and digital learning more accessible. Before joining the Board, he served as Director of Academics and Chief Operating Officer, contributing to academic leadership, educational operations, and the development of accessible learning resources. He is also a Strategic Advisor to VUMO Group, where he is involved in business strategy development, organisational decision-making, and advisory work.\n\nHe is building MITRA Learning Solutions, an initiative focused on practical STEM education through robotics, electronics, project-based learning, and teacher support, and OFFSCRIPT, a developing media platform focused on business stories, entrepreneurship, innovation, experiences, and learning.\n\nBishal has published a research case study in the Embark Research Review (ERR) and contributed to an anti-drug awareness documentary through scriptwriting and acting. In 2024 he took part in Yantra 9.0 Teens with the Roborangers of Sudurpashchim, whose team achieved recognition at the event.\n\nHis interests include learning accessibility, entrepreneurship and business development, organisational strategy, product development, practical STEM education and robotics, technology-enabled learning, youth leadership, and business storytelling. He speaks Nepali and English, and believes meaningful work begins with curiosity, grows through action, and improves through continuous learning."
     }
   ],
 
@@ -228,7 +228,7 @@ window.SITE.media = {
     { k: "Full name", v: "Bishal Bhatta" },
     { k: "Professional description", v: "Education professional and entrepreneur working across education, entrepreneurship, and innovation. His interests include building initiatives, developing educational solutions, exploring business ideas, and creating opportunities through learning and innovation." },
     { k: "Primary areas of work", list: ["Education and Learning", "Entrepreneurship and Business Strategy", "Innovation and Technology", "STEM Education and Robotics", "Youth Development and Leadership", "Digital Learning and Educational Initiatives", "Media and Business Storytelling"] },
-    { k: "Current professional roles", list: ["Director, Board of Directors — Note Swift Pvt. Ltd. (previously Director of Academics and Chief Operating Officer)", "Business Advisor — VUMO Group"] },
+    { k: "Current professional roles", list: ["Director, Board of Directors — Note Swift Pvt. Ltd. (previously Director of Academics and Chief Operating Officer)", "Strategic Advisor — VUMO Group"] },
     { k: "Organisations and initiatives", list: ["Note Swift — online learning platform making educational resources and digital learning more accessible", "MITRA Learning Solutions — practical STEM education through robotics, electronics, project-based learning, and teacher support", "VUMO Group — business strategy and advisory", "OFFSCRIPT — developing media platform for business stories, entrepreneurship, innovation, experiences, and learning"] },
     { k: "Location", v: "Nepal" },
     { k: "Languages", v: "Nepali, English" },

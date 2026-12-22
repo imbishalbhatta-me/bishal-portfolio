@@ -16,7 +16,7 @@
     var M = SITE.media || {};
     var esc = BB.esc, icon = BB.icon, $ = BB.$, $$ = BB.$$;
 
-    function pic(src, alt, w, h, eager) { return BB.picture(BB.asset(src), alt, w, h, eager); }
+    function pic(src, alt, w, h, eager) { return BB.picture(/\.\w+$/.test(src) ? src : BB.asset(src), alt, w, h, eager); }
     function paras(text) {
       return String(text || '').split(/\n\s*\n/).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
     }
@@ -105,7 +105,7 @@
       var grid = $('#gallery'), bar = $('#gallery-filters'), empty = $('#gallery-empty');
       if (!grid || !bar) return;
       var all = (A.gallery || []).filter(function (g) { return g && g.src; });
-      var cats = A.galleryCategories || [];
+      var cats = (A.galleryCategories || []).filter(function (c) { return all.some(function (g) { return g.category === c; }); });   /* only categories that have photos */
       var active = 'All';
       var shown = all;
 

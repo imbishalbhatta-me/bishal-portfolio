@@ -62,8 +62,8 @@
   --bg-2: #EEEAE2;
   --bg-3: #E6E1D7;
   --ink: #191919;
-  --ink-2: #77736D;
-  --muted: #77736D;
+  --ink-2: #67635D;
+  --muted: #67635D;
   --line: #DDD8CF;
   --line-strong: #C9C3B8;
   --nav-ink: #292929;
@@ -77,7 +77,7 @@
   :root:not([data-theme]) {
     color-scheme: light;
     --bg: #F5F2EC; --bg-2: #EEEAE2; --bg-3: #E6E1D7;
-    --ink: #191919; --ink-2: #77736D; --muted: #77736D;
+    --ink: #191919; --ink-2: #67635D; --muted: #67635D;
     --line: #DDD8CF; --line-strong: #C9C3B8; --nav-ink: #292929;
     --solid-bg: #191919; --solid-ink: #F5F2EC;
   }
