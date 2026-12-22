@@ -114,7 +114,7 @@
         if (px0 < x0) x0 = px0; if (px0 > x1) x1 = px0; if (py < y0) y0 = py; if (py > y1) y1 = py;
       }
       if (x1 < 0) throw new Error('empty');
-      var tw = x1 - x0 + 1, th = y1 - y0 + 1, s = Math.min(1, 480 / tw, 240 / th);
+      var tw = x1 - x0 + 1, th = y1 - y0 + 1, s = Math.min(1, 1000 / tw, 480 / th);
       function out(data) {
         if (!data) return null;
         var full = canvas(w, h), o = canvas(Math.max(1, Math.round(tw * s)), Math.max(1, Math.round(th * s))), g = o.getContext('2d');
