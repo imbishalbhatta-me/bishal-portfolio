@@ -34,6 +34,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 * { min-width: 0; }
+html, body { overflow-x: clip; } /* nothing can widen the page and make it slide sideways */
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 14px/1.55 var(--f-sans); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4, p { margin: 0; }
