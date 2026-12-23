@@ -49,6 +49,8 @@
   <link rel="stylesheet" href="../../css/styles.css">
   <link rel="stylesheet" href="../../css/pages.css">
   <link rel="stylesheet" href="../../css/writing.css">
+  <link rel="stylesheet" href="../../css/writing-books.css">
+  <link rel="stylesheet" href="../../css/writing-pages.css">
 </head>
 <body class="page-sub">
   <!-- Opening loader: typography reveal (first page of a visit only; see css/styles.css) -->
@@ -141,7 +143,11 @@
   </div>
 
   <main id="main">
-    <div class="container note-page" id="note"></div>
+    <!-- the titles, the open note and its replies: js/writing-pages.js -->
+    <div class="wb container n-pg" id="n-page" aria-busy="true">
+      <div><h1 class="n-h">All <em>notes.</em></h1><nav class="n-ix" aria-label="Notes"></nav></div>
+      <div class="n-side"></div>
+    </div>
   </main>
 
   <!-- ===================== FOOTER ===================== -->
@@ -185,6 +191,7 @@
   <script src="../../js/content-writing.js"></script>
   <script src="../../js/cms.js"></script>
   <script src="../../js/writing-supabase.js"></script>
+  <script src="../../js/writing-pages.js"></script>
   <script src="../../js/writing.js"></script>
   <script src="../../js/main.js"></script>
 </body>

@@ -1,7 +1,7 @@
 /* ==========================================================================
    Bishal Bhatta — Writing, Notes, article and note pages
-   Components: Markdown · ArticleMeta · Featured · ArchiveItem · Archive ·
-               Note · NotesFeed · ArticlePage · NotePage · Share
+   Content loading, Markdown, share buttons and page details. The pages
+   themselves are drawn by js/writing-pages.js and js/writing-books.js.
    Content: js/content-writing.js (SITE.writing). When a backend is
    connected it registers window.BB_WRITING_BACKEND, which adds likes,
    comments and sign-in; without one those controls are not shown at all,
@@ -134,22 +134,7 @@
       }).join('');
     }
 
-    /* ---------------- shared pieces ---------------- */
-    function ArticleMeta(a) {
-      return '<p class="w-meta"><span class="w-meta__cat">' + esc(a.category || 'Writing') + '</span>' +
-        '<span>' + timeTag(a.published_at) + '</span><span>' + readingTime(a) + ' min read</span></p>';
-    }
-    function Cover(a, eager) {
-      var c = a.cover_image;
-      if (!c || !c.src) return '';
-      return '<img src="' + esc(src(c.src)) + '" alt="' + esc(c.alt || '') + '"' + (c.w ? ' width="' + c.w + '" height="' + c.h + '"' : '') +
-        (eager ? '' : ' loading="lazy" decoding="async"') + '>';
-    }
-    function Empty(text, action) { return '<div class="w-empty"><p>' + esc(text) + '</p>' + (action || '') + '</div>'; }
-    function Avatar() {
-      var a = Wr.author || {};
-      return '<span class="w-avatar" aria-hidden="true">' + (a.avatar ? '<img src="' + esc(src(a.avatar)) + '" alt="" width="40" height="40">' : '') + '</span>';
-    }
+    function Empty(text) { return '<div class="w-empty"><p>' + esc(text) + '</p></div>'; }
 
     /* ---------------- Share ---------------- */
     var live = document.createElement('p');
@@ -161,9 +146,6 @@
       btn.setAttribute('data-label', orig);
       label.textContent = text; live.textContent = text;
       clearTimeout(btn._t); btn._t = setTimeout(function () { label.textContent = orig; }, 2200);
-    }
-    function ShareButton(url, title, cls) {
-      return '<button class="w-act ' + (cls || '') + '" type="button" data-share="' + esc(url) + '" data-share-title="' + esc(title) + '">' + icon('share') + '<span>Share</span></button>';
     }
     document.addEventListener('click', function (e) {
       var b = e.target.closest('[data-share]');
@@ -195,130 +177,6 @@
        shows that person's image only when one has been added. */
     function noteAuthor(n) { return (n.author_name && String(n.author_name).trim()) || SITE_AUTHOR(); }
     function isOwn(n) { return noteAuthor(n) === SITE_AUTHOR(); }
-    function noteAvatar(n) {
-      var img = n.author_image || (isOwn(n) ? (Wr.author || {}).avatar : null);
-      return img ? '<span class="w-avatar thought__avatar' + (n.author_image ? ' is-photo' : '') + '" aria-hidden="true"><img src="' + esc(src(img)) + '" alt="" width="40" height="40" loading="lazy"></span>' : '';
-    }
-    var GLYPH = {
-      note: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4 5.5c2.6-.9 5.3-.7 8 .9v13c-2.7-1.6-5.4-1.8-8-.9z"/><path d="M20 5.5c-2.6-.9-5.3-.7-8 .9v13c2.7-1.6 5.4-1.8 8-.9z"/></g></svg>',
-      quote: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 6.5C6.6 7.6 4.5 10.3 4.5 13.8V18h5.2v-5.2H7.3c.2-1.9 1.3-3.3 3.2-4.1zm9.5 0c-3.4 1.1-5.5 3.8-5.5 7.3V18h5.2v-5.2h-2.4c.2-1.9 1.3-3.3 3.2-4.1z"/></svg>'
-    };
-    function Attribution(n, withLink) {
-      var who = '<span class="thought__author">' + esc(noteAuthor(n)) + '</span>';
-      var source = n.source ? (withLink && BB.isWebUrl(n.source_url)
-        ? '<a class="thought__source" href="' + esc(n.source_url) + '" target="_blank" rel="noopener">' + esc(n.source) + ' ' + icon('arrow-ur') + '</a>'
-        : '<span class="thought__source">' + esc(n.source) + '</span>') : '';
-      return who + source;
-    }
-    function Engage(n, single) {
-      return backend
-        ? '<button class="w-act w-like" type="button" data-like="' + esc(n.id) + '" aria-pressed="false">' + icon('heart') + '<span class="w-act__n" data-like-count>0</span><span class="visually-hidden">likes. Like this note</span></button>' +
-          (single ? '' : routeLink('note', n.slug, icon('comment') + '<span class="w-act__n" data-comment-count>0</span><span class="visually-hidden">comments. Open the discussion</span>', 'w-act'))
-        : '';
-    }
-    /* The single note page (with discussion below it) */
-    function Note(n, opts) {
-      opts = opts || {};
-      var url = absoluteUrl('note', n.slug);
-      var img = n.image && n.image.src
-        ? '<figure class="note__img"><img src="' + esc(src(n.image.src)) + '" alt="' + esc(n.image.alt || '') + '"' + (n.image.w ? ' width="' + n.image.w + '" height="' + n.image.h + '"' : '') + ' loading="lazy" decoding="async"></figure>' : '';
-      var time = timeTag(n.published_at, true);
-      return '<article class="note' + (opts.single ? ' note--single' : '') + (isOwn(n) ? '' : ' note--quote') + ' reveal" id="note-' + esc(n.slug) + '" data-note="' + esc(n.id) + '">' +
-        '<header class="note__head">' + (noteAvatar(n) || '<span class="thought__glyph">' + GLYPH.quote + '</span>') +
-          '<div><p class="note__author">' + Attribution(n, true) + '</p>' +
-          '<p class="note__meta">' + (opts.single ? time : routeLink('note', n.slug, time, 'note__time')) +
-            (n.category ? '<span>' + esc(n.category) + '</span>' : '') + '</p></div>' +
-        '</header>' +
-        (n.title ? '<h2 class="note__title">' + esc(n.title) + '</h2>' : '') + '<div class="note__body">' + noteParas(n.content) + '</div>' + img +
-        '<footer class="note__actions">' + Engage(n, opts.single) + ShareButton(url, isOwn(n) ? 'A note by ' + SITE_AUTHOR() : 'A note shared by ' + SITE_AUTHOR()) + '</footer>' +
-      '</article>';
-    }
-    /* Thought card: a minimal, typographic card for lists of notes.
-       Top: a small book (own note) or quotation mark, the author's portrait,
-       and an arrow to the note. Then the thought itself, then attribution. */
-    function ThoughtCard(n, opts) {
-      opts = opts || {};
-      var own = isOwn(n);
-      var arrow = routeLink('note', n.slug, icon('arrow-ur') + '<span class="visually-hidden">Open this note</span>', 'thought__arrow');
-      return '<article class="thought' + (opts.lead ? ' thought--lead' : '') + (own ? '' : ' thought--quote') + ' reveal" data-note="' + esc(n.id) + '">' +
-        '<header class="thought__top">' +
-          '<span class="thought__glyph" title="' + (own ? 'Note' : 'Quotation') + '">' + (own ? GLYPH.note : GLYPH.quote) + '</span>' +
-          noteAvatar(n) + arrow +
-        '</header>' +
-        '<blockquote class="thought__text"' + (n.source_url && BB.isWebUrl(n.source_url) ? ' cite="' + esc(n.source_url) + '"' : '') + '>' + (n.title ? '<h3 class="thought__title">' + esc(n.title) + '</h3>' : '') + noteParas(n.content) + '</blockquote>' +
-        '<footer class="thought__foot">' +
-          '<p class="thought__by">' + Attribution(n, true) + '</p>' +
-          '<p class="thought__meta">' + routeLink('note', n.slug, timeTag(n.published_at), 'thought__date') + (n.category ? '<span>' + esc(n.category) + '</span>' : '') + '</p>' +
-          (backend ? '<div class="thought__engage">' + Engage(n, false) + '</div>' : '') +
-        '</footer>' +
-      '</article>';
-    }
-
-    function Filters(id, cats, label) {
-      return '<div class="w-chips" id="' + id + '" role="group" aria-label="' + esc(label) + '">' +
-        ['All'].concat(cats).map(function (c) { return '<button type="button" class="filter" data-cat="' + esc(c) + '" aria-pressed="' + (c === 'All') + '">' + esc(c) + '</button>'; }).join('') +
-      '</div>';
-    }
-    function bindChips(el, onPick) {
-      el.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-cat]'); if (!b) return;
-        $$('[data-cat]', el).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-        onPick(b.getAttribute('data-cat'));
-      });
-    }
-    function resetChips(el) { $$('[data-cat]', el).forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-cat') === 'All')); }); }
-
-    function matches(text, q) { return !q || String(text || '').toLowerCase().indexOf(q) > -1; }
-
-    /* Articles: a clean editorial list (category, date, reading time, title, excerpt) */
-    function ArchiveItem(a) {
-      return '<article class="arc reveal">' +
-        '<p class="arc__meta"><span class="arc__cat">' + esc(a.category || 'Writing') + '</span>' + timeTag(a.published_at) + '<span>' + readingTime(a) + ' min read</span></p>' +
-        '<div class="arc__body">' +
-          '<h3 class="arc__title">' + routeLink('article', a.slug, esc(a.title)) + '</h3>' +
-          (a.excerpt ? '<p class="arc__excerpt">' + esc(a.excerpt) + '</p>' : '') +
-        '</div>' +
-        routeLink('article', a.slug, icon('arrow'), 'arc__arrow', ' tabindex="-1" aria-hidden="true"') +
-      '</article>';
-    }
-
-    /* ---------------- /notes ---------------- */
-    function NotesFeed() {
-      var feed = $('#notes-feed'); if (!feed) return;
-      var q = $('#notes-q'), chips = $('#notes-cats'), more = $('#notes-more'), clear = $('#notes-clear'), count = $('#notes-count');
-      var cat = 'All', offset = 0, PAGE = 10, seq = 0, timer;
-      if (chips) { chips.outerHTML = Filters('notes-cats', Wr.noteCategories || [], 'Filter notes by topic'); chips = $('#notes-cats'); bindChips(chips, function (c) { cat = c; load(true); }); }
-      function load(reset) {
-        var term = (q && q.value || '').trim();
-        if (reset) { offset = 0; Loading(feed); }
-        if (clear) clear.hidden = !(term || cat !== 'All');
-        if (more) { more.disabled = true; more.textContent = 'Loading\u2026'; }
-        var mine = ++seq;
-        Source.notes({ q: term, cat: cat, offset: offset, limit: PAGE }).then(function (r) {
-          if (mine !== seq) return;
-          var html = r.rows.map(function (n) { return ThoughtCard(n); }).join('');
-          if (reset) feed.innerHTML = html || Empty(term || cat !== 'All' ? 'No notes match that search. Try another word or clear the filters.'
-                                                                     : 'No notes yet. Small thoughts will start appearing here soon.');
-          else feed.insertAdjacentHTML('beforeend', html);
-          offset += r.rows.length;
-          if (count) count.textContent = r.total ? r.total + (r.total === 1 ? ' note' : ' notes') : '';
-          if (more) more.hidden = offset >= r.total;
-        }, function () {
-          if (mine !== seq) return;
-          if (reset) feed.innerHTML = Empty('The notes couldn\u2019t load just now. Please try again in a moment.');
-          else live.textContent = 'More notes couldn\u2019t load. Please try again.';
-        }).then(function () {
-          if (mine !== seq) return;
-          Done(feed); settle(feed);
-          if (more) { more.disabled = false; more.textContent = 'Load more notes'; }
-        });
-      }
-      if (q) q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { load(true); }, 250); });
-      if (more) more.addEventListener('click', function () { load(false); });
-      if (clear) clear.addEventListener('click', function () { if (q) q.value = ''; cat = 'All'; if (chips) resetChips(chips); load(true); if (q) q.focus(); });
-      load(true);
-    }
-
     /* ---------------- article page ---------------- */
     function param(k) { try { return new URLSearchParams(location.search).get(k); } catch (e) { return null; } }
     function setMeta(title, desc) {
@@ -335,59 +193,24 @@
       var robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex'; document.head.appendChild(robots);
     }
 
-    function ArticlePage() {
+    function ArticlePage(x) {
       var el = $('#article'); if (!el) return;
-      var slug = param('a');
-      var i = -1; articles.forEach(function (a, n) { if (a.slug === slug) i = n; });
-      if (i < 0) { Unavailable(el, 'article'); return; }
-      var a = articles[i];
+      Done(el);
+      var slug = param('a'), a = articles.filter(function (o) { return o.slug === slug; })[0];
+      if (!a) { Unavailable(el, 'article'); return; }
       setMeta(a.seo_title || (a.title + ' \u2014 Bishal Bhatta'), a.seo_description || a.excerpt || a.subtitle);
-      var newer = articles[i - 1], older = articles[i + 1];
-      var related = articles.filter(function (x) { return x !== a && x.category === a.category; })
-        .concat(articles.filter(function (x) { return x !== a && x.category !== a.category; })).slice(0, 3);
-      var url = absoluteUrl('article', a.slug);
-      el.innerHTML =
-        '<header class="art-head container">' +
-          '<nav class="crumbs" aria-label="Breadcrumb"><ol><li>' + routeLink('writing', '', 'Writing') + '</li><li><span aria-current="page">' + esc(a.category || 'Article') + '</span></li></ol></nav>' +
-          ArticleMeta(a) +
-          '<h1 class="art-title">' + esc(a.title) + '</h1>' +
-          (a.subtitle ? '<p class="art-sub">' + esc(a.subtitle) + '</p>' : '') +
-        '</header>' +
-        (a.cover_image && a.cover_image.src ? '<figure class="art-cover container">' + Cover(a, true) + '</figure>' : '') +
-        '<div class="art-body container"><div class="prose">' + Markdown(a.content) + '</div></div>' +
-        '<footer class="art-foot container">' +
-          '<div class="art-author">' + Avatar() + '<div><p class="note__author">' + esc((Wr.author || {}).name) + '</p><p class="art-author__line">' + esc((Wr.author || {}).line || '') + '</p></div>' +
-            ShareButton(url, a.title, 'w-act--outline') + '</div>' +
-          '<nav class="art-pn" aria-label="More articles">' +
-            (older ? routeLink('article', older.slug, '<span class="art-pn__k">Previous</span><span class="art-pn__t">' + esc(older.title) + '</span>', 'art-pn__prev') : '<span></span>') +
-            (newer ? routeLink('article', newer.slug, '<span class="art-pn__k">Next</span><span class="art-pn__t">' + esc(newer.title) + '</span>', 'art-pn__next') : '<span></span>') +
-          '</nav>' +
-          (related.length ? '<section class="art-related" aria-labelledby="related-title"><h2 class="sub-title" id="related-title">Related writing</h2><div class="archive">' + related.map(ArchiveItem).join('') + '</div></section>' : '') +
-          routeLink('writing', '', '<span>Back to all writings</span>' + icon('arrow'), 'cta art-back') +
-        '</footer>';
+      var rest = articles.filter(function (o) { return o !== a; });
+      x.wr.articlePage(el, a, rest.filter(function (o) { return o.category === a.category; }).concat(rest.filter(function (o) { return o.category !== a.category; })));
     }
 
-    /* ---------------- note page ---------------- */
-    function NotePage() {
-      var el = $('#note'); if (!el) return;
-      var slug = param('n');
-      Loading(el);
-      Source.note(slug).then(function (n) {
-        Done(el);
-        if (!n || !isLive(n)) { Unavailable(el, 'note'); return; }
-        var first = n.title || String(n.content).split('\n')[0];
-        setMeta((first.length > 60 ? first.slice(0, 57) + '\u2026' : first) + ' \u2014 a note by Bishal Bhatta', first.slice(0, 160));
-        el.innerHTML = '<nav class="crumbs" aria-label="Breadcrumb"><ol><li>' + routeLink('notes', '', 'Notes') + '</li><li><span aria-current="page">' + esc(date(n.published_at)) + '</span></li></ol></nav>' +
-          '<h1 class="visually-hidden">A note by Bishal Bhatta</h1>' +
-          Note(n, { single: true }) +
-          (backend ? '<section class="discussion" id="discussion" aria-labelledby="discussion-title"><h2 class="discussion__title" id="discussion-title">Discussion</h2><div data-discussion="' + esc(n.id) + '"></div></section>' : '') +
-          routeLink('notes', '', '<span>All notes</span>' + icon('arrow'), 'cta note-back');
-        settle(el);
-        if (backend && backend.mountDiscussion) backend.mountDiscussion($('[data-discussion]', el), n, BB);
-      }, function () {
-        Done(el);
-        el.innerHTML = Empty('This note couldn\u2019t load just now. Please refresh in a moment.');
-      });
+    /* ---------------- /notes, and one note's own address ---------------- */
+    function NotesPage(x) {
+      var el = $('#n-page'); if (!el) return;
+      x.meta = function (n) {
+        var first = n.title || String(n.content).trim().split('\n')[0];
+        setMeta((first.length > 60 ? first.slice(0, 57) + '\u2026' : first) + ' \u2014 a note by Bishal Bhatta', String(n.content).trim().slice(0, 160));
+      };
+      x.wr.notesPage(el, param('n'));
     }
 
     /* ---------------- likes & comment counts (backend only) ---------------- */
@@ -406,18 +229,17 @@
 
     function boot() {
       prepare();
-      /* /writing itself: js/writing-books.js */
-      if ($('#b-notes') && window.BB_BOOKS) {
-        var av = (Wr.author || {}).avatar || '';
-        window.BB_BOOKS({ articles: articles, featured: featuredArticles(), Source: Source, backend: backend, byFeature: byFeature, esc: esc, md: Markdown,
-          src: src, href: href, minutes: readingTime, paras: noteParas, isOwn: isOwn, authorOf: noteAuthor, engage: Engagement,
-          avatar: !av || /portrait\.webp$/.test(av) ? 'assets/img/writing/bishal.webp' : av });
-      }
-      NotesFeed(); ArticlePage(); NotePage();
-      ['#article'].forEach(function (sel) { var el = $(sel); if (el) { Done(el); settle(el); } });
+      /* covers, notes, replies and the article page: js/writing-pages.js; /writing itself: js/writing-books.js */
+      var av = (Wr.author || {}).avatar || '';
+      var x = { articles: articles, featured: featuredArticles(), Source: Source, backend: backend, byFeature: byFeature, esc: esc, md: Markdown,
+        src: src, href: href, url: absoluteUrl, minutes: readingTime, paras: noteParas, isOwn: isOwn, authorOf: noteAuthor, engage: Engagement, deliver: BB.deliver,
+        avatar: !av || /portrait\.webp$/.test(av) ? 'assets/img/writing/bishal.webp' : av };
+      x.wr = window.BB_WR(x);
+      if ($('#b-notes')) window.BB_BOOKS(x);
+      NotesPage(x); ArticlePage(x);
     }
     function failed() {
-      ['#b-notes', '#notes-feed', '#article', '#note'].forEach(function (sel) {
+      ['#b-notes', '#n-page .n-side', '#article'].forEach(function (sel) {
         var el = $(sel); if (el) { Done(el); el.innerHTML = Empty('Writing couldn\u2019t load just now. Please refresh the page in a moment.'); }
       });
     }

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Notes — Bishal Bhatta</title>
-  <meta name="claude:search" content="The Notes page of Bishal Bhatta's portfolio: a reverse-chronological feed of short notes with search, topic filters, load more, and share links for each note. Monochrome editorial design in light and dark themes.">
+  <meta name="claude:search" content="The Notes page of Bishal Bhatta's portfolio: an index of all note titles beside the open note, with likes, replies and sharing; on phones the notes are cards that slide over each other. Monochrome editorial design in light and dark themes.">
   <meta name="description" content="Short thoughts, observations, questions and ideas from Bishal Bhatta, shared along the way.">
   <meta name="author" content="Bishal Bhatta">
   <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)">
@@ -49,6 +49,8 @@
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="stylesheet" href="../css/pages.css">
   <link rel="stylesheet" href="../css/writing.css">
+  <link rel="stylesheet" href="../css/writing-books.css">
+  <link rel="stylesheet" href="../css/writing-pages.css">
 </head>
 <body class="page-sub">
   <!-- Opening loader: typography reveal (first page of a visit only; see css/styles.css) -->
@@ -141,31 +143,11 @@
   </div>
 
   <main id="main">
-
-    <section class="w-hero w-hero--notes" aria-labelledby="notes-title">
-      <div class="container">
-        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../writing/" data-route="writing">Writing</a></li><li><span aria-current="page">Notes</span></li></ol></nav>
-        <h1 class="w-hero__title" id="notes-title">Notes.</h1>
-        <p class="section-lead">Short thoughts, observations, questions and ideas — shared along the way.</p>
-      </div>
-    </section>
-
-    <section class="w-feed" aria-label="All notes">
-      <div class="container">
-          <div class="w-tools reveal">
-            <label class="w-search">
-              <svg aria-hidden="true"><use href="#i-search"/></svg>
-              <span class="visually-hidden">Search</span>
-              <input id="notes-q" type="search" placeholder="Search notes" autocomplete="off">
-            </label>
-            <p class="w-count" id="notes-count" aria-live="polite"></p>
-            <button class="w-clear" type="button" id="notes-clear" hidden>Clear filters</button>
-          </div>
-          <div id="notes-cats"></div>
-        <div class="thoughts" id="notes-feed"></div>
-        <div class="w-more"><button class="btn-outline" type="button" id="notes-more" hidden>Load more notes</button></div>
-      </div>
-    </section>
+    <!-- the titles, the open note and its replies: js/writing-pages.js -->
+    <div class="wb container n-pg" id="n-page" aria-busy="true">
+      <div><h1 class="n-h">All <em>notes.</em></h1><nav class="n-ix" aria-label="Notes"></nav></div>
+      <div class="n-side"></div>
+    </div>
   </main>
 
   <!-- ===================== FOOTER ===================== -->
@@ -209,6 +191,7 @@
   <script src="../js/content-writing.js"></script>
   <script src="../js/cms.js"></script>
   <script src="../js/writing-supabase.js"></script>
+  <script src="../js/writing-pages.js"></script>
   <script src="../js/writing.js"></script>
   <script src="../js/main.js"></script>
 </body>

@@ -331,12 +331,19 @@
       .catch(function (err) { throw new Error(friendly(err, 'Your reply couldn\u2019t be posted. It is still here, so please try again.')); });
   }
 
+  /* The newest visible replies of a note, for the note cards */
+  function replies(noteId) {
+    return client.from('comment_feed').select('id, content, display_name, profile_image, created_at')
+      .eq('note_id', noteId).eq('status', 'visible').order('created_at', { ascending: false }).limit(2)
+      .then(function (r) { check(r); return r.data; });
+  }
+
   /* ---------- boot ---------- */
   window.BB_WRITING_BACKEND = {
     listNotes: listNotes, getNote: getNote, featuredNotes: featuredNotes,
     mountEngagement: mountEngagement, mountDiscussion: mountDiscussion,
     signIn: signIn, signOut: signOut, askToSignIn: askToSignIn,
-    reply: reply, say: announce, signedIn: function () { return !!user; }
+    reply: reply, replies: replies, say: announce, signedIn: function () { return !!user; }
   };
 
   var VENDOR_READY = window.supabase && window.supabase.createClient ? Promise.resolve() : loadScript(base + VENDOR);

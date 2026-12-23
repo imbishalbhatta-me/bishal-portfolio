@@ -6,13 +6,12 @@
    ========================================================================== */
 window.BB_BOOKS = x => {
   'use strict';
-  const { esc, md, src, href, Source, backend } = x;
+  const { esc, md, src, href, Source, backend, wr } = x;      /* wr: the shared tools of js/writing-pages.js */
   const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches, wide = () => innerWidth > 899;
   const wait = t => new Promise(r => setTimeout(r, still ? 0 : t)), mod = (n, m) => ((n % m) + m) % m;
   const seen = q => $$(q).find(e => e.offsetParent);
-  const ic = { arrow: 'M4 12h15M13 6l6 6-6 6', heart: 'M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z', talk: 'M4 5h16v11H10l-4 4v-4H4z', x: 'M6 6l12 12M18 6 6 18' };
-  const svg = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ic[n]}"/></svg>`;
+  const svg = wr.svg;
   function swipe(el, fn) {
     let p = null, y;
     el.addEventListener('pointerdown', e => { p = e.clientX; y = e.clientY; });
@@ -26,27 +25,29 @@ window.BB_BOOKS = x => {
   }
 
   /* ---------- notes: one deck, the writing on it changes; the reply box answers the note you see ---------- */
-  const stack = $('#b-notes'), form = $('#b-reply'), KEY = 'bb-reply';
+  const stack = $('#b-notes'), form = $('#b-reply'), talk = $('#b-talk'), tease = $('#b-tease');
   let cards = [], cur = 0, notes = [];
-  const box = form && $('textarea', form), conv = $('#b-conv');
-  const day = iso => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const box = form && $('textarea', form);
   function noteCard(n) {
-    const pic = n.author_image || (x.isOwn(n) ? x.avatar : null);
-    let text = String(n.content || '').trim(), more = '';
-    if (text.length > 560) { text = text.slice(0, 520).replace(/\s+\S*$/, '') + '…'; more = `<a class="b-more" href="${esc(href('note', n.slug))}">Read the full note</a>`; }
-    return `<article class="b-card${n.title ? '' : ' b-plain'}" data-note="${esc(n.id)}"><header class="b-hd">${pic ? `<img src="${esc(src(pic))}" alt="">` : ''}<span><b>${esc(x.authorOf(n))}</b><small>${esc(n.category || day(n.published_at))}</small></span></header>
-      <div class="b-say">${n.title ? `<h2>${esc(n.title)}</h2>` : ''}${x.paras(text)}${more}</div>
-      <footer class="b-ft">${backend ? `<button type="button" data-like="${esc(n.id)}" aria-pressed="false">${svg('heart')}<span class="b-off">Like</span><span class="b-on">Liked</span><b data-like-count hidden>0</b></button><button type="button" data-b="reply">${svg('talk')}Reply<b data-comment-count hidden>0</b></button>` : ''}<button type="button" class="b-nx" data-b="next" aria-label="Next note">${svg('arrow')}</button></footer></article>`;
+    const to = esc(href('note', n.slug)); let text = String(n.content || '').trim(), more = '';
+    if (text.length > 560) { text = text.slice(0, 520).replace(/\s+\S*$/, '') + '…'; more = `<a class="b-full" href="${to}">Read the full note</a>`; }
+    return `<article class="b-card${n.title ? '' : ' b-plain'}" data-note="${esc(n.id)}" data-to="${to}">${wr.head(n)}
+      <div class="b-say">${n.title ? `<h2><a href="${to}">${esc(n.title)}</a></h2>` : ''}${x.paras(text)}${more}</div>
+      <footer class="b-ft">${backend ? wr.likeBtn(n) + wr.replyBtn() : ''}<button type="button" class="b-nx" data-b="next" aria-label="Next note">${svg('arrow')}</button></footer></article>`;
   }
   function show(i) { cur = mod(i, cards.length); cards.forEach((c, k) => { c.classList.toggle('is-on', k === cur); c.inert = k !== cur; }); if (tall.length) stack.style.height = tall[cur] + 'px'; counts(); }
   /* counts come from the database; a zero is simply not shown */
   function counts() {
     if (!cards.length) return;
     $$('[data-like-count],[data-comment-count]', stack).forEach(b => { const none = !+b.textContent; if (b.hidden !== none) b.hidden = none; });
-    const n = notes[cur], c = $('[data-comment-count]', cards[cur]), k = c ? +c.textContent : 0;
-    if (form) form.hidden = !n || !backend;
-    if (conv) { conv.hidden = !k; if (k) { conv.href = href('note', n.slug) + '#discussion'; conv.textContent = k === 1 ? 'See 1 reply' : `See ${k} replies`; } }
+    const n = notes[cur], c = $('[data-comment-count]', cards[cur]), k = c ? +c.textContent : 0, was = told;
+    told = (n ? n.id : '') + '|' + k; if (told === was) return;
+    if (form) form.hidden = !n || !backend; if (!talk) return; talk.hidden = tease.hidden = !n || !backend; if (talk.hidden) return;
+    /* the newest replies stand under the box (phones: a line under the card that opens the conversation) */
+    const me = told; talk.innerHTML = '<p class="k-no">' + (k ? '&nbsp;' : 'No replies yet. Yours could be the first.') + '</p>'; tease.classList.toggle('is-0', !k); tease.innerHTML = k ? `<span><b>${wr.many(k)}</b> · Join in</span>` : '<span>What’s your take?</span>';
+    if (k) wr.latest(n.id).then(r => { if (told !== me || !r.length) return; talk.innerHTML = `<ul class="k-l">${r.slice(0, 2).map(wr.reply).join('')}</ul><button type="button" class="k-all" data-b="talk">See the conversation</button>`; tease.insertAdjacentHTML('afterbegin', r.slice(0, 2).map(wr.face).join('')); });
   }
+  let told = '';
   /* phones: the card is as tall as the note it shows (the change is eased, as in the People cards) and ends above the
      fold; only the text of a long note gives way a little for that */
   let tall = [];
@@ -65,7 +66,7 @@ window.BB_BOOKS = x => {
     if (list.length < 2) $$('.b-nx', stack).forEach(b => { b.hidden = !list.length; });
     show(0); x.engage(stack); fitNotes(); document.fonts.ready.then(fitNotes);
     new MutationObserver(counts).observe(stack, { subtree: true, childList: true, characterData: true });
-    let kept = null; try { kept = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) {}
+    const kept = wr.draft();
     if (kept && form && backend) {      /* back from signing in: the reply is still there */
       const k = list.findIndex(n => n.id === kept.id);
       if (k >= 0) { show(k); box.value = kept.text; if (backend.signedIn()) { backend.say('You’re signed in. Send your reply when you’re ready.'); box.focus({ preventScroll: true }); } }
@@ -83,43 +84,40 @@ window.BB_BOOKS = x => {
   if (stack) Promise.all([Source.featuredNotes(), Source.notes({ q: '', limit: 12, offset: 0 })])
     .then(r => { const f = (r[0] || []).slice().sort(x.byFeature), ids = f.map(n => n.id); drawNotes(f.concat(r[1].rows.filter(n => !ids.includes(n.id))).slice(0, 12)); },
       () => { stack.innerHTML = '<i class="b-pl"></i>'.repeat(3) + '<article class="b-card is-on"><div class="b-say"><h2>The notes couldn’t load just now. Please refresh in a moment.</h2></div></article>'; });
-  if (form) form.addEventListener('submit', e => {
-    e.preventDefault();
-    const text = box.value.trim(), n = notes[cur], b = $('button', form);
-    if (!text || !n) return box.focus();
-    if (!backend.signedIn()) {
-      try { sessionStorage.setItem(KEY, JSON.stringify({ id: n.id, text })); } catch (err) {}
-      return backend.askToSignIn('Sign in to post your reply. Your words stay here while you do.');
-    }
-    b.disabled = true;
-    backend.reply(n.id, text).then(() => {
-      box.value = ''; box.blur(); try { sessionStorage.removeItem(KEY); } catch (err) {}
-      const c = $(`[data-note="${n.id}"] [data-comment-count]`, stack); if (c) c.textContent = +c.textContent + 1;
-      backend.say('Your reply is posted.');
-    }, err => backend.say(err.message)).then(() => { b.disabled = false; });
-  });
+  const plus = (id, f) => { const c = $(`[data-note="${id}"] [data-comment-count]`, stack); if (c) c.textContent = f(+c.textContent); told = ''; counts(); };
+  if (form) form.addEventListener('submit', e => { e.preventDefault(); const n = notes[cur]; if (n) wr.post(n, box, $('button', form)).then(ok => { if (ok) plus(n.id, k => k + 1); }); });
+  x.talked = (n, k) => plus(n.id, () => k);      /* the conversation panel was closed */
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-b]'); if (!b || e.target.closest('[data-sw]')) return;
+    if (e.target.closest('[data-sw]')) return; const b = e.target.closest('[data-b]');
+    if (!b) { const c = e.target.closest('#b-notes [data-to]'); if (c && !e.target.closest('a,button,footer') && !String(getSelection())) location.href = c.dataset.to; return; }
     if (b.dataset.b === 'next') show(cur + 1);
-    if (b.dataset.b === 'reply') box.focus();
+    if (b.dataset.b === 'reply' && wide()) box.focus(); else if (/reply|talk/.test(b.dataset.b)) wr.openTalk(notes[cur]);
   });
 
-  /* ---------- the last page: opens when it is reached; its text is handed to the letter on the Contact page ---------- */
+  /* ---------- the last page: a notepad. It opens for the cursor (phones: when it is reached) and closes without it,
+     but never on words that are not sent yet. x.deliver sends the message; the page is only torn off once it has arrived. */
   const lb = $('#b-last');
   if (lb) {
-    const ask = $('form', lb), words = $('textarea', ask), open = () => lb.classList.add('is-open');
-    if (window.IntersectionObserver) { const io = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { open(); io.disconnect(); } }, { threshold: wide() ? .45 : .15 }); io.observe(lb); } else open();
-    lb.addEventListener('focusin', open);
-    ask.addEventListener('submit', e => {
-      e.preventDefault(); const text = words.value.trim();
-      if (!text) { $('p[role]', ask).textContent = 'Write a line first, then send it.'; return words.focus(); }
-      const m = 'An idea for your next article: ' + text;
-      try {      /* the letter's own draft (js/letter.js): name, message, email, topic ("Something Else"), how far it is */
-        const d = JSON.parse(sessionStorage.getItem('bb-letter') || '{}'), had = String(d.m || '').trim();
-        sessionStorage.setItem('bb-letter', JSON.stringify({ n: d.n || '', m: !had || had === m ? m : had + '\n\n' + m, e: d.e || '', t: d.t >= 0 ? d.t : 4, s: 2 }));
-      } catch (err) {}
-      location.href = href('contact');
+    const f = $('form', lb), [words, who, mail] = $$('textarea,input', f), note = $('.b-snd p', f), go = $('.b-snd button', f), idle0 = note.textContent; let over = false, tm;
+    const keep = () => over || lb.contains(document.activeElement) || [words, who, mail].some(e => e.value.trim()) || lb.classList.contains('is-sent');
+    const set = (on, ms = 0) => { clearTimeout(tm); tm = setTimeout(() => { if (on || !keep()) { lb.classList.toggle('is-open', on); f.inert = !on; } }, ms); };
+    f.inert = true; const flap = $('.b-flap', lb);
+    lb.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { over = true; set(true, 60); } });
+    lb.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { over = false; set(false, 350); } });
+    lb.addEventListener('focusout', () => set(false, 350)); flap.addEventListener('click', () => { set(true); setTimeout(() => words.focus({ preventScroll: true }), still ? 0 : 500); });
+    flap.addEventListener('focus', () => set(true));
+    if (matchMedia('(hover: none)').matches) new IntersectionObserver(e => set(e[e.length - 1].isIntersecting, 200), { threshold: .7 }).observe(lb);
+    const bad = (t, el) => { note.textContent = t; note.className = 'is-bad'; el.focus(); };
+    f.addEventListener('input', () => { note.textContent = idle0; note.className = ''; });
+    f.addEventListener('submit', e => {
+      e.preventDefault(); const m = words.value.trim(), n = who.value.trim(), a = mail.value.trim();
+      if (m.length < 10) return bad(m ? 'A few more words, please.' : 'Write a line first.', words); if (!n) return bad('Add your name, please.', who); if (!/^\S+@\S+\.\S{2,}$/.test(a)) return bad('Please check the email.', mail);
+      go.disabled = true; note.textContent = 'Sending…';
+      x.deliver({ name: n, email: a, subject: 'An idea for your next article', category: 'An idea for your next article', message: m, page: 'Writing page' }).then(() => {
+        $('.b-thx h3', lb).textContent = `Thank you, ${n.split(' ')[0]}.`; lb.classList.add('is-sent'); setTimeout(() => { f.reset(); note.textContent = idle0; go.disabled = false; f.inert = true; $('.b-thx button', lb).focus({ preventScroll: true }); }, still ? 0 : 900);
+      }, err => { go.disabled = false; bad(err && err.userFacing ? err.message : 'It didn’t go through. Please try again.', go); });
     });
+    $('.b-thx button', lb).addEventListener('click', () => { lb.classList.add('is-back'); lb.classList.remove('is-sent'); f.inert = false; words.focus({ preventScroll: true }); setTimeout(() => lb.classList.remove('is-back'), 600); });
   }
 
   /* ---------- books ---------- */
@@ -132,7 +130,7 @@ window.BB_BOOKS = x => {
   const img = (a, c) => a.cover_image && a.cover_image.src ? `<img class="${c}" src="${esc(src(a.cover_image.src))}" alt="" decoding="sync" onerror="this.remove()">` : '';
   const cat = a => esc(a.category || 'Writing');
   const read = (a, i, c = 'b-hit') => `<button type="button" class="${c}" data-read="${i}" aria-label="Read: ${esc(a.title)}"></button>`;
-  const cover = a => `${img(a, 'b-im')}<img class="b-lg" src="${esc(src('assets/img/logo-mark.png'))}" alt=""><span class="b-tp">${cat(a)}</span><h3${long(a) ? ' class="is-long"' : ''}>${esc(a.title)}</h3>`;
+  const cover = wr.cover;
   const title = (a, h, i, end = '') => `<span class="b-cat">${i < F ? 'Featured · ' : ''}${cat(a)}</span><${h}${long(a) ? ' class="is-long"' : ''}>${esc(a.title)}</${h}><p>${esc(a.subtitle || a.excerpt || '')}</p><div class="b-row">${end}<span>${x.minutes(a)} min read</span></div>`;
   const shade = '<i class="b-sh"></i>';
 
@@ -176,7 +174,7 @@ window.BB_BOOKS = x => {
   const cv = (a, i) => `<div class="b-fc b-cov">${cover(a)}${read(a, i)}${shade}</div>`;
   const go = (d, t) => `<button type="button" class="b-go ${d < 0 ? 'is-prev' : 'is-next'}" data-ft="${d}" aria-label="${t}">${svg('arrow')}</button>`;
   fe.classList.toggle('is-one', F < 2);
-  $('.b-mount', fe).innerHTML = `<div class="b-mz">${go(-1, 'Previous featured article')}<div class="b-spread" data-book="0"><div class="b-under"></div><div class="b-half">${lf(A[0], 0)}</div><div class="b-half is-right">${rt(A[z], z)}</div>${A.slice(0, -1).map((a, i) => `<div class="b-leaf">${rt(a, i)}${lf(A[i + 1], i + 1, 'b-back')}</div>`).join('')}</div>${go(1, 'Next featured article')}</div>
+  $('.b-mount', fe).innerHTML = `<div class="b-mz">${go(-1, 'Previous featured article')}<div class="b-spread is-shut" data-book="0"><div class="b-under"></div><div class="b-half b-opn">${lf(A[0], 0)}<div class="b-fc b-cov b-back" aria-hidden="true">${cover(A[0])}</div></div><div class="b-half is-right">${rt(A[z], z)}</div>${A.slice(0, -1).map((a, i) => `<div class="b-leaf">${rt(a, i)}${lf(A[i + 1], i + 1, 'b-back')}</div>`).join('')}</div>${go(1, 'Next featured article')}</div>
     <div class="b-only"><span class="b-cat">Featured</span><article class="b-bk" data-book="0"><div class="b-edge"></div>${cv(A[z], z)}${A.slice(0, -1).map((a, i) => `<div class="b-leaf">${cv(a, i)}<div class="b-fc b-pap b-back b-L">${shade}</div></div>`).join('')}</article><button type="button" class="b-btn" data-read="0" id="b-fr">Read article</button></div>
     <div class="b-ds">${A.map((a, i) => `<button type="button" data-fg="${i}" aria-label="Featured: ${esc(a.title)}"></button>`).join('')}</div>`;
   const fb = [binding($$('.b-mz .b-leaf', fe)), binding($$('.b-only .b-leaf', fe), true)];
@@ -189,23 +187,28 @@ window.BB_BOOKS = x => {
   fb.forEach(b => b.put(0)); fmark();
   swipe($('.b-spread', fe), d => fgo(fk + d)); swipe($('.b-only .b-bk', fe), d => fgo(fk + d));
 
+  /* the magazine is closed until it is reached, then it opens by itself */
+  const spr = $('.b-spread', fe), unfold = () => spr.classList.remove('is-shut');
+  if (still || !window.IntersectionObserver) unfold(); else new IntersectionObserver((e, o) => { if (e.some(v => v.isIntersecting)) { setTimeout(unfold, 250); o.disconnect(); } }, { threshold: .55 }).observe(spr);
+
   /* shelf: one position that follows the finger, then glides to the nearest book. Five or more books go round;
      up to three stand side by side on a wide screen. */
-  const more = arts.slice(F), M = more.length, loop = M > 4, dots = $('#b-dots');
-  shelf.innerHTML = more.map((a, i) => `<article class="b-bk" data-book="${i + F}"><div class="b-edge"></div><div class="b-lid"><div class="b-fc b-cov">${cover(a)}</div></div>${read(a, i + F)}</article>`).join('');
+  const more = arts.slice(F), M = more.length, loop = M > 4, dots = $('#b-dots'), cap = $('#b-cap');
+  shelf.innerHTML = more.map((a, i) => `<article class="b-bk" data-book="${i + F}">${wr.book(a, read(a, i + F))}</article>`).join('');
   const mags = [...shelf.children], row = () => wide() && M < 4;
   dots.innerHTML = M > 1 && M < 13 ? more.map((a, i) => `<button type="button" data-pk="${i}" aria-label="Show: ${esc(a.title)}"></button>`).join('') : '';
   let pos = 0, vel = 0, aim = 0, raf = 0, mark = '';
   function draw() {
     const r = row(), w1 = wide() ? 98 : 86, w2 = wide() ? 76 : 60, c = loop ? mod(Math.round(aim), M) : Math.max(0, Math.min(M - 1, Math.round(aim)));
     mags.forEach((m, i) => {
-      if (r) { m.style.transform = `translate3d(${(i - (M - 1) / 2) * 116}%,0,0)`; m.style.opacity = 1; m.style.zIndex = 1; return; }
+      if (r) { m.style.transform = `translate3d(${(i - (M - 1) / 2) * 156}%,0,0)`; m.style.opacity = 1; m.style.zIndex = 1; return; }
       const d = loop ? mod(i - pos + M / 2, M) - M / 2 : i - pos, a = Math.abs(d), g = Math.sign(d), n = Math.min(a, 1), o = Math.max(0, Math.min(1, (2.5 - a) * 2.4));
       m.style.transform = `translate3d(${g * (w1 * n + w2 * Math.max(0, a - 1))}%,0,${-90 * a}px) rotateY(${-g * 32 * n}deg)`; m.style.opacity = o; m.style.zIndex = 20 - Math.round(a * 4);
     });
     if (mark === r + '|' + c) return; mark = r + '|' + c; shelf.classList.toggle('is-row', r); dots.hidden = r;
     mags.forEach((m, i) => { const off = !r && i !== c; m.classList.toggle('is-off', off); $('.b-hit', m).tabIndex = off ? -1 : 0; });
     $$('button', dots).forEach((b, k) => b.setAttribute('aria-current', k === c));
+    cap.hidden = r; cap.classList.remove('is-in'); cap.innerHTML = `<p>${esc(more[c].excerpt || more[c].subtitle || '')}</p><button type="button" class="b-btn" data-read="${c + F}">Read article</button>`; void cap.offsetWidth; cap.classList.add('is-in');
   }
   function glide() {
     if (still) { pos = aim; return draw(); } if (raf) return; let last = null; const W = 8.2;
@@ -242,7 +245,7 @@ window.BB_BOOKS = x => {
 
   /* ---------- reader ---------- */
   const rd = document.createElement('dialog'); rd.className = 'wb b-rd'; rd.setAttribute('aria-label', 'Article');
-  rd.innerHTML = `<div class="b-veil" data-close></div><a class="b-pln" href="#">Read as a normal page</a><button type="button" class="b-cl" data-close aria-label="Close the book">${svg('x')}</button><button type="button" class="b-tn is-prev" data-turn="-1" aria-label="Previous page">${svg('arrow')}</button><button type="button" class="b-tn is-next" data-turn="1" aria-label="Next page">${svg('arrow')}</button><div></div>`;
+  rd.innerHTML = `<div class="b-veil" data-close></div><i class="b-pg"></i><button type="button" class="b-cl b-shr" data-menu aria-label="Share this article">${svg('share')}</button><div class="b-shm" hidden></div><a class="b-pln" href="#">Read as a normal page</a><button type="button" class="b-cl" data-close aria-label="Close the book">${svg('x')}</button><button type="button" class="b-tn is-prev" data-turn="-1" aria-label="Previous page">${svg('arrow')}</button><button type="button" class="b-tn is-next" data-turn="1" aria-label="Next page">${svg('arrow')}</button><div></div>`;
   document.body.append(rd);
   const bw = rd.lastChild, prev = $('.b-tn.is-prev', rd), next = $('.b-tn.is-next', rd), kept = {}; let R = null, busy = false, mv = null;
   function size() { const W = innerWidth, H = innerHeight, two = wide(), h = two ? Math.min(H - 76, 780) : H - 150, w = Math.min(h / 1.34, two ? (W - 190) / 2 : W - 28); return { two, w, h: w * 1.34, fs: two ? Math.max(15, Math.min(17, w * .0365)) : 16 }; }
@@ -298,7 +301,7 @@ window.BB_BOOKS = x => {
     $('.b-pln', rd).href = href('article', a.slug); rd.setAttribute('aria-label', a.title);
     const lv = $$('.b-leaf', bw), el = bw.firstChild; return { i, two, w, k: 0, el, lv, bd: binding(lv, !two), ls: $('.b-lsh', el), base: $(':scope>.b-fc', el) };
   }
-  function live() { R.lv.forEach((l, j) => { l.children[0].inert = j !== R.k; l.children[1].inert = !(R.two && j === R.k - 1); }); R.base.inert = R.k !== R.lv.length; prev.disabled = R.k <= 1; next.disabled = R.k >= R.lv.length; }
+  function live() { R.lv.forEach((l, j) => { l.children[0].inert = j !== R.k; l.children[1].inert = !(R.two && j === R.k - 1); }); R.base.inert = R.k !== R.lv.length; $('.b-pg', rd).style.transform = `scaleX(${Math.max(0, R.k - 1) / Math.max(1, R.lv.length - 1)})`; $('.b-shm', rd).hidden = true; prev.disabled = R.k <= 1; next.disabled = R.k >= R.lv.length; }
   const at = p => { R.at = p; R.el.style.transform = `translate3d(${p.x}px,${p.y}px,0) scale(${p.s})`; R.ls.style.opacity = p.o; };
   const home = k => ({ x: R.two && k ? 0 : -R.w / 2, y: 0, s: 1, o: R.two && k ? 1 : 0 });
   function move(b, ms, delay) { if (mv) mv.stop(); const a = R.at, r = R; return (mv = run(ms, FLY, v => { if (R !== r) return; const q = {}; for (const k in b) q[k] = a[k] + (b[k] - a[k]) * v; at(q); }, delay)); }
@@ -306,7 +309,7 @@ window.BB_BOOKS = x => {
   const lift = f => ({ x: f.x, y: f.y, s: f.k, o: f.sp ? 1 : 0 }), face0 = (i, now) => i < F ? fgo(i, now) : pick(i - F, now);
   /* open: the book grows out of its place and is already opening on the way */
   async function openBook(i, swap) {
-    if (busy) return; busy = true;
+    if (busy) return; busy = true; unfold();
     const u = '#read=' + arts[i].slug; if (swap) history.replaceState({ book: 1 }, '', u); else history.pushState({ book: 1 }, '', u);
     if (!rd.open) rd.showModal(); R = build(i);
     const f = spot(), sp = !!(f && f.sp), lid = f && $('.b-lid', f.s); R.k = sp ? 1 : 0; R.bd.put(R.k);
@@ -344,7 +347,7 @@ window.BB_BOOKS = x => {
     const b = e.target.closest('.wb button,.b-veil');
     if (!b) { if (R && !e.target.closest('a') && e.target.closest('.b-rd .b-fc')) turn(e.clientX < innerWidth * (R.two ? .5 : .28) ? -1 : 1); return; }
     const d = b.dataset;
-    if (d.read) openBook(+d.read); else if ('close' in d) shut(); else if (d.turn) turn(+d.turn); else if (d.ft) fgo(fk + +d.ft); else if (d.fg) fgo(+d.fg); else if (d.pk) pick(+d.pk);
+    if ('menu' in d) wr.menu($('.b-shm', rd), x.url('article', arts[R.i].slug), arts[R.i].title); else if (d.read) openBook(+d.read); else if ('close' in d) shut(); else if (d.turn) turn(+d.turn); else if (d.ft) fgo(fk + +d.ft); else if (d.fg) fgo(+d.fg); else if (d.pk) pick(+d.pk);
     else if ('nextbook' in d) { const i = (R.i + 1) % arts.length; closeBook(() => { face0(i, true); (i < F ? fe : shelf).scrollIntoView({ block: 'center', behavior: 'instant' }); setTimeout(() => openBook(i, true), still ? 0 : 260); }); }
   });
   document.fonts.ready.then(() => {

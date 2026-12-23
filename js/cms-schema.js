@@ -176,10 +176,10 @@ window.CMS_SCHEMA = (function () {
         ], note: 'The newest notes appear here. Notes marked as featured come first.' },
         { key: 'featured', label: 'Featured articles (magazine)', fixed: true, fields: [], note: 'Chosen and ordered in Writing \u203a Featured. With two or more, the magazine turns between them.' },
         { key: 'explore', label: 'More to read (books)', fixed: true, fields: [{ k: 'heading', label: 'Heading', hint: 'Wrap words in *stars* for the thin part.' }] },
-        { key: 'closing', label: 'Last page (blank book page)', fixed: true, fields: [
+        { key: 'closing', label: 'Last page (notepad)', fixed: true, fields: [
           { k: 'title', label: 'Heading', hint: 'Wrap words in *stars* for the thin second line.' }, { k: 'text', label: 'Text', type: 'textarea' },
-          { k: 'question', label: 'Question above the blank page' }, { k: 'cta_label', label: 'Button' }
-        ], note: 'What a visitor writes here opens as a letter on the Contact page.' }
+          { k: 'cover', label: 'Words on the cover of the notepad', hint: 'Wrap words in *stars* for the thin part.' }, { k: 'question', label: 'Question on the page' }, { k: 'cta_label', label: 'Button' }
+        ], note: 'What a visitor writes here goes straight to your Messages, with the subject \u201cAn idea for your next article\u201d.' }
       ]
     },
 
