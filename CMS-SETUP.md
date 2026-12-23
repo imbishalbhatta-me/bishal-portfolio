@@ -80,3 +80,10 @@ admin shows a note asking for the migration.
 - The homepage, About, Work, Writing and Contact pages look exactly as before.
 - `/admin/` → Overview shows real counts (zeros are normal at first).
 - Send yourself a test message from the Contact page: it appears in Messages.
+
+## Letters (answers shown on the website)
+
+Run `supabase/letters-migration.sql` once in the Supabase SQL editor (after the other files).
+In the admin, open a message and use "Write back". The sender finds the letter as an envelope the next
+time they open the website, on the same browser they wrote from. No email is sent. Messages that came in
+before this step cannot be answered this way.

@@ -464,6 +464,57 @@
     var cfg = SITE.form || {}, db = SITE.supabase || {};
     return { db: !!(db.url && db.anonKey), mail: isWebUrl(cfg.endpoint) && cfg.notify !== false };
   }
+  /* Letters: a long random key kept by this browser. It goes along with a message,
+     and is the only way to ask for Bishal's answers to it (supabase/letters-migration.sql). */
+  function letterKey(make) {
+    try {
+      var k = localStorage.getItem('bb-letters');
+      if (!/^[0-9a-f]{64}$/.test(k || '')) {
+        if (!make) return null;
+        k = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(32)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+        localStorage.setItem('bb-letters', k);
+      }
+      return k;
+    } catch (e) { return null; }
+  }
+  function letterCall(name, args) {
+    var db = SITE.supabase || {}, body = { p_key: letterKey() };
+    Object.keys(args || {}).forEach(function (k) { body[k] = args[k]; });
+    var ctrl = 'AbortController' in window ? new AbortController() : null, t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 12000);
+    return fetch(db.url.replace(/\/$/, '') + '/rest/v1/rpc/' + name, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: db.anonKey, Authorization: 'Bearer ' + db.anonKey },
+      body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      return res.text().then(function (x) {
+        clearTimeout(t);
+        var data = null; try { data = JSON.parse(x); } catch (e) {}
+        if (res.ok) return data;
+        var err = new Error((data && data.message) || 'failed'); err.userFacing = !!data && data.code === 'P0001'; throw err;
+      });
+    });
+  }
+  /* An answer is waiting: the envelope (js/reply.js) comes over the homepage, or waits in the corner of
+     other pages. Browsers that never sent a message ask for nothing and load nothing. */
+  function Letters() {
+    var page = root.getAttribute('data-page');
+    if (window.self !== window.top || page === 'contact' || !connected().db || !letterKey()) return;
+    var now = null, came = false;
+    try { now = JSON.parse(sessionStorage.getItem('bb-letter-now')); came = !!sessionStorage.getItem('bb-letter-came'); } catch (e) {}
+    letterCall('my_letters').catch(function () { return []; }).then(function (list) {
+      list = (Array.isArray(list) ? list : []).filter(function (l) { return !now || l.id !== now.id; });
+      if (now && now.id) list.unshift(now);
+      if (!list.length) return;
+      ['css/reply.css', 'https://fonts.googleapis.com/css2?family=La+Belle+Aurore&display=swap'].forEach(function (h) {
+        var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = asset(h); document.head.appendChild(l);
+      });
+      ['js/letter-open.js', 'js/reply.js'].forEach(function (src, i) {
+        var s = document.createElement('script'); s.src = asset(src); s.async = false;
+        if (i) s.onload = function () { window.BB_LETTERS(list, { asset: asset, call: letterCall, popup: page === 'home' && !came }); };
+        document.head.appendChild(s);
+      });
+    });
+  }
+
   function deliver(msg) {
     var cfg = SITE.form || {}, db = SITE.supabase || {};
     var hasDb = connected().db, hasMail = connected().mail;
@@ -477,23 +528,30 @@
           stops here; if the database is simply unreachable, email still goes. */
     function saveToInbox() {
       if (!hasDb) return Promise.resolve({ stored: false });
-      var tm = timed(12000);
-      return fetch(db.url.replace(/\/$/, '') + '/rest/v1/rpc/submit_contact_message', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', apikey: db.anonKey, Authorization: 'Bearer ' + db.anonKey },
-        body: JSON.stringify({
-          p_name: msg.name, p_email: msg.email, p_subject: msg.subject, p_message: msg.message,
-          p_category: msg.category || null, p_page: msg.page, p_hp: null
-        }),
-        signal: tm.signal
-      }).then(function (res) {
-        clearTimeout(tm.t);
-        if (res.ok) return { stored: true };
-        return res.json().catch(function () { return {}; }).then(function (data) {
-          if (data && data.code === 'P0001' && data.message) { var err = new Error(data.message); err.userFacing = true; throw err; }
-          return { stored: false };
-        });
-      }, function () { clearTimeout(tm.t); return { stored: false }; });
+      var body = {
+        p_name: msg.name, p_email: msg.email, p_subject: msg.subject, p_message: msg.message,
+        p_category: msg.category || null, p_page: msg.page, p_hp: null
+      };
+      var key = letterKey(true);
+      function ask(fn) {
+        var tm = timed(12000);
+        if (fn === 'send_letter') body.p_key = key; else delete body.p_key;
+        return fetch(db.url.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', apikey: db.anonKey, Authorization: 'Bearer ' + db.anonKey },
+          body: JSON.stringify(body),
+          signal: tm.signal
+        }).then(function (res) {
+          clearTimeout(tm.t);
+          if (res.ok) return { stored: true, letters: fn === 'send_letter' };
+          if (res.status === 404 && fn === 'send_letter') return ask('submit_contact_message');   // letters are not set up in the database yet
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            if (data && data.code === 'P0001' && data.message) { var err = new Error(data.message); err.userFacing = true; throw err; }
+            return { stored: false };
+          });
+        }, function () { clearTimeout(tm.t); return { stored: false }; });
+      }
+      return ask(key ? 'send_letter' : 'submit_contact_message');
     }
 
     /* 2. Email notification through FormSubmit */
@@ -522,6 +580,7 @@
     return saveToInbox().then(function (r) {
       return sendEmail().then(function (mailed) {
         if (!r.stored && !mailed) throw new Error('not delivered');
+        return { letters: !!r.letters };                       // true: Bishal can answer on the website
       });
     });
   }
@@ -641,7 +700,7 @@
       deliver({
         name: payload.name, email: payload.email, subject: payload.subject, message: payload.message,
         category: isSelect ? payload.subject : null, page: form.getAttribute('data-source') || 'Homepage'
-      }).then(function () {
+      }).then(function (sent) {
         lastSentAt = Date.now();
         form.reset();
         Object.keys(rules).forEach(function (n) { field(n).removeAttribute('aria-invalid'); });
@@ -651,7 +710,7 @@
           var heading = $('h3, h2', successPanel);
           if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus(); }
         } else {
-          setStatus('Thank you, your message has been sent. Bishal will get back to you soon.');
+          setStatus('Thank you, your message has been sent. ' + (sent && sent.letters ? 'Bishal\u2019s answer will be waiting for you here: open this website again on this device.' : 'Bishal will get back to you soon.'));
         }
       }).catch(function (err) {
         if (err && err.userFacing) setStatus(esc(err.message) + fallback);
@@ -679,6 +738,7 @@
   ContactForm($('#contact-form'));
   BackToTop();
   heroAlign();
+  Letters();
   }
   var cmsReady = window.BBCMS && window.BBCMS.ready;
   if (cmsReady && typeof cmsReady.then === 'function') cmsReady.then(boot, boot); else boot();

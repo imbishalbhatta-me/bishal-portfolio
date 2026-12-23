@@ -1025,9 +1025,10 @@ function letter(BB) {
       g.setAttribute('aria-disabled', true);
     }
     /* The sheet folds only after the inbox or the email service has accepted the letter. */
+    let here;
     try {
       if ($('trap').value) throw new Error('trap');
-      await Promise.all([
+      [here] = await Promise.all([
         BB.deliver({
           name: F.nm.i.value.trim(),
           email: F.em.i.value.trim(),
@@ -1073,7 +1074,7 @@ function letter(BB) {
     scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
     ask({
       h: `Thank you,|${n}.`,
-      p: [$('thanks'), $('when')].map((e) => e.textContent.trim()).filter(Boolean).join(' '),
+      p: [$('thanks').textContent, here?.letters && 'My answer will wait for you here: open this website again on this device.', $('when').textContent].map((t) => (t || '').trim()).filter(Boolean).join(' '),
       after: 1,
     });
     reply([

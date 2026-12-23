@@ -1,8 +1,8 @@
 /* ==========================================================================
    Admin · Messages (contact inbox) and Community (comment moderation)
-   Nothing here sends anything on its own. "Reply by email" opens the
-   owner's own mail app with the reply addressed; marking a message as
-   replied is a separate, explicit click. Replies to comments are posted
+   "Write back" leaves a letter on the website: the sender finds it there
+   the next time they open it on the same browser. No email is sent.
+   "Reply by email" only opens the owner's own mail app. Replies to comments are posted
    only when the owner presses "Post reply".
    ========================================================================== */
 (function () {
@@ -60,7 +60,14 @@
   function messageView(el, id) {
     A.crumbs([['Messages', '#/messages'], ['Message']]);
     el.innerHTML = '<p class="a-muted">Loading\u2026</p>';
-    var m = null;
+    var m = null, letters = [], asked = null, ready = true, words = null;   // words = the letter being written
+    /* the letters written to this sender, and the one this message answers */
+    function loadLetters() {
+      return Promise.all([
+        A.db.from('message_replies').select('*').eq('message_id', id).order('created_at'),
+        m.answers_letter ? A.db.from('message_replies').select('*').eq('id', m.answers_letter).maybeSingle() : { data: null }
+      ]).then(function (r) { ready = !r[0].error; letters = r[0].data || []; asked = r[1].data || null; });
+    }
     function load() {
       return A.db.from('contact_messages').select('*').eq('id', id).maybeSingle().then(function (r) {
         A.ok(r);
@@ -68,9 +75,9 @@
         m = r.data;
         if (m.status === 'new') {
           return A.db.from('contact_messages').update({ status: 'read', read_at: new Date().toISOString() }).eq('id', id).select().single()
-            .then(function (u) { if (!u.error) m = u.data; A.refreshCounts(); draw(); });
+            .then(function (u) { if (!u.error) m = u.data; A.refreshCounts(); return loadLetters(); }).then(draw);
         }
-        draw();
+        return loadLetters().then(draw);
       }).catch(function (e) { el.innerHTML = '<p class="a-note a-note--bad">' + esc(A.friendly(e)) + '</p>'; });
     }
     function mailto() {
@@ -78,22 +85,42 @@
       var quoted = '\n\n\n' + 'On ' + A.date(m.created_at, true) + ', ' + m.sender_name + ' wrote:\n' + m.message.split('\n').map(function (l) { return '> ' + l; }).join('\n');
       return 'mailto:' + encodeURIComponent(m.sender_email) + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(quoted.slice(0, 1800));
     }
+    function writeBox() {
+      var head = '<div class="a-panel"><div class="a-panel__head"><h2 class="a-h3">Write back</h2></div><div class="a-panel__body a-stack">';
+      if (!ready) return head + '<p class="a-note a-note--warn">Letters are not set up in the database yet. Run supabase/letters-migration.sql in the Supabase SQL editor, then reload this page.</p></div></div>';
+      var past = letters.map(function (l) {
+        return '<div class="a-letter"><div class="a-row">' + (l.opened_at ? A.pill('ok', 'Opened ' + A.date(l.opened_at, true)) : A.pill('pending', 'Waiting for their next visit')) +
+          '<span class="a-small a-muted">Written ' + esc(A.date(l.created_at, true)) + '</span><span class="a-spacer"></span>' +
+          (l.opened_at ? '' : '<button type="button" class="a-btn a-btn--sm" data-back="' + l.id + '">Take it back</button>') + '</div>' +
+          '<div class="a-message">Dear ' + esc(l.to_name) + ',\n\n' + esc(l.body) + '</div></div>';
+      }).join('');
+      if (!m.visitor_key) return head + '<p class="a-note">This message came in before letters existed, or from a browser that does not allow them, so the website cannot recognise the sender. Use \u201cReply by email\u201d for this one.</p></div></div>';
+      var w = words || { name: String(m.sender_name).trim().split(/\s+/)[0].slice(0, 40), body: '' };
+      return head + past +
+        '<div class="a-field"><label for="wb-name">Name on the envelope</label><input class="a-input" type="text" id="wb-name" maxlength="40" autocomplete="off" value="' + esc(w.name) + '"></div>' +
+        '<div class="a-field"><label for="wb-body">' + (letters.length ? 'Another letter' : 'Your letter') + '</label><textarea id="wb-body" rows="9" maxlength="5000">' + esc(w.body) + '</textarea>' +
+          '<span class="a-field__hint">\u201cDear \u2026,\u201d and your signature are added for you. Leave an empty line between paragraphs.</span></div>' +
+        '<div class="a-row"><button type="button" class="a-btn a-btn--solid" data-act="write">Send letter</button></div>' +
+        '<p class="a-small a-muted">They see it as an envelope when they next open the website, on the same browser they wrote from. No email is sent.</p></div></div>';
+    }
     function draw() {
       A.crumbs([['Messages', '#/messages'], [m.subject || m.sender_name]]);
       el.innerHTML = '<div class="a-page-head"><div><h1 class="a-h1">' + esc(m.subject || m.category || '(no subject)') + '</h1>' +
         '<p class="a-lead">From ' + esc(m.sender_name) + ' \u00b7 ' + esc(A.date(m.created_at, true)) + '</p></div>' +
         '<div class="a-row">' + A.pill(m.status) + '</div></div>' +
         '<div class="a-grid-2" style="align-items:start">' +
-          '<div class="a-panel"><div class="a-panel__body a-stack"><div class="a-message">' + esc(m.message) + '</div>' +
+          '<div class="a-stack"><div class="a-panel"><div class="a-panel__body a-stack">' +
+            (asked ? '<details class="a-letter"><summary>Their answer to your letter of ' + esc(A.date(asked.created_at, true)) + '</summary><div class="a-message">' + esc(asked.body) + '</div></details>' : '') +
+            '<div class="a-message">' + esc(m.message) + '</div>' +
             '<div class="a-row">' +
-              '<a class="a-btn a-btn--solid" href="' + esc(mailto()) + '" data-reply>' + A.icon('arrow') + 'Reply by email</a>' +
+              '<a class="a-btn" href="' + esc(mailto()) + '" data-reply>' + A.icon('arrow') + 'Reply by email</a>' +
               (m.status !== 'replied' ? '<button type="button" class="a-btn" data-act="replied">Mark as replied</button>' : '') +
               (m.status !== 'new' ? '<button type="button" class="a-btn" data-act="unread">Mark as unread</button>' : '') +
               (m.status !== 'archived' ? '<button type="button" class="a-btn" data-act="archive">Archive</button>' : '<button type="button" class="a-btn" data-act="unarchive">Move back to inbox</button>') +
               '<span class="a-spacer"></span><button type="button" class="a-btn a-btn--danger" data-act="delete">Delete</button>' +
             '</div>' +
-            '<p class="a-small a-muted">\u201cReply by email\u201d opens your own email app with the reply addressed. Nothing is sent from here. After you send it, mark the message as replied.</p>' +
-          '</div></div>' +
+            '<p class="a-small a-muted">\u201cReply by email\u201d only opens your own email app with the reply addressed.</p>' +
+          '</div></div>' + writeBox() + '</div>' +
           '<div class="a-panel"><div class="a-panel__head"><h2 class="a-h3">Sender</h2></div><div class="a-panel__body"><dl class="a-kv">' +
             '<dt>Name</dt><dd>' + esc(m.sender_name) + '</dd>' +
             '<dt>Email</dt><dd>' + esc(m.sender_email) + ' <button type="button" class="a-btn a-btn--ghost a-btn--sm a-btn--icon" data-copy aria-label="Copy email address">' + A.icon('copy') + '</button></dd>' +
@@ -110,8 +137,35 @@
         A.ok(r); m = r.data; A.toast(msg); A.refreshCounts(); draw();
       });
     }
+    el.addEventListener('input', function (e) {
+      if (!/^wb-/.test(e.target.id)) return;
+      words = { name: A.$('#wb-name', el).value, body: A.$('#wb-body', el).value };
+      A.setDirty(words.body.trim() ? 'your letter' : null);
+    });
+    function send(b) {
+      var name = A.$('#wb-name', el), body = A.$('#wb-body', el), bad = !name.value.trim() ? name : !body.value.trim() ? body : null;
+      if (bad) { bad.setAttribute('aria-invalid', 'true'); bad.focus(); return; }
+      A.busy(b, A.db.rpc('write_reply', { p_message: id, p_name: name.value.trim(), p_body: body.value.trim() })).then(function (r) {
+        A.ok(r); words = null; A.setDirty(null); A.toast('Your letter is waiting for ' + name.value.trim() + '.'); A.refreshCounts(); return load();
+      }).catch(A.fail);
+    }
     el.addEventListener('click', function (e) {
       if (!m) return;
+      var tb = e.target.closest('[data-back]');
+      if (tb) {
+        A.confirm({ title: 'Take this letter back?', text: 'It has not been opened yet. It disappears and the sender never sees it. The text is put back in the box, so you can change it and send it again.', ok: 'Take it back' }).then(function (yes) {
+          if (!yes) return;
+          var l = letters.filter(function (x) { return x.id === tb.getAttribute('data-back'); })[0];
+          A.busy(tb, A.db.from('message_replies').delete().eq('id', l.id).select()).then(function (r) {
+            A.ok(r);
+            if (!r.data.length) { A.toast('Too late: it has just been opened.', true); return load(); }
+            if (!words || !words.body.trim()) { words = { name: l.to_name, body: l.body }; A.setDirty('your letter'); }
+            A.toast('The letter is back with you.');
+            return letters.length > 1 || m.status !== 'replied' ? load() : A.db.from('contact_messages').update({ status: 'read', replied_at: null }).eq('id', id).then(load);
+          }).catch(A.fail);
+        });
+        return;
+      }
       if (e.target.closest('[data-copy]')) {
         (navigator.clipboard ? navigator.clipboard.writeText(m.sender_email) : Promise.reject()).then(function () { A.toast('Email address copied.'); }, function () { A.toast('Copy failed: select the address and copy it.', true); });
         return;
@@ -127,12 +181,13 @@
       }
       var b = e.target.closest('[data-act]'); if (!b) return;
       var act = b.getAttribute('data-act');
-      if (act === 'replied') A.busy(b, update({ status: 'replied', replied_at: new Date().toISOString() }, 'Marked as replied.')).catch(A.fail);
+      if (act === 'write') send(b);
+      else if (act === 'replied') A.busy(b, update({ status: 'replied', replied_at: new Date().toISOString() }, 'Marked as replied.')).catch(A.fail);
       else if (act === 'unread') A.busy(b, update({ status: 'new', read_at: null }, 'Marked as unread.')).then(function () { A.go('#/messages'); }).catch(A.fail);
       else if (act === 'archive') A.busy(b, update({ status: 'archived' }, 'Archived.')).catch(A.fail);
       else if (act === 'unarchive') A.busy(b, update({ status: m.replied_at ? 'replied' : 'read' }, 'Moved back to the inbox.')).catch(A.fail);
       else if (act === 'delete') {
-        A.confirm({ title: 'Delete this message?', text: 'It is removed from the database permanently. Archive it instead if you might need it later.', ok: 'Delete', danger: true }).then(function (yes) {
+        A.confirm({ title: 'Delete this message?', text: 'It is removed from the database permanently' + (letters.length ? ', together with the letters you wrote to it, also if they were not opened yet' : '') + '. Archive it instead if you might need it later.', ok: 'Delete', danger: true }).then(function (yes) {
           if (!yes) return;
           A.busy(b, A.db.from('contact_messages').delete().eq('id', id)).then(A.ok).then(function () { A.toast('Message deleted.'); A.refreshCounts(); A.go('#/messages'); }).catch(A.fail);
         });
