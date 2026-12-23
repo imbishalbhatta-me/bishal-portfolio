@@ -2,7 +2,7 @@
    Bishal Bhatta — homepage behaviour
    Small, dependency-free components:
      ThemeToggle · Header · MenuOverlay · ActiveSection · Reveal
-     FocusItem · VentureCard · Story · ContactList · ContactForm · Routes
+     FocusItem · VentureCard · ContactList · ContactForm · Routes
    Content comes from js/content.js (window.SITE). The About and Media
    pages add their own renderers (js/pages.js) through window.BB_PAGES.
    ========================================================================== */
@@ -313,30 +313,6 @@
     '</li>';
   }
 
-  function StoryMeta(a) {
-    if (!(a.date || a.readTime)) return '<p class="story__meta story__meta--soon">Coming soon</p>';
-    return '<p class="story__meta">' + [a.date, a.readTime].filter(Boolean).map(esc).join('<i aria-hidden="true"></i>') + '</p>';
-  }
-
-  function Story(a, featured) {
-    var url = isWebUrl(a.url) ? a.url : (a.internal ? internalHref(a.url) : null);
-    var ext = isWebUrl(a.url);
-    var inner =
-      (a.image ? '<figure class="story__img">' + picture(a.image, a.alt) + '</figure>' : '') +
-      '<div class="story__body">' +
-        '<p class="story__cat">' + esc(a.category) + (featured ? '<span>Featured</span>' : '') + '</p>' +
-        '<h3 class="story__title">' + esc(a.title) + '</h3>' +
-        '<p class="story__text">' + esc(a.text) + '</p>' +
-        '<div class="story__foot">' + StoryMeta(a) +
-          (url ? '<span class="story__arrow" aria-hidden="true">' + icon('arrow') + '</span>' : '') +
-        '</div>' +
-      '</div>';
-    return '<article class="story reveal' + (featured ? ' story--featured' : ' story--compact') + '">' +
-      (url ? '<a class="story__inner" href="' + esc(url) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + inner + '</a>'
-           : '<div class="story__inner">' + inner + '</div>') +
-    '</article>';
-  }
-
   function ContactList(person) {
     var items = [];
     if (person.email) {
@@ -447,8 +423,7 @@
 
     var ag = $('#article-grid');
     var arts = SITE.articles || [];
-    if (ag) ag.innerHTML = (arts[0] ? Story(arts[0], true) : '') +
-      (arts.length > 1 ? '<div class="journal__list">' + arts.slice(1).map(function (a) { return Story(a, false); }).join('') + '</div>' : '');
+    if (ag && window.BB_STORIES) window.BB_STORIES(ag, arts, { esc: esc, asset: asset, isWebUrl: isWebUrl, internalHref: internalHref });   /* js/stories.js */
 
     var cl = $('#contact-list');
     if (cl) cl.innerHTML = ContactList(SITE.person || {});

@@ -19,10 +19,27 @@
 .latest-notes .b-say h3 { font-size: clamp(1.5rem, 2.1vw, 1.95rem); font-weight: 700; letter-spacing: -.03em; line-height: 1.16; margin-bottom: .1em; }
 .latest-notes .b-say h3 a { font-weight: inherit; text-decoration: none; }
 .latest-notes .b-ft { cursor: default; }
+/* like and reply; the small reply box opens under the card */
+.ln-act { display: inline-flex; gap: 22px; animation: ln-in .5s var(--ease); }
+@keyframes ln-in { from { opacity: 0; } }
+.latest-notes .ln-reply { display: grid; max-width: none; grid-template-rows: 0fr; opacity: 0; margin: 20px 0 0; transition: grid-template-rows .45s var(--ease), opacity .35s var(--ease), margin .45s var(--ease); }
+.latest-notes .ln-reply.is-open { grid-template-rows: 1fr; opacity: 1; margin-top: 40px; }
+.latest-notes .ln-reply > div { overflow: hidden; min-height: 0; }
+/* the sign-in question and the short message, as on the Writing page (css/writing.css) */
+.w-toast { position: fixed; z-index: 1000; left: 50%; bottom: 28px; transform: translate(-50%, 12px); max-width: calc(100vw - 40px); padding: 14px 20px; background: var(--ink); color: var(--bg); font-size: var(--fs-small); font-weight: 600; border-radius: 14px; opacity: 0; pointer-events: none; transition: opacity .3s var(--ease), transform .3s var(--ease); }
+.w-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+.w-signin { margin: auto; width: min(440px, calc(100vw - 40px)); padding: 32px; background: var(--bg); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 22px; }
+.w-signin::backdrop { background: rgba(10, 10, 10, .6); }
+.w-signin__title { font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; margin-bottom: 12px; }
+.w-signin__text { color: var(--ink-2); margin-bottom: 24px; }
+.w-signin__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.w-signin__fine { margin-top: 20px; font-size: .8125rem; color: var(--ink-2); }
+.w-clear { min-height: 44px; font-size: var(--fs-small); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; color: var(--ink-2); }
 @media (max-width: 899px) {
+  .latest-notes .ln-reply.is-open { margin-top: 30px; }
   .latest-notes .b-say h3 { font-size: 1.375rem; }
   .latest-notes .b-pl:nth-child(1) { transform: translateY(14px) scaleX(.92); }
   .latest-notes .b-pl:nth-child(2) { transform: translateY(7px) scaleX(.96); }
 }
 @media (hover: hover) { .latest-notes .b-card { transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s linear .5s, border-color .3s; } .latest-notes .b-card.is-on { transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s, border-color .3s; } .latest-notes .b-card:hover { border-color: var(--line-strong); } }
-@media (prefers-reduced-motion: reduce) { .latest-notes { opacity: 1; transform: none; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .latest-notes { opacity: 1; transform: none; transition: none; } .ln-act { animation: none; } }
