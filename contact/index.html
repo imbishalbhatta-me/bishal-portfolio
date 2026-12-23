@@ -153,6 +153,8 @@
       </section>
 
       <div class="stage" id="lt-stage" data-cms-section="form" data-cms-fixed>
+        <!-- the envelope waiting under the letter -->
+        <div class="env" id="lt-env" aria-hidden="true"><b>Bishal Bhatta</b><i>Nepal</i><span class="stamp"><img src="../assets/img/logo-mark.png" alt=""><em>Nepal</em></span></div>
         <form class="sheet" id="lt-sheet" aria-label="Letter to Bishal" novalidate autocomplete="off">
           <div class="pp"></div><img class="lh" src="../assets/img/logo-mark.png" alt="" width="22" height="27">
           <p data-w="0">Dear Bishal,</p>
@@ -175,6 +177,7 @@
         </div>
         <p id="lt-answer" data-cms="form.reply" data-cms-type="lines" hidden>Thank you for writing to me.<br>I'll read your letter and write back to you at {email}.</p>
         <p id="lt-thanks" data-cms="form.success_text" hidden>Your letter is on its way. While you wait, have a look around.</p>
+        <p id="lt-when" data-cms="form.reply_time" hidden></p>
 
       <canvas id="lt-nib"></canvas>
       <div class="psh gone" id="lt-psh"><svg aria-hidden="true"><path d="M0 0C4-9 8-20 8-36L10-190Q0-202-10-190L-8-36C-8-20-4-9 0 0Z" fill="var(--sd)"/></svg></div>
@@ -243,7 +246,7 @@
           </ul>
         </div>
         <div class="tv" aria-hidden="true">
-          <div class="nt"><div class="pp"></div><img class="lh" src="../assets/img/logo-mark.png" alt="" width="22" height="27"><p>Dear Bishal,</p><p>I'm writing about</p><p class="nv" id="lt-nv"></p></div>
+          <div class="ev" id="lt-ev"><div class="ev-b"></div><div class="ev-f"><div class="in"><i></i></div><div class="out"><i></i></div><b></b></div><div class="ev-l" id="lt-ls"></div><div class="ev-p"><i class="p1"></i></div><div class="ev-p"><i class="p2"></i></div></div>
         </div>
       </div>
     </section>
@@ -252,7 +255,7 @@
     <section class="section ct-close" aria-labelledby="close-title" data-cms-section="closing" data-cms-fixed>
       <div class="container">
         <div class="ct-close__inner">
-          <h2 class="ct-close__title reveal" id="close-title" data-cms="closing.title">Good things often begin with a conversation.</h2>
+          <h2 class="ct-close__title reveal" id="close-title" data-cms="closing.title" data-cms-type="inline"><span>Good things often begin</span> <span>with a conversation.</span></h2>
           <p class="ct-close__line reveal" data-cms="closing.line">If you have something worth discussing, my inbox is open.</p>
         </div>
       </div>

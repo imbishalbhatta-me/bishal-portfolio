@@ -25,7 +25,7 @@ if(S){vec2 g=(w.xy+w.z*vec2(${LX},${LY})-V.xy)/(V.zw*1.35);gl_Position=vec4(g.x,
 else{float d=${D}.-w.z;vec2 g=(w.xy-V.xy)*${D}./V.zw;gl_Position=vec4(g.x,-g.y,(d*(${FZ + NZ}.)-2.*${FZ}.*${NZ}.)/(${FZ - NZ}.),d);}}`;
     const FS = `#version 300 es
 precision highp float;precision highp sampler2D;in vec3 W;in vec3 N;in vec2 T;out vec4 C;
-uniform sampler2D A,B,Z,A2;uniform vec4 V;uniform bool S;uniform int K;uniform float mixA,press,ground;uniform int NB,NS;
+uniform sampler2D A,B,Z,A2;uniform vec4 V;uniform bool S;uniform int K;uniform float mixA,press,ground;uniform vec3 wax;uniform int NB,NS;
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 float hz(vec2 uv){return(.5-texture(Z,uv).r)*2800.;}
 float shade(float bias){vec2 px=.5/(V.zw*1.35);vec2 g=(W.xy+W.z*vec2(${LX},${LY})-V.xy)/(V.zw*1.35);vec2 uv=vec2(g.x,-g.y)*.5+.5;
@@ -40,7 +40,7 @@ void main(){
   #define H(q) mix(texture(A,q).r,texture(A,q).g,m)
   vec2 d=vec2(H(T+e.xy)-H(T-e.xy),H(T+e.yx)-H(T-e.yx));vec3 n=normalize(vec3(-d*5.2,1.));n=normalize(vec3(n.x*N.z,n.y,n.z));
   vec3 l=normalize(vec3(-.5,-.72,.85));float df=max(dot(n,l),0.);vec3 hv=normalize(l+vec3(0,0,1));float sp=pow(max(dot(n,hv),0.),34.);float rim=pow(1.-n.z,2.);
-  vec3 c=vec3(.085,.08,.075)*(.55+1.1*df)+vec3(.95,.92,.86)*sp*.42+vec3(.2,.19,.18)*rim*.5;c*=1.-.35*shade(3.);C=vec4(c,1.)*a;return;}
+  float pale=step(.3,wax.r);vec3 c=wax*(.55+1.1*df)+vec3(.95,.92,.86)*sp*mix(.42,.3,pale)+vec3(.2,.19,.18)*rim*mix(.5,-.5,pale);c*=1.-.35*shade(3.);C=vec4(c,1.)*a;return;}
  if(S){C=vec4(1);return;}
  if(K==2){float s=shade(1.);C=vec4(0,0,0,s*ground);return;}
  vec3 n=normalize(N),v=normalize(vec3(V.xy,${D}.)-W);bool f=dot(n,v)>0.;if(!f)n=-n;
@@ -75,6 +75,7 @@ void main(){
     gl.uniform1i(u.A2, 2);
     gl.uniform1i(u.Z, 3);
     gl.uniform1f(u.ground, o.dark ? 0.62 : 0.3);
+    gl.uniform3fv(U('wax'), o.dark ? [0.6, 0.565, 0.5] : [0.085, 0.08, 0.075]);
     const taps = (a, b) => {
       gl.uniform1i(u.NB, a);
       gl.uniform1i(u.NS, b);
@@ -191,7 +192,7 @@ void main(){
       EW = Math.min(w * 0.92, 540, vw * 0.86),
       EH = EW * 0.62,
       FL = EH * 0.71,
-      s = Math.min((EW * 0.92) / w, (EH * 0.8) / h),
+      s = Math.min((EW * 0.88) / w, (EH * 0.8) / h),
       ex = sx + w / 2,
       ey = cl(sy + H / 2, vh * 0.42, vh * 0.56) + EH * 0.16;
     /* paper that bends: angle along the flap eases round the crease, and the free end trails behind while it moves */
@@ -320,7 +321,7 @@ void main(){
     };
     const cot = (g, W, H, tint) => {
       const p = g.createPattern(o.paper, 'repeat');
-      p.setTransform(new DOMMatrix().scale(0.5));
+      p.setTransform(new DOMMatrix().scale(420 / o.paper.width));
       g.fillStyle = p;
       g.fillRect(0, 0, W, H);
       if (tint) {
@@ -344,18 +345,19 @@ void main(){
         g.fillRect(0, 0, W, H);
       }
     };
-    const E1 = '#efe9de',
-      E2 = '#f6f1e7',
-      INK = '#1c1b19';
+    const E1 = o.dark ? '#302f2f' : '#faf6ee',
+      E2 = o.dark ? '#3a3939' : '#fffdf8',
+      INK = o.dark ? '#efebe1' : '#1c1b19',
+      LINE = o.dark ? 'rgba(255,250,235,.16)' : 'rgba(120,100,66,.22)';
     const [lin, lg] = C(EW, EH);
     const liner = (g, W, H) => {
-      g.fillStyle = '#22211f';
+      g.fillStyle = o.dark ? '#ded8ca' : '#22211f';
       g.fillRect(0, 0, W, H);
       const z = EW * 0.052;
       g.globalAlpha = 0.13;
       g.filter = 'none';
       for (let y = -1, j = 0; y < H + z; y += z * 1.25, j++)
-        for (let x = (j % 2) * z * 0.8 - z; x < W + z; x += z * 1.6) g.drawImage(o.logoW, x, y, z * 0.5, z * 0.6);
+        for (let x = (j % 2) * z * 0.8 - z; x < W + z; x += z * 1.6) g.drawImage(o.dark ? o.logo : o.logoW, x, y, z * 0.5, z * 0.6);
       g.globalAlpha = 1;
     };
     liner(lg, EW, EH);
@@ -371,7 +373,7 @@ void main(){
     const [fot, fo] = C(EW, FL);
     cot(fo, EW, FL, E2);
     {
-      fo.strokeStyle = 'rgba(90,72,42,.20)';
+      fo.strokeStyle = o.dark ? 'rgba(255,250,235,.2)' : 'rgba(90,72,42,.20)';
       fo.lineWidth = 2.5;
       fo.beginPath();
       for (let k = 0; k <= FL; k += FL / 80) fo.lineTo(EW / 2 - fw(k) + 0.6, k);
@@ -394,7 +396,7 @@ void main(){
       b.lineTo(EW, EH);
       b.closePath();
       pg.save();
-      pg.shadowColor = 'rgba(70,54,28,.42)';
+      pg.shadowColor = o.dark ? 'rgba(0,0,0,.75)' : 'rgba(70,54,28,.42)';
       pg.shadowBlur = 9 * dpr;
       pg.shadowOffsetY = -1 * dpr;
       pg.fillStyle = E2;
@@ -404,7 +406,7 @@ void main(){
       pg.clip(b);
       cot(pg, EW, EH, E2);
       pg.restore();
-      pg.strokeStyle = 'rgba(120,100,66,.22)';
+      pg.strokeStyle = LINE;
       pg.lineWidth = 0.8;
       pg.stroke(b);
       edge(pg, EW, EH);
@@ -482,7 +484,7 @@ void main(){
         g.translate(cx, cy);
         g.rotate(-0.16);
         g.globalAlpha = 0.78;
-        g.strokeStyle = g.fillStyle = '#2c2a27';
+        g.strokeStyle = g.fillStyle = o.dark ? '#d9d4c8' : '#2c2a27';
         g.lineWidth = EW * 0.0036;
         for (const q of [R, R * 0.68]) {
           g.beginPath();
@@ -615,7 +617,7 @@ void main(){
         put(back, G, 0, tx.lin, tx.ad, tx.ad2);
         put(flap, G, 0, tx.fin, tx.fot);
       }
-      put(sheet, L, 0, tx.front, tx.blank);
+      if (!st.shut) put(sheet, L, 0, tx.front, tx.blank); // nothing of it shows once the flap is down
       if (env) {
         put(pocket, G, 0, tx.pk);
       }
@@ -670,7 +672,7 @@ void main(){
       }
       const pool = OUT(t, 3900, 4300),
         sc = pool * (1 - 0.05 * press);
-      st = { L, G, env: t > 1370, sc, Q: X(G, T(0, -EH / 2 + FL - 16 - EH * 0.07, 17.5), RZ(0.12), SC(Math.max(0.001, sc))) };
+      st = { shut: fp >= 1, L, G, env: t > 1370, sc, Q: X(G, T(0, -EH / 2 + FL - 16 - EH * 0.07, 17.5), RZ(0.12), SC(Math.max(0.001, sc))) };
       gl.uniform1f(u.mixA, pm);
       gl.uniform1f(u.press, ss((t - 4290) / 90));
       gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
@@ -701,6 +703,7 @@ void main(){
     const END = 7420,
       ph = [
         [3850, 'seal'],
+        [4292, 'press'],
         [6150, 'away'],
       ];
     let t = 0,
@@ -723,6 +726,32 @@ void main(){
       }
     };
     const skip = () => (rate = 3.2);
+    /* The wax waits for the visitor's own press. The letter is already delivered by now,
+       so after a while the seal is pressed anyway. */
+    let hold = false,
+      bt = null,
+      auto = 0;
+    const pressed = () => {
+      hold = false;
+      clearTimeout(auto);
+      bt?.remove();
+      bt = null;
+    };
+    const waitForPress = () => {
+      hold = true;
+      removeEventListener('pointerdown', skip);
+      rate = 1;
+      bt = document.createElement('button');
+      bt.type = 'button';
+      bt.className = 'lt-seal';
+      bt.style.cssText = `left:${ex}px;top:${ey - EH / 2 + FL - 16 - EH * 0.07}px;width:${sw * 1.16}px;font-size:${EW * 0.056}px`;
+      bt.innerHTML = '<span>press the seal</span>';
+      bt.setAttribute('aria-label', 'Press the seal');
+      bt.onclick = pressed;
+      document.body.append(bt);
+      bt.focus({ preventScroll: true });
+      auto = setTimeout(pressed, 9000);
+    };
     const free = () => {
       removeEventListener('pointerdown', skip);
       cv.remove();
@@ -748,10 +777,17 @@ void main(){
         if (l) {
           const d = n - l;
           pace(d);
-          t += Math.min(lvl > 1 ? 180 : 50, d) * rate;
+          if (!hold) t += Math.min(lvl > 1 ? 180 : 50, d) * rate;
         }
         l = n;
-        while (ph.length && t >= ph[0][0]) o.phase(ph.shift()[1]);
+        while (ph.length && t >= ph[0][0]) {
+          const n = ph.shift()[1];
+          if (n === 'press') {
+            t = 4292;
+            waitForPress();
+          }
+          o.phase(n);
+        }
         draw(Math.min(t, END));
         if (t < END) requestAnimationFrame(tick);
         else {

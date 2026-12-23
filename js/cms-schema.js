@@ -194,7 +194,8 @@ window.CMS_SCHEMA = (function () {
           note: 'Email and LinkedIn come from Profile.' },
         { key: 'form', label: 'The letter', fixed: true, fields: [
           { k: 'reply', label: 'Card that writes back', type: 'textarea', hint: 'One sentence per row, shown after a letter is sent. {email} becomes the visitor\u2019s address, {name} their first name.' },
-          { k: 'success_text', label: 'Text under \u201cThank you\u201d', type: 'textarea' }
+          { k: 'success_text', label: 'Text under \u201cThank you\u201d', type: 'textarea' },
+          { k: 'reply_time', label: 'When you usually reply', hint: 'Optional, shown after \u201cThank you\u201d. For example: I usually reply within two days. Leave empty to show nothing.' }
         ], note: 'Turn letters on or off and set where emails go in Settings \u203a Contact.' },
         { key: 'topics', label: 'Topics', fields: [
           { k: 'title', label: 'Heading', hint: 'Wrap words in *stars* for the light second line.' },
@@ -204,7 +205,7 @@ window.CMS_SCHEMA = (function () {
             { k: 'hint', label: 'Question for the visitor', hint: 'Shown while they write their message.' }
           ] }
         ], note: 'Visitors choose one of these when they write a letter.' },
-        { key: 'closing', label: 'Closing statement', fixed: true, fields: [{ k: 'title', label: 'Heading' }, { k: 'line', label: 'Line', type: 'textarea' }] }
+        { key: 'closing', label: 'Closing statement', fixed: true, fields: [{ k: 'title', label: 'Heading', type: 'textarea', hint: 'Two rows: the first is bold, the second light.' }, { k: 'line', label: 'Line', type: 'textarea' }] }
       ]
     },
 

@@ -42,7 +42,8 @@ function letter(BB) {
     pen = $('pen'),
     psh = $('psh'),
     tp = $('tp'),
-    sg = $('sg');
+    sg = $('sg'),
+    env = $('env');
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)),
     cut = window.Intl && Intl.Segmenter ? (s) => [...new Intl.Segmenter().segment(s)].map((x) => x.segment) : (s) => [...s];
   const spans = (el, s) =>
@@ -174,7 +175,8 @@ function letter(BB) {
     let drew = false;
     while (dt > 0) {
       if (!cur) {
-        while (Q.length && !cur) {
+        /* words typed while a fold is still opening wait until there is paper under them */
+        while (Q.length && !cur && !(Q[0].typed && sheet.classList.contains('opening'))) {
           const q = Q.shift();
           cur = start(q.n);
         }
@@ -215,7 +217,7 @@ function letter(BB) {
     } else {
       if (drew) place(P.x, P.y, P.h);
       boost = 1;
-      while (drained.length) drained.shift()();
+      while (!Q.length && drained.length) drained.shift()();
       if (!Q.length) {
         const t = idleAt && idleAt();
         if (t) {
@@ -378,6 +380,190 @@ function letter(BB) {
     for (const o of Object.values(F)) o.b.classList.toggle('act', o === f);
   };
 
+  /* ---------- the letter arrives folded and opens as it is written ---------- */
+  let level = 0;
+  const creases = [];
+  const levelOf = (n) => (wide.matches ? (n < 2 ? 0 : n < 3 ? 1 : 2) : n < 1 ? 0 : 2);
+  const setLevel = (l) => {
+    level = l;
+    sheet.dataset.level = l;
+    env.classList.toggle('under', l > 1);
+  };
+  /* returns a promise only when a fold really opens, so focus stays inside the tap otherwise */
+  function unfold(n) {
+    const l = levelOf(n);
+    if (l <= level) return null;
+    const a = sheet.offsetHeight,
+      A = stage.offsetHeight;
+    setLevel(l);
+    env.classList.remove('under');
+    const b = sheet.offsetHeight,
+      B = stage.offsetHeight,
+      pp = sheet.querySelector('.pp');
+    if (b - a < 30) return null;
+    creases.push(a);
+    const c = document.createElement('i');
+    c.className = 'crease';
+    c.style.top = a + 'px';
+    pp.append(c);
+    if (calm) {
+      env.classList.toggle('under', l > 1);
+      return null;
+    }
+    pp.style.bottom = b - a + 'px';
+    c.style.opacity = 0;
+    sheet.classList.add('opening');
+    const o = { duration: 1000, easing: 'cubic-bezier(.33,.02,.2,1)' };
+    if (B !== A) stage.animate([{ height: A + 'px' }, { height: B + 'px' }], o);
+    return swing(a, b - a).then((cv) => {
+      pp.style.bottom = '';
+      c.style.opacity = '';
+      sheet.classList.remove('opening');
+      env.classList.toggle('under', level > 1);
+      cv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).finished.then(() => cv.remove());
+    });
+  }
+  let cotton = null;
+  /* The next panel swings out from behind the letter. The free end trails behind the crease,
+     so the paper bends; it falls a little too far, towards the reader, and settles. */
+  function swing(top, len) {
+    const W = sheet.offsetWidth,
+      M = 70,
+      k = Math.min(2, devicePixelRatio || 1),
+      cv = document.createElement('canvas'),
+      hh = Math.round(len * 1.12 + M),
+      g = cv.getContext('2d'),
+      tex = document.createElement('canvas'),
+      tg = tex.getContext('2d');
+    cv.className = 'swing';
+    cv.width = (W + 2 * M) * k;
+    cv.height = hh * k;
+    cv.style.cssText = `left:${-M}px;top:${top}px;width:${W + 2 * M}px;height:${hh}px`;
+    tex.width = W * k;
+    tex.height = Math.ceil(len) * k;
+    tg.scale(k, k);
+    tg.fillStyle = '#f9f7f1';
+    tg.fillRect(0, 0, W, len + 1);
+    if (cotton) {
+      const p = tg.createPattern(cotton, 'repeat');
+      p.setTransform(new DOMMatrix().translate(0, -top).scale(420 / cotton.width));
+      tg.fillStyle = p;
+      tg.fillRect(0, 0, W, len + 1);
+    }
+    for (const [x0, x1] of [
+      [0, 40],
+      [W, W - 40],
+    ]) {
+      const q = tg.createLinearGradient(x0, 0, x1, 0);
+      q.addColorStop(0, 'rgba(90,71,36,.13)');
+      q.addColorStop(1, 'rgba(90,71,36,0)');
+      tg.fillStyle = q;
+      tg.fillRect(0, 0, W, len + 1);
+    }
+    sheet.querySelector('.pp').after(cv);
+    const F = 1300, // distance of the eye
+      EYE = -90,
+      FALL = 640,
+      LAG = 150,
+      END = 1650,
+      DS = 2,
+      n = Math.ceil(len / DS),
+      Y = new Float32Array(n + 1),
+      S = new Float32Array(n + 1),
+      G = new Float32Array(n + 1);
+    const angle = (t) => {
+      if (t <= 0) return Math.PI;
+      if (t < FALL) {
+        const u = t / FALL;
+        return Math.PI * (1 - u * u * (1.9 - 0.9 * u));
+      }
+      const u = (t - FALL) / 1000;
+      return -0.4 * Math.exp(-u * 5.2) * Math.sin(u * 10.5);
+    };
+    const draw = (t) => {
+      let y = 0,
+        z = 0,
+        low = 0;
+      Y[0] = 0;
+      S[0] = 1;
+      for (let i = 0; i <= n; i++) {
+        const q = i / n,
+          a = angle(t - LAG * Math.pow(q, 1.4)) * (t > END - 300 ? Math.max(0, (END - t) / 300) : 1);
+        G[i] = a;
+        if (!i) continue;
+        y += Math.cos(a) * DS;
+        z -= Math.sin(a) * DS;
+        const s = F / (F - z);
+        S[i] = s;
+        Y[i] = EYE + (y - EYE) * s;
+        low = Math.max(low, Y[i]);
+      }
+      g.setTransform(k, 0, 0, k, 0, 0);
+      g.clearRect(0, 0, W + 2 * M, hh);
+      if (low < 1) return;
+      /* its shadow on whatever lies below: wide and faint while it is up, close when it is down */
+      const up = Math.min(1, Math.abs(z) / len);
+      g.save();
+      g.shadowColor = `rgba(0,0,0,${0.5 - 0.25 * up})`;
+      g.shadowBlur = (16 + 46 * up) * k;
+      g.shadowOffsetY = (8 + 26 * up) * k;
+      g.fillStyle = '#d9d4c8';
+      g.beginPath();
+      const w1 = (W * S[n]) / 2;
+      g.moveTo(M + 2, 0);
+      g.lineTo(M + W - 2, 0);
+      g.lineTo(M + W / 2 + w1 - 2, Math.max(1, low - 2));
+      g.lineTo(M + W / 2 - w1 + 2, Math.max(1, low - 2));
+      g.fill();
+      g.restore();
+      /* one screen row at a time: which part of the paper is nearest there, how wide and how lit it is */
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      const px = k > 1.4 ? 2 : 1,
+        end = Math.min(hh * k, low * k);
+      for (let r = 0; r < end; r += px) {
+        const yy = Math.min((r + px / 2) / k, low - 0.01);
+        let i = 1;
+        while (i <= n && (Y[i - 1] - yy) * (Y[i] - yy) > 0) i++;
+        if (i > n) continue;
+        const f = Y[i] === Y[i - 1] ? 0 : (yy - Y[i - 1]) / (Y[i] - Y[i - 1]),
+          w = W * (S[i - 1] + (S[i] - S[i - 1]) * f) * k,
+          x = (M + W / 2) * k - w / 2,
+          a = G[i - 1] + (G[i] - G[i - 1]) * f,
+          rh = Math.min(px, end - r);
+        g.drawImage(tex, 0, Math.min(tex.height - 1, Math.max(0, (i - 1 + f) * DS * k)), tex.width, 1, x, r, w, rh);
+        const dim = a > 0 ? 0.6 * Math.pow(Math.sin(Math.min(a, Math.PI / 2)), 0.9) : 0.32 * a;
+        g.fillStyle = dim > 0 ? `rgba(38,30,18,${dim})` : `rgba(255,255,255,${-dim * 1.6})`;
+        g.fillRect(x, r, w, rh);
+      }
+      g.setTransform(k, 0, 0, k, 0, 0);
+      /* the panel above keeps the light off the crease */
+      const ao = Math.max(0, Math.sin(Math.max(0, Math.min(Math.PI / 2, G[4])))) * 0.4;
+      if (ao > 0.01) {
+        const q = g.createLinearGradient(0, 0, 0, 46);
+        q.addColorStop(0, `rgba(20,14,6,${ao})`);
+        q.addColorStop(1, 'rgba(20,14,6,0)');
+        g.fillStyle = q;
+        g.fillRect(M, 0, W, Math.min(46, low));
+      }
+    };
+    return new Promise((ok) => {
+      let t = 230, // the part hidden behind the letter is skipped
+        l = 0;
+      requestAnimationFrame(function go(now) {
+        if (l) t += Math.min(40, now - l);
+        l = now;
+        draw(Math.min(t, END));
+        if (window.__swing) window.__swing(t);
+        t < END ? requestAnimationFrame(go) : ok(cv);
+      });
+    });
+  }
+  function foldUp() {
+    creases.length = 0;
+    sheet.querySelectorAll('.crease').forEach((c) => c.remove());
+    setLevel(0);
+  }
+
   /* ---------- the conversation ---------- */
   let step = -1,
     top_ = -1,
@@ -494,10 +680,34 @@ function letter(BB) {
         u.append(l);
       });
       q.append(u);
+      if (fine)
+        u.addEventListener('keydown', (e) => {
+          const s = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+          if (!s) return;
+          e.preventDefault();
+          const all = [...u.querySelectorAll('button')];
+          all[(all.indexOf(document.activeElement) + s + all.length) % all.length].focus();
+        });
+    }
+    if (ASK.includes(d) || d.mail) {
+      const c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'lk cancel';
+      c.id = 'lt-cancel';
+      c.onclick = () => (dirty() ? cancel() : restore());
+      q.append(c);
     }
     if (d.after) {
       const n = document.createElement('div');
       n.className = 'wh';
+      if (copy) {
+        const k = document.createElement('button');
+        k.type = 'button';
+        k.id = 'lt-copy';
+        k.textContent = 'Keep a copy of your letter';
+        k.onclick = () => saveCopy(k);
+        n.append(k);
+      }
       for (const [t, u] of [
         ['Read my writing', 'writing'],
         ['See my work', 'work'],
@@ -525,7 +735,60 @@ function letter(BB) {
   wide.addEventListener('change', () => {
     if (asked) ask(asked, true);
   });
+  /* ---------- changing your mind ---------- */
+  let bin = null;
+  const dirty = () => F.nm.i.value.trim() || F.ms.i.value.trim() || F.em.i.value.trim() || topic >= 0;
+  async function cancel() {
+    if (busy) return;
+    bin = { n: F.nm.i.value, m: F.ms.i.value, e: F.em.i.value, t: topic, s: top_ };
+    const me = ++life;
+    qn++;
+    q.classList.add('out');
+    pen.classList.add('gone');
+    psh.style.opacity = 0;
+    act(null);
+    document.activeElement?.blur?.();
+    Q.length = 0;
+    nib.style.opacity = 0;
+    if (!calm)
+      await sheet.animate(
+        [
+          { transform: 'none', opacity: 1 },
+          { transform: 'translate(-3%, 10px) rotate(-1.5deg)', opacity: 1, offset: 0.28, easing: 'cubic-bezier(.5,0,.9,.5)' },
+          { transform: 'translate(17%, 74%) rotate(11deg)', opacity: 1, offset: 0.78 },
+          { transform: 'translate(24%, 104%) rotate(15deg)', opacity: 0 },
+        ],
+        { duration: 820, easing: 'ease-out' },
+      ).finished;
+    if (me !== life) return;
+    nib.style.opacity = '';
+    pre = -1;
+    forget();
+    sent = false;
+    begin(true);
+    scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+  }
+  function restore() {
+    if (!bin || busy) return;
+    const d = bin;
+    bin = null;
+    life++;
+    clear();
+    act(null);
+    resume(d);
+    if (!calm)
+      sheet.animate([{ transform: 'translate(12%, 40%) rotate(8deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], {
+        duration: 720,
+        easing: 'cubic-bezier(.2,.7,.2,1)',
+      });
+  }
   function refresh() {
+    const c = $('cancel');
+    if (c) {
+      const w = dirty() ? 'Cancel this letter' : bin ? 'Bring my letter back' : '';
+      c.textContent = w;
+      c.hidden = !w;
+    }
     const g = $('go'),
       a = ASK[step];
     if (!g || !a || !a.f || busy) return;
@@ -566,7 +829,7 @@ function letter(BB) {
   window.visualViewport?.addEventListener('resize', () => {
     if (sheet.contains(document.activeElement)) viewSoon();
   });
-  for (const f of Object.values(F)) f.i.addEventListener('input', viewSoon);
+  for (const f of Object.values(F)) f.i.addEventListener('input', () => (viewSoon(), refresh()));
   /* the fixed words up to step n that the pen has not written yet */
   const unwritten = (n) => {
     const all = [];
@@ -577,16 +840,29 @@ function letter(BB) {
     step = n;
     top_ = Math.max(top_, n);
     keep();
-    const a = ASK[n],
-      p = ask(a);
-    if (wide.matches) write(unwritten(n));
+    const a = ASK[n];
+    const opening = unfold(n);
+    const p0 = wide.matches || !opening ? ask(a) : null;
     if (a.f) {
       const f = F[a.f];
+      if (opening && focus && (fine || n)) {
+        f.b.classList.remove('hush');
+        f.i.focus({ preventScroll: true });
+      }
+      if (opening) {
+        idleAt = null;
+        await opening;
+        if (step !== n) return;
+      }
       f.b.classList.remove('hush');
       act(f);
       idleAt = tail(f);
       if (focus && (fine || n)) f.i.focus({ preventScroll: true });
     } else {
+      if (opening) {
+        await opening;
+        if (step !== n) return;
+      }
       act(null);
       document.activeElement?.blur?.();
       idleAt =
@@ -597,6 +873,8 @@ function letter(BB) {
             }
           : null;
     }
+    const p = p0 || ask(a);
+    if (wide.matches) write(unwritten(n));
     if (!wide.matches) {
       await p; // the question has moved out of the way of the next line
       if (step !== n) return;
@@ -614,6 +892,11 @@ function letter(BB) {
       };
     }
     run();
+    if (fine && focus && wide.matches && !a.f) {
+      await done();
+      if (step !== n || busy) return;
+      (n === 1 ? q.querySelector('.op [aria-pressed="true"]') || q.querySelector('.op button') : $('go'))?.focus({ preventScroll: true });
+    }
     if (!wide.matches && !a.f) {
       /* nothing to write now: the pen is put away so the whole letter can be read */
       await done();
@@ -675,11 +958,14 @@ function letter(BB) {
   sheet.addEventListener('pointerdown', () => {
     if (Q.length && !Q[0].typed) boost = 7;
   });
-  for (const id of ['nm', 'em'])
+  /* Enter goes on. In the letter itself Shift and Enter start a new line;
+     phones have no Shift there, so their Enter key keeps making new lines. */
+  for (const id of ['nm', 'ms', 'em'])
     $(id).addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
+      if (e.key === 'Enter' && !e.isComposing && !(id === 'ms' && (e.shiftKey || !fine))) {
         e.preventDefault();
-        const k = id === 'nm' ? 0 : 3;
+        if (e.repeat) return;
+        const k = { nm: 0, ms: 2, em: 3 }[id];
         if (step !== k && ASK[k].ok()) step = k;
         next();
       }
@@ -770,6 +1056,7 @@ function letter(BB) {
     act(null);
     const folding = ask({ h: 'Folding|it up.' });
     if (!wide.matches) await folding;
+    await keepCopy();
     if (!calm)
       await post().catch(() =>
         sheet
@@ -786,7 +1073,7 @@ function letter(BB) {
     scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
     ask({
       h: `Thank you,|${n}.`,
-      p: $('thanks').textContent.trim(),
+      p: [$('thanks'), $('when')].map((e) => e.textContent.trim()).filter(Boolean).join(' '),
       after: 1,
     });
     reply([
@@ -818,6 +1105,7 @@ function letter(BB) {
   async function reply(lines, signed = true) {
     const me = ++rid;
     sheet.hidden = true;
+    env.hidden = true;
     RT.replaceChildren();
     SIG.classList.remove('on');
     RP.hidden = false;
@@ -906,6 +1194,8 @@ function letter(BB) {
     sg.replaceChildren();
     for (const s of sheet.querySelectorAll('[data-w] .k span')) s.className = '';
     rid++;
+    foldUp();
+    env.hidden = false;
     RP.hidden = true;
     sheet.hidden = false;
     sheet.style.visibility = '';
@@ -918,25 +1208,26 @@ function letter(BB) {
     clear(pre >= 0);
     idleAt = null;
     ask(null, !again);
-    if (again && !calm)
-      sheet.animate(
-        [
-          { opacity: 0, transform: 'translateY(8px)' },
-          { opacity: 1, transform: 'none' },
-        ],
-        { duration: 600, easing: 'cubic-bezier(.22,.61,.36,1)' },
-      );
+    if (!calm) {
+      const o = { duration: 1000, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' };
+      env.animate([{ opacity: 0, transform: 'translateY(70px) rotate(2deg)' }, { opacity: 1 }], { ...o, delay: 160 });
+      sheet.animate([{ opacity: 0, transform: 'translateY(46px) rotate(-1.2deg)' }, { opacity: 1, transform: 'none' }], o);
+    }
     const o = at(lead(0)[0]);
     place(o.x + (wide.matches ? 150 : 90), o.y + 90, 1);
-    await wait(calm ? 0 : 500);
+    await wait(calm ? 0 : 420);
     if (me !== life) return;
     pen.classList.remove('gone');
     place(P.x, P.y, 1);
-    await wait(calm ? 0 : 350);
+    await wait(calm ? 0 : 160);
     if (me !== life) return;
     write(lead(0));
+    if (focus && fine) {
+      /* whoever starts typing straight away is not kept waiting for the pen */
+      F.nm.b.classList.remove('hush');
+      F.nm.i.focus({ preventScroll: true });
+    }
     await done();
-    await wait(calm ? 0 : 250);
     if (me !== life) return;
     to(0, focus);
   }
@@ -951,6 +1242,7 @@ function letter(BB) {
     });
   const pics = Promise.all([img(BB.asset('assets/img/letter/cotton.webp')), img(BB.asset('assets/img/logo-mark.png'))]).then(
     ([paper, logo]) => {
+      cotton = paper;
       const c = document.createElement('canvas');
       c.width = logo.width;
       c.height = logo.height;
@@ -962,17 +1254,17 @@ function letter(BB) {
       return { paper, logo, logoW: c };
     },
   );
-  function paintSheet(im, ink) {
+  function paintSheet(im, ink, sharp) {
     const W = sheet.offsetWidth,
       H = sheet.offsetHeight,
-      k = ink ? Math.min(2, Math.max(1.5, devicePixelRatio || 1)) : 1,
+      k = sharp || (ink ? Math.min(2, Math.max(1.5, devicePixelRatio || 1)) : 1),
       c = document.createElement('canvas');
     c.width = Math.round(W * k);
     c.height = Math.round(H * k);
     const g = c.getContext('2d');
     g.scale(c.width / W, c.height / H);
     const p = g.createPattern(im.paper, 'repeat');
-    p.setTransform(new DOMMatrix().scale(384 / im.paper.width));
+    p.setTransform(new DOMMatrix().scale(420 / im.paper.width));
     g.fillStyle = p;
     g.fillRect(0, 0, W, H);
     for (const [d, a] of [
@@ -992,6 +1284,15 @@ function letter(BB) {
         g.fillStyle = q;
         g.fillRect(0, 0, W, H);
       }
+    for (const y of creases) {
+      const q = g.createLinearGradient(0, y - 5, 0, y + 5);
+      q.addColorStop(0, 'rgba(90,71,36,0)');
+      q.addColorStop(0.45, 'rgba(90,71,36,.11)');
+      q.addColorStop(0.55, 'rgba(255,255,255,.55)');
+      q.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = q;
+      g.fillRect(0, y - 5, W, 10);
+    }
     if (ink) {
       const s = stage.getBoundingClientRect(),
         l = sheet.querySelector('.lh').getBoundingClientRect(),
@@ -1016,6 +1317,48 @@ function letter(BB) {
       }
     }
     return c;
+  }
+  /* The visitor's own copy: the letter as it was sent, on the page's colour */
+  let copy = null;
+  async function keepCopy() {
+    copy = null;
+    try {
+      const im = await pics,
+        c = paintSheet(im, true, Math.max(2, Math.min(3, 1300 / sheet.offsetWidth))),
+        o = document.createElement('canvas'),
+        g = o.getContext('2d'),
+        m = Math.round(c.width * 0.09),
+        dark = root.dataset.theme !== 'light';
+      o.width = c.width + 2 * m;
+      o.height = c.height + 2 * m;
+      g.fillStyle = dark ? '#1a1a1a' : '#f5f2ec';
+      g.fillRect(0, 0, o.width, o.height);
+      g.shadowColor = dark ? 'rgba(0,0,0,.7)' : 'rgba(74,60,34,.34)';
+      g.shadowBlur = m * 0.6;
+      g.shadowOffsetY = m * 0.22;
+      g.drawImage(c, m, m);
+      copy = await new Promise((ok) => o.toBlob(ok, 'image/jpeg', 0.92));
+    } catch (_) {}
+  }
+  async function saveCopy(b) {
+    const name = 'my-letter-to-bishal.jpg';
+    try {
+      if (matchMedia('(pointer: coarse)').matches && navigator.canShare) {
+        const f = new File([copy], name, { type: 'image/jpeg' });
+        if (navigator.canShare({ files: [f] })) return await navigator.share({ files: [f] });
+      }
+    } catch (e) {
+      if (e.name === 'AbortError') return; // closed by the visitor
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(copy);
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+    b.textContent = 'Saved';
+    setTimeout(() => (b.textContent = 'Keep a copy of your letter'), 2400);
   }
   async function post() {
     const im = await pics;
@@ -1057,7 +1400,7 @@ function letter(BB) {
         setTimeout(() => sh.remove(), 900);
       },
       phase(n) {
-        ask(n === 'seal' ? { h: 'Sealing|it.' } : { h: 'And|it\u2019s away.' });
+        ask({ h: { seal: 'Sealing|it.', press: 'Press|the seal.', away: 'And|it\u2019s away.' }[n] });
       },
     });
   }
@@ -1065,8 +1408,10 @@ function letter(BB) {
   /* ---------- what can we connect about ---------- */
   {
     const list = $('topics'),
-      nv = $('nv');
-    let open = 0;
+      ls = $('ls'),
+      ev = $('ev');
+    let open = -1,
+      hov = 0;
     const set = (i) => {
       open = i;
       [...list.children].forEach((li, k) => {
@@ -1077,33 +1422,76 @@ function letter(BB) {
         b.setAttribute('aria-controls', m.id);
         b.setAttribute('aria-expanded', k === i);
       });
-      const t = topics()[i];
-      if (!t) return;
-      nv.classList.remove('wr');
-      nv.textContent = t.phrase + '.';
-      nv.style.fontSize = '';
-      const over = nv.scrollWidth / nv.clientWidth;
-      if (over > 1) nv.style.fontSize = 1 / over + 'em';
-      void nv.offsetWidth;
-      nv.classList.add('wr');
+      [...ls.children].forEach((l, k) => l.classList.toggle('up', k === i));
+      ev.classList.toggle('open', i >= 0);
     };
+    const build = () => {
+      /* wide screens: the list keeps its height; the open row takes room from the others */
+      const n = list.children.length,
+        all = n * 92,
+        big = Math.min(164, all);
+      list.style.setProperty('--all', all + 'px');
+      list.style.setProperty('--big', n > 1 && all > big ? (big * (n - 1)) / (all - big) : 1);
+      ls.replaceChildren(
+        ...topics().map((t, k) => {
+          const l = document.createElement('div');
+          l.className = 'ev-s';
+          l.style.setProperty('--n', k);
+          for (const s of ['Dear Bishal,', "I'm writing about", t.phrase + '.']) {
+            const p = document.createElement('p');
+            p.textContent = s;
+            l.append(p);
+          }
+          const m = document.createElement('img');
+          m.src = BB.asset('assets/img/logo-mark.png');
+          m.alt = '';
+          l.append(m);
+          return l;
+        }),
+      );
+      set(open);
+    };
+    const start = (i) => {
+      const l = ls.children[i];
+      clearTimeout(hov);
+      if (fine && wide.matches) setTimeout(() => set(-1), 1300);
+      if (!calm && l) {
+        l.classList.add('off');
+        setTimeout(() => l.classList.remove('off'), 1300);
+      }
+      startWith(i);
+    };
+    const row = (e) => [...list.children].indexOf(e.target.closest('li'));
     list.addEventListener('click', (e) => {
-      const li = e.target.closest('li'),
-        i = [...list.children].indexOf(li);
-      if (e.target.closest('h3 button')) set(li.classList.contains('on') && !wide.matches ? -1 : i);
-      else if (e.target.closest('.go')) startWith(i);
+      const i = row(e);
+      if (i < 0) return;
+      if (e.target.closest('.go') || (fine && wide.matches)) start(i);
+      else if (wide.matches) set(i);
+      else if (e.target.closest('h3 button')) set(open === i ? -1 : i);
     });
-    new MutationObserver(() => set(open)).observe(list, { childList: true });
-    set(0);
-    const c = pen.cloneNode(true),
-      z = psh.cloneNode(true);
-    for (const e of [c, z]) {
-      e.removeAttribute('id');
-      e.classList.remove('gone');
+    if (fine) {
+      list.addEventListener('pointerover', (e) => {
+        const i = row(e);
+        clearTimeout(hov);
+        if (wide.matches && i >= 0 && i !== open) hov = setTimeout(() => set(i), 70);
+      });
+      const away = () => {
+        clearTimeout(hov);
+        if (wide.matches) hov = setTimeout(() => set(-1), 260);
+      };
+      list.addEventListener('pointerleave', away);
+      ev.addEventListener('pointerleave', away);
+      ev.addEventListener('pointerenter', () => open >= 0 && clearTimeout(hov));
+      list.addEventListener('focusout', (e) => !list.contains(e.relatedTarget) && !list.matches(':hover') && away());
+      list.addEventListener('focusin', (e) => wide.matches && e.target.matches(':focus-visible') && set(row(e)));
+      ls.addEventListener('click', (e) => {
+        const i = [...ls.children].indexOf(e.target.closest('.ev-s'));
+        if (i < 0) return;
+        i === open ? start(i) : set(i);
+      });
     }
-    c.style.cssText = 'left:47%;top:84%;transform:rotate(14deg)';
-    z.style.cssText = 'left:48.5%;top:85%;transform:rotate(56deg);opacity:.2';
-    document.querySelector('.lt .nt').append(z, c);
+    new MutationObserver(build).observe(list, { childList: true });
+    build();
   }
   async function startWith(i) {
     if (busy || closed) return;
@@ -1175,6 +1563,7 @@ function letter(BB) {
     }
     flush();
     top_ = s;
+    setLevel(levelOf(s));
     to(s, false);
   }
   const loaded = () =>
