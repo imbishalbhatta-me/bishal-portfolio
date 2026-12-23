@@ -41,5 +41,24 @@
   .latest-notes .b-pl:nth-child(1) { transform: translateY(14px) scaleX(.92); }
   .latest-notes .b-pl:nth-child(2) { transform: translateY(7px) scaleX(.96); }
 }
+/* Computers: the heading and the whole card share one screen. --u is 1 on a
+   usual laptop screen and gets smaller with a lower one, larger with a taller. */
+@media (min-width: 900px) {
+  #writing { --u: 1; }
+  @supports (width: calc(1px * tan(atan2(1svh, 1px)))) { #writing { --u: clamp(.84, tan(atan2(100svh - var(--header-h), 620px)), 1.12); } }
+  #writing .section-head { grid-template-columns: 1fr; gap: calc(12px * var(--u)); padding-top: calc(26px * var(--u)); margin-bottom: calc(42px * var(--u)); }
+  #writing .section-title { font-size: min(calc(3.5rem * var(--u)), 5.4vw); line-height: 1.06; }
+  #writing .section-head__aside { display: flex; justify-content: space-between; align-items: center; gap: 40px; padding: 0; }
+  #writing .section-lead { max-width: none; font-size: calc(1.125rem * var(--u)); line-height: 1.5; }
+  #writing .section-head .cta { flex: none; }
+  .latest-notes { max-width: calc(620px * var(--u)); }
+  .latest-notes .b-card { padding: calc(26px * var(--u)) calc(34px * var(--u)) calc(10px * var(--u)); }
+  .latest-notes .b-hd { min-height: 0; }
+  .latest-notes .b-hd img { width: calc(48px * var(--u)); height: calc(48px * var(--u)); }
+  .latest-notes .b-say { padding-block: calc(16px * var(--u)); font-size: calc(1.0313rem * var(--u)); line-height: 1.5; }
+  .latest-notes .b-say h3 { font-size: calc(1.75rem * var(--u)); }
+  .latest-notes .b-plain .b-say { font-size: calc(1.5rem * var(--u)); line-height: 1.3; }
+  .latest-notes .b-ft { padding-top: calc(6px * var(--u)); }
+}
 @media (hover: hover) { .latest-notes .b-card { transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s linear .5s, border-color .3s; } .latest-notes .b-card.is-on { transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s, border-color .3s; } .latest-notes .b-card:hover { border-color: var(--line-strong); } }
 @media (prefers-reduced-motion: reduce) { .latest-notes { opacity: 1; transform: none; transition: none; } .ln-act { animation: none; } }

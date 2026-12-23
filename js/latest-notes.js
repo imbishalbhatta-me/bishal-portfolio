@@ -155,8 +155,10 @@
       var c = card.querySelector('[data-comment-count]'); c.textContent = +c.textContent + 1;
     });
   });
-  var seenWidth = window.innerWidth;
-  window.addEventListener('resize', function () { if (window.innerWidth !== seenWidth) { seenWidth = window.innerWidth; measure(); } });
+  /* On computers the card also follows the height of the window (css) */
+  function size() { return window.innerWidth + (window.innerWidth > 899 ? 'x' + window.innerHeight : ''); }
+  var seen = size();
+  window.addEventListener('resize', function () { if (size() !== seen) { seen = size(); measure(); } });
 
   /* The arrow, a swipe or drag, a sideways two-finger swipe, the arrow keys; anywhere else on the card opens the note. */
   var swiped = false, down = null;
