@@ -57,9 +57,7 @@
 
 /* ---------- Desktop ---------- */
 @media (min-width: 900px) {
-  .work .section-head { grid-template-columns: fit-content(64%) minmax(0, 1fr); margin-bottom: clamp(20px, 3.4svh, 36px); padding-top: clamp(20px, 3svh, 36px); }
-  .work .section-head__aside { justify-self: end; gap: 6px; }
-  .work .section-lead { font-size: 1.0625rem; line-height: 1.5; }
+  .work .section-head { margin-bottom: clamp(20px, 3.4svh, 36px); padding-top: clamp(20px, 3svh, 36px); }
 
   .ventures--live {
     --glide: cubic-bezier(.22, .8, .24, 1);

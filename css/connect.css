@@ -6,7 +6,6 @@
   background: var(--bg-2); border: 1px solid var(--line); border-radius: 24px;
 }
 .connect__info { display: flex; flex-direction: column; padding: 28px 16px 20px; }
-.connect__title { font-size: clamp(2.75rem, 5.4vw, 4.75rem); }
 .connect__lead { margin-top: 18px; max-width: 32ch; }
 
 /* Contact rows: icon, label over value, action */

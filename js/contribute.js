@@ -87,6 +87,7 @@
         list.classList.add('ventures--ready');
       }
       var held = getComputedStyle(stick).position === 'sticky';
+      hold.parentNode.style.setProperty('--slack', held ? Math.max(0, Math.round(stick.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom)) + 'px' : '0px');   /* the empty strip under the companies, for the link below */
       run = held ? hold.offsetHeight - stick.offsetHeight : 0;
       topAt = held ? parseFloat(getComputedStyle(stick).top) || 0 : 0;
       follow();

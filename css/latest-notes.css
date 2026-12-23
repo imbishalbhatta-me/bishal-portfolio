@@ -41,16 +41,9 @@
   .latest-notes .b-pl:nth-child(1) { transform: translateY(14px) scaleX(.92); }
   .latest-notes .b-pl:nth-child(2) { transform: translateY(7px) scaleX(.96); }
 }
-/* Computers: the heading and the whole card share one screen. --u is 1 on a
-   usual laptop screen and gets smaller with a lower one, larger with a taller. */
+/* Computers: the heading and the whole card share one screen. --u (css/titles.css)
+   follows the height of the screen. */
 @media (min-width: 900px) {
-  #writing { --u: 1; }
-  @supports (width: calc(1px * tan(atan2(1svh, 1px)))) { #writing { --u: clamp(.84, tan(atan2(100svh - var(--header-h), 620px)), 1.12); } }
-  #writing .section-head { grid-template-columns: 1fr; gap: calc(12px * var(--u)); padding-top: calc(26px * var(--u)); margin-bottom: calc(42px * var(--u)); }
-  #writing .section-title { font-size: min(calc(3.5rem * var(--u)), 5.4vw); line-height: 1.06; }
-  #writing .section-head__aside { display: flex; justify-content: space-between; align-items: center; gap: 40px; padding: 0; }
-  #writing .section-lead { max-width: none; font-size: calc(1.125rem * var(--u)); line-height: 1.5; }
-  #writing .section-head .cta { flex: none; }
   .latest-notes { max-width: calc(620px * var(--u)); }
   .latest-notes .b-card { padding: calc(26px * var(--u)) calc(34px * var(--u)) calc(10px * var(--u)); }
   .latest-notes .b-hd { min-height: 0; }

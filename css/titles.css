@@ -1,0 +1,26 @@
+/* Homepage section titles and closing links (loaded last)
+   Every title has the same size and sits on one line, with its short text
+   right under it. The link of a section closes it, centred (.section-end).
+   --title-fit: js/titles.js lowers it only when a title gets too long. */
+:root { --u: 1; --title: min(3rem, calc((100vw - 2 * var(--gutter)) / 12.3)); }
+.section-title { font-size: calc(var(--title) * var(--title-fit, 1)); line-height: 1.08; }
+.titles-fit .section-title { white-space: nowrap; }
+.section-head { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.section-head__aside { gap: 0; padding: 0; }
+.people__heading { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.people__heading .section-title { justify-self: stretch; }
+.connect__info { min-width: 0; }
+.section-end { display: flex; justify-content: center; margin-top: var(--end, 32px); }
+.work .section-end { margin-top: calc(var(--end, 32px) - var(--slack, 0px)); }
+
+/* Computers: --u is 1 on a usual laptop screen and follows the height of the
+   window, so a heading and what comes under it share one screen. */
+@media (min-width: 900px) {
+  :root { --end: 44px; --title: min(calc(3.5rem * var(--u)), 5.4vw); }
+  @supports (width: calc(1px * tan(atan2(1svh, 1px)))) { :root { --u: clamp(.84, tan(atan2(100svh - var(--header-h), 620px)), 1.12); } }
+  .section-title { line-height: 1.06; }
+  .section-head { gap: calc(12px * var(--u)); padding-top: calc(26px * var(--u)); margin-bottom: calc(42px * var(--u)); }
+  .people .section-head { margin-bottom: calc(42px * var(--u)); }
+  .section-lead { font-size: calc(1.125rem * var(--u)); line-height: 1.5; }
+  .section-head .section-lead { max-width: none; }
+}
