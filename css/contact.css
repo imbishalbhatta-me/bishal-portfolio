@@ -782,3 +782,7 @@
 :root:not(.js) .lt .tl ul, .lt-plain .lt .tl ul { height: auto; }
 :root:not(.js) .lt .ti, .lt-plain .lt .ti { padding-block: 18px; }
 @media (prefers-reduced-motion: reduce) { .lt *, .lt-seal::before, .lt-seal::after { animation: none !important; transition: none !important; } }
+
+/* A name or email filled in by the browser: its yellow box would hide the ink */
+.lt .fd input:-webkit-autofill { opacity: 0; }
+.lt .fd input:autofill { opacity: 0; }
