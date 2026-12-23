@@ -1,31 +1,32 @@
-/* Homepage articles as three standing books (js/stories.js).
+/* Homepage articles: three books on a circle (js/stories.js turns it).
    The books themselves are drawn by css/writing-books.css; here is their
    place on the homepage. Everything starts with s-. */
-.s-row { --m: .75s cubic-bezier(.3, .1, .2, 1); display: flex; justify-content: center; align-items: flex-end; gap: clamp(26px, 3.6vw, 58px); padding: 12px 0 50px; }
-.s-bk { --w: clamp(152px, 17.2vw, 262px); flex: none; transform-origin: 50% 100%; transition: translate var(--m), scale var(--m), filter var(--m); filter: drop-shadow(0 26px 24px #0007); }
-.s-bk.is-big { --w: clamp(200px, 21.6vw, 330px); }
+.s-row { --m: .75s cubic-bezier(.3, .1, .2, 1); --bw: clamp(200px, 22.5vw, 340px); position: relative; height: calc(var(--bw) * 1.34); margin: 26px 0 60px; perspective: 1700px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.s-row.is-drag { cursor: grabbing; }
+.s-row.is-drag .b-hit { pointer-events: none; }
+.s-bk { --w: var(--bw); position: absolute; left: calc(50% - var(--bw) / 2); top: 0; will-change: transform; transition: translate var(--m), scale .5s var(--ease); filter: drop-shadow(0 26px 24px #0007); }
 :root[data-theme="light"] .s-bk { filter: drop-shadow(0 24px 22px #4a3c2247); }
-.s-bk.is-on { scale: 1.06; z-index: 2; }
-.s-bk.is-l, .s-bk.is-r { filter: drop-shadow(0 26px 24px #0000) !important; }
-.s-bk .b-in { font-size: max(12px, calc(var(--w) * .052)); }
+.s-bk.is-on { scale: 1.06; }
+.s-bk .b-in { font-size: max(12px, calc(var(--w) * .05)); }
 .s-bk .b-kr { font-size: max(13px, calc(var(--w) * .053)); }
-.s-bk.is-soon:hover > .b-lid { transform: perspective(calc(var(--w) * 9)) rotateY(0) !important; }
+/* only the book the script has opened lifts its cover, never one that is passing by */
+.s-row .s-bk:not(.is-on) > .b-lid { transform: perspective(calc(var(--w) * 9)) rotateY(0); }
+.s-row .s-bk:not(.is-on) > .b-hit { left: 0; width: 100%; }
+.s-bk.is-on > .b-lid { transform: perspective(calc(var(--w) * 9)) rotateY(-128deg); }
 .s-bk.is-soon .b-kr { display: none; }
-/* the books beside the chosen one melt into the page towards their outer sides */
-.s-fade { position: absolute; z-index: 6; inset: -1px -5% -5% -1px; pointer-events: none; opacity: 0; transition: opacity var(--m); background: linear-gradient(var(--to, 90deg), var(--bg) 2%, color-mix(in srgb, var(--bg) 52%, transparent) 42%, transparent 90%); }
+/* the books at the sides melt into the page towards their outer edge */
+.s-fade { position: absolute; z-index: 6; inset: -1px -5% -5% -1px; pointer-events: none; opacity: 0; background: linear-gradient(var(--to, 90deg), var(--bg) 2%, color-mix(in srgb, var(--bg) 52%, transparent) 42%, transparent 90%); }
 .is-r > .s-fade { --to: 270deg; }
-.is-l > .s-fade, .is-r > .s-fade { opacity: 1; }
+.s-bk.is-off { filter: none !important; cursor: pointer; }
 .s-cap { display: none; }
+@media (hover: hover) and (min-width: 900px) { .s-bk.is-off:hover { scale: 1.04; } }
 
 @media (max-width: 899px) {
-  .s-books { margin-inline: calc(var(--gutter) * -1); }
-  .s-row { justify-content: flex-start; align-items: center; gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 34px calc(50% - min(32vw, 150px)) 60px; margin-block: -22px -14px; }
-  .s-row::-webkit-scrollbar { display: none; }
-  .s-bk, .s-bk.is-big { --w: min(64vw, 300px); scroll-snap-align: center; transform-origin: 50% 50%; transition: scale .45s var(--ease); }
-  .s-bk.is-l, .s-bk.is-r { scale: .9; }
-  .s-fade { background: linear-gradient(var(--to, 90deg), var(--bg) 78%, color-mix(in srgb, var(--bg) 20%, transparent)); }
+  .s-books { margin-inline: calc(var(--gutter) * -1); overflow-x: clip; }
+  .s-row { --bw: min(64vw, 300px); margin: 14px 0 44px; }
   .s-bk.is-touch { scale: 1.05; transition-duration: .22s; }
+  .s-fade { background: linear-gradient(var(--to, 90deg), var(--bg) 66%, color-mix(in srgb, var(--bg) 12%, transparent)); }
   .s-cap { display: grid; }
   .s-cap a { text-decoration: none; }
 }
-@media (prefers-reduced-motion: reduce) { .s-bk, .s-fade { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .s-bk { transition: none; } }
