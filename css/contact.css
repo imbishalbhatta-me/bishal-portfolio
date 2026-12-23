@@ -786,3 +786,18 @@
 /* A name or email filled in by the browser: its yellow box would hide the ink */
 .lt .fd input:-webkit-autofill { opacity: 0; }
 .lt .fd input:autofill { opacity: 0; }
+
+/* Phones: the envelope opens inside the tapped topic */
+@media (max-width: 899px) {
+  .lt .ti { position: relative; }
+  .lt .tm, .lt .ti.on .tm { transition: none; }
+  .lt .ti.on .tm > div { overflow: visible; }
+  .lt .ti .tm > div > p { padding-top: 0; opacity: 1; transition: none; }
+  .lt .ti .tv { width: clamp(170px, calc((100svh - 350px) / 1.06), min(82%, 320px)); margin: 14px auto 20px; }
+  .lt .ti .ev { margin-top: 0; }
+  .lt .ti .ev-s p { padding: 0; color: inherit; line-height: inherit; }
+  .lt .ti h3 { position: relative; z-index: 1; }
+  .lt .ti .ev-s:not(.up) p { opacity: 0; }
+  .lt .ti .ev-s.up p { opacity: 1; }
+  .lt .ghost { position: absolute; left: 0; right: 0; top: 62px; grid-template-rows: 1fr !important; visibility: visible !important; pointer-events: none; }
+}

@@ -1409,7 +1409,9 @@ function letter(BB) {
   {
     const list = $('topics'),
       ls = $('ls'),
-      ev = $('ev');
+      ev = $('ev'),
+      tv = ev.parentNode,
+      home = tv.parentNode;
     let open = -1,
       hov = 0;
     const set = (i) => {
@@ -1425,7 +1427,63 @@ function letter(BB) {
       [...ls.children].forEach((l, k) => l.classList.toggle('up', k === i));
       ev.classList.toggle('open', i >= 0);
     };
+    /* Phones: the envelope travels into the tapped topic, so the name, its letter and the button
+       share one screen. The page jumps to its new layout at once and every part glides there
+       from where it was, so nothing is measured or laid out while it moves. */
+    const go = (i) => {
+      const li = list.children[i],
+        was = list.children[open],
+        parts = [...document.querySelectorAll('.lt-page, .lt-topics, .ct-close, .site-footer')],
+        inner = [home.querySelector('h2'), ...list.children],
+        y = (e) => e.getBoundingClientRect().top,
+        before = new Map([...parts, ...inner, tv].map((e) => [e, y(e)])),
+        size = tv.offsetWidth,
+        anchor = li || was,
+        ease = { duration: 620, easing: 'cubic-bezier(.3,.75,.2,1)' };
+      let ghost = null;
+      if (was && !calm) {
+        ghost = was.querySelector('.tm').cloneNode(true);
+        ghost.removeAttribute('id');
+        ghost.className = 'tm ghost';
+        ghost.setAttribute('aria-hidden', 'true');
+        ghost.inert = true;
+      }
+      set(-1);
+      if (li) li.querySelector('.tm > div').prepend(tv);
+      else home.append(tv);
+      [...list.children].forEach((e, k) => e.classList.toggle('on', k === i));
+      const top = li ? HEAD + 6 : before.get(anchor);
+      scrollBy({ top: y(anchor) - top, behavior: 'instant' });
+      if (calm) return set(i);
+      const by = new Map([...before].map(([e, t]) => [e, t - y(e)]));
+      const slide = (e, d, more = '') => (d || more) && e.animate([{ transform: `translateY(${d}px)${more}` }, { transform: 'none' }], ease);
+      parts.forEach((e) => slide(e, by.get(e)));
+      const sec = by.get(home.closest('.lt-topics'));
+      inner.forEach((e) => slide(e, by.get(e) - sec));
+      if (li && !was) {
+        const s = size / tv.offsetWidth;
+        tv.style.transformOrigin = '50% 0';
+        slide(tv, by.get(tv) - by.get(li), ` scale(${s})`);
+      } else tv.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { ...ease, duration: 420 });
+      if (li)
+        for (const e of li.querySelectorAll('.tm p:not(.ev-s p), .go'))
+          e.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 240, easing: 'ease-out', fill: 'backwards' });
+      if (ghost) {
+        was.append(ghost);
+        ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }).finished.then(() => ghost.remove());
+      }
+      open = i;
+      clearTimeout(hov);
+      if (li) hov = setTimeout(() => open === i && set(i), was ? 180 : 380); // it opens as it arrives
+    };
+    wide.addEventListener('change', () => {
+      clearTimeout(hov);
+      home.append(tv);
+      set(-1);
+    });
     const build = () => {
+      for (const e of list.querySelectorAll('.tv')) if (e !== tv) e.remove();
+      if (!tv.isConnected) home.append(tv);
       /* wide screens: the list keeps its height; the open row takes room from the others */
       const n = list.children.length,
         all = n * 92,
@@ -1467,7 +1525,8 @@ function letter(BB) {
       if (i < 0) return;
       if (e.target.closest('.go') || (fine && wide.matches)) start(i);
       else if (wide.matches) set(i);
-      else if (e.target.closest('h3 button')) set(open === i ? -1 : i);
+      else if (e.target.closest('.ev-s.up')) start(i);
+      else if (e.target.closest('h3 button')) go(open === i ? -1 : i);
     });
     if (fine) {
       list.addEventListener('pointerover', (e) => {
@@ -1486,7 +1545,7 @@ function letter(BB) {
       list.addEventListener('focusin', (e) => wide.matches && e.target.matches(':focus-visible') && set(row(e)));
       ls.addEventListener('click', (e) => {
         const i = [...ls.children].indexOf(e.target.closest('.ev-s'));
-        if (i < 0) return;
+        if (i < 0 || !wide.matches) return;
         i === open ? start(i) : set(i);
       });
     }
