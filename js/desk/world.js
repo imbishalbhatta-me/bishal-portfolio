@@ -1,0 +1,153 @@
+// One world: a desk. Opening a company never leaves it, the camera flies down to the object.
+import { THREE, mat, mesh, drawn, onTheme, SANS, ease } from './kit.js';
+import { makeObjects, makeLamp, makeClock } from './objects.js';
+import { ITEMS, SPLIT, TITLE, TITLE2 } from './content.js';
+const mix = (a, b, k) => a + (b - a) * k, V3 = (...a) => new THREE.Vector3(...a);
+
+// Camera for every chapter: az and el in radians, w/h = what has to fit, y = look height,
+// at = where the object sits across the screen on a computer (0 left, 1 right)
+const K = (az, el, w, h, y, at = .5, x = 0) => ({ az, el, w, h, y, at, x });
+const SHOTS = [
+  [K(-.24, .24, 5.4, 4.1, 1.3), K(.5, .24, 4.3, 3.4, .95, .74), K(0, .02, 3.15, 2.1, 1.28, .33), K(-.62, .5, 4.4, 3.4, .8, .74), K(.3, .26, 20, 15, 5.2)],
+  [K(.4, .17, 4.3, 2.9, .72), K(-.25, .3, 3.7, 3, .75, .74), K(.42, .3, 5.4, 4.7, 1.62), K(1.1, .2, 3.8, 3, .7, .74), K(.6, .26, 20, 15, 5.2)],
+  [K(-.3, .52, 6.4, 4, .4, .5, -.6), K(.35, .5, 5.5, 3.4, .3, .76, -.4), K(0, 1.12, 5.9, 3.6, .2, .27, -.7), K(-.5, .42, 5, 3.4, .3, .74, -.6), K(.3, .3, 20, 15, 5.2, .5, -.6)],
+  [K(.22, .1, 4.4, 4, 1.45), K(-.55, .14, 3.2, 3.9, 1.5, .74), K(0, .03, 8.6, 3.9, 1.7), K(.5, .42, 3.4, 3.8, 1.4, .74), K(.2, .24, 20, 16, 5.6)],
+  // achievements and projects: the opening, the words beside it, then the object steps aside for the photos
+  [K(-.22, .13, 4.6, 4.5, 1.6), K(.35, .1, 3, 3.1, 1.2, .74), K(-.5, .2, 3, 5, 1.3, .17), K(.3, .26, 20, 15, 5.2)],
+  [K(-.3, .22, 5, 3.4, 1), K(.4, .26, 4.1, 3, .6, .74), K(-.45, .3, 4, 5.4, .6, .17), K(.3, .26, 20, 15, 5.2)],
+  [K(-.3, .2, 5.4, 5, 1.75), K(.4, .26, 4.2, 3.6, 1.15, .74), K(-.2, .24, 4.4, 6, 1.1, .16), K(-.5, .24, 4.4, 6, 1.1, .16), K(.5, .34, 4.4, 4.2, 1.1, .27), K(-.4, .24, 4.4, 6, 1.1, .16), K(.3, .26, 20, 15, 5.2)],
+  [K(-.3, .08, 4.8, 4.2, 1.6), K(.35, .1, 3.8, 3.1, 1, .74), K(-.35, .12, 3.7, 5.2, 1, .16), K(.4, .12, 3.7, 5.2, 1, .16), K(.3, .26, 20, 15, 5.2)],
+  [K(-.3, .24, 4.4, 4.5, 1.35), K(.25, .24, 3.2, 3, 1.1, .74), K(-.25, .24, 3.1, 4.6, 1.1, .19), K(.3, .3, 20, 15, 5.2)],
+  [K(-.32, .1, 4.8, 4.3, 1.62), K(.4, .12, 3.6, 3.1, 1.05, .74), K(-.4, .16, 3.4, 5.4, 1.1, .15), K(.3, .26, 20, 15, 5.2)]];
+const GAP = 11, RISE = { 0: .27, 4: .27, 5: .2, 6: .3, 7: .31, 8: .26, 9: .27 };   // how high each name stands behind its object
+const SIZE = [.97, .94, 1, 1.04, .95, .85, .74, .88, .8, .74];
+const LAMP = [[5, 8, 5], [6, 7, 4], [6, 8, 1], [5, 7, 4], [4, 8, 6], [5, 8, 5], [5, 8, 4], [5, 8, 4], [6, 8, 1], [5, 7, 5]], TURN = [0, -.5, 0, 0, 0, 0, 0, 0, 0, 0], side = i => i < SPLIT ? 0 : 1;
+
+export function makeWorld(scene, wood, big) {   // big: the widest a word texture needs to be on this screen
+  const objs = makeObjects(), lamp = makeLamp(), clock = makeClock(wood), props = [lamp.group, clock.group];
+  objs.forEach(o => scene.add(o.group)); scene.add(...props);
+  const flat = (o, r) => { o.rotation.x = -Math.PI / 2; o.renderOrder = r; return o; };
+  const w2 = wood.clone(); w2.repeat.set(6, 9.9);
+  const desk = flat(mesh(new THREE.PlaneGeometry(60, 90), mat('#d2cabd', '#57504a', { map: w2, roughness: .6, bumpMap: w2, bumpScale: .7, depthWrite: false }), 0, 0, 12, false), -5); scene.add(desk);
+  // the canvas itself always stays solid; without this a half-clear layer lets the page shine through and bleaches the picture
+  const solid = { blending: THREE.CustomBlending, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
+  const paint = o => ({ ...solid, depthTest: false, depthWrite: false, toneMapped: false, fog: false, ...o });
+  const studio = flat(mesh(new THREE.PlaneGeometry(160, 160), mat('#e4dfd5', '#242322', { roughness: .92, ...solid, depthWrite: false }), 0, .001, 0, false), -4); scene.add(studio);
+
+  const later = make => { let m = null; return { get: () => m || (m = make()), get made() { return m; } }; };   // drawn only when this screen shape needs them
+  // words that lie on the desk: the title, and each company's name when you touch its object
+  const NE = '"Mukta", "Manrope", sans-serif';
+  const words = [{ l: TITLE, p: ['Ideas are easy.', 'Building them', 'is the work.'], g: 0 }, ...ITEMS.map((c, i) => ({ l: c.lines || [c.big], p: c.stack, g: side(i), ne: c.ne, name: 1 })), { l: TITLE2, p: TITLE2, g: 1 }].map(({ l: lines, p: tall, g, ne, name }) => {
+    const mk = (ls, w, h) => { const t = drawn(big, big * h / w | 0, (x, d, W, H) => {
+      x.fillStyle = d ? '#ece8e0' : '#191919'; x.textBaseline = 'alphabetic'; let s = 900; do { s -= 6; x.font = `800 ${s}px ${ne ? NE : SANS}`; x.letterSpacing = ne ? '0px' : -s * .045 + 'px'; } while (Math.max(...ls.map(l => x.measureText(l).width)) > W - 20 || s * ((ne ? 1.25 : .8) + (ls.length - 1) * .98) > H - 10);
+      ls.forEach((l, k) => x.fillText(l, 4, s * (ne ? .98 : .8) + k * s * .98)); });
+      const m = flat(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial(paint({ map: t }))), -3); m.position.y = .002; m.userData.o = name ? 0 : 1; scene.add(m); return m; };
+    const two = name && g, W1 = two ? 5.6 : name ? 3.8 : g ? 4.9 : 7.3, H1 = name ? 1.28 : 1.76;
+    return Object.assign([later(() => mk(lines, W1, H1)), later(() => mk(tall, g ? 6.4 : 4.5, 1.95))], { g, name, x: name && !g ? -.75 - W1 / 2 : -6.25 });
+  });
+  // the names that stand up behind each object in its film scene
+  const names = ITEMS.map(c => [[c.line1 || c.big], c.stack].map(lines => later(() => {
+    const LH = c.ne ? 860 : 560, up = c.ne ? 260 : 40;
+    const u = big / 2048, t = drawn(big, lines.length * LH * u | 0, (x, d, W, H) => { const w = 2048, h = lines.length * LH; x.setTransform(u, 0, 0, u, 0, 0); x.fillStyle = d ? '#ece8e0' : '#191919'; x.textAlign = 'center'; let s = c.ne && lines[0].length < 6 ? 470 : 640; do { s -= 6; x.font = `800 ${s}px ${c.ne ? NE : SANS}`; x.letterSpacing = c.ne ? '0px' : -s * .045 + 'px'; } while (Math.max(...lines.map(l => x.measureText(l).width)) > w - 30); lines.forEach((l, i) => x.fillText(l, w / 2 - s * .02, h - up - (lines.length - 1 - i) * s * .86)); x.setTransform(1, 0, 0, 1, 0, 0); });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, lines.length * LH / 2048), new THREE.MeshBasicMaterial(paint({ map: t }))); m.renderOrder = -2; m.visible = false; scene.add(m); return m;
+  })));
+
+  const key = new THREE.SpotLight('#fff8ee', 0, 0, .62, .9, 0), focus = new THREE.SpotLight('#fff4e2', 0, 0, .2, .9, 0), rim = new THREE.DirectionalLight('#fff6ea', 0);
+  key.castShadow = true; key.shadow.mapSize.setScalar(big > 1100 ? 2048 : 1024); key.shadow.bias = -.0004; key.shadow.normalBias = .02; key.shadow.radius = 9; key.shadow.intensity = .5; key.shadow.camera.near = 3; key.shadow.camera.far = 30;
+  scene.add(key, key.target, focus, focus.target, rim, rim.target);
+  let dark = false; onTheme(d => { dark = d; });
+
+  const LAND = [[-5.1, 1.05, .09], [-1.4, 1.3, -.06], [2, 1.05, .04], [5.3, 1.65, -.1], [1.95, -2.05, -.1], [5.3, -1.95, -.1], [-5.3, 2.05, .1], [-1.65, 2.3, .06], [1.95, 2, .05], [5.35, 2.4, -.1]], PORT = [[-1.85, -1.2, .06], [1.8, -1.05, -.05], [-1.95, 3.9, .06], [1.9, 4.3, -.08], [-1.95, -2.15, .1], [1.9, -2.1, -.1], [-1.95, 2.3, .1], [1.9, 2.75, -.05], [-1.95, 6.75, .05], [1.9, 7.1, -.1]];
+  let port = false, D = 10, D2 = 10, el = 1, cz = 0, W = 1, H = 1, tan = 1; const HOME = V3();
+  const base = { lx: 6, cx: 3, cz: -2 };
+  const S = { wake: ITEMS.map(() => 0), st: 0, hov: 0, on: 0, fx: 0, fz: 0, t: 0, page: 0 };
+  const cur = { pos: V3(), look: V3() }, A = { pos: V3(), look: V3() }, B = { pos: V3(), look: V3() }, dir = V3(), up = V3(), M4 = new THREE.Matrix4();
+  const Z1 = () => port ? 20 : 12.8, place = i => { const p = (port ? PORT : LAND)[i]; return side(i) ? [p[0], p[1] + Z1(), p[2]] : p; };   // the second half lies further down the same desk
+
+  function shot(i, q, out) {
+    const last = SHOTS[i].length - 1, n = Math.min(last - 1, Math.floor(q)), k = q - n, a = SHOTS[i][n], b = SHOTS[i][n + 1], g = j => mix(a[j], b[j], k), P = objs[i].group.position;
+    const at = port ? .5 : g('at'), room = port ? .94 : mix(.66, .5, Math.min(1, Math.abs(at - .5) * 4)), tall = port ? mix(q < 1 ? mix(.62, .42, q) : .42, .42, 0) : .74;
+    const d = Math.max(g('w') / (2 * tan * (W / H) * room), g('h') / (2 * tan * tall)), az = g('az'), e = g('el');
+    out.look.set(P.x + g('x'), g('y'), P.z); out.pos.set(Math.sin(az) * Math.cos(e), Math.sin(e), Math.cos(az) * Math.cos(e)).multiplyScalar(d).add(out.look);
+    out.ox = -(at - .5) * W; out.oy = mix(port ? mix(.02, .2, Math.min(1, q)) : 0, port ? -.12 : -.1, Math.max(0, q - last + 1)) * H;
+  }
+  const smooth = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); }, C1 = { pos: V3(), look: V3() }, C2 = { pos: V3(), look: V3() }, u1 = V3(), u2 = V3();
+  // travel between two views: the point looked at moves straight, the camera swings on an arc
+  function between(a, b, k, out) {
+    u1.copy(a.pos).sub(a.look); u2.copy(b.pos).sub(b.look); const r = mix(u1.length(), u2.length(), k); u1.normalize().lerp(u2.normalize(), k).normalize().multiplyScalar(r); out.look.lerpVectors(a.look, b.look, k); out.pos.copy(out.look).add(u1); out.ox = mix(a.ox, b.ox, k); out.oy = mix(a.oy, b.oy, k); return out;
+  }
+  // the last scene: low over the desk, with all four awake
+  function finale(k, px, out) { const e2 = mix(.5, port ? .56 : .3, k), az = mix(-.3, 0, k) + px * .05, d = D * mix(1.06, port ? 1.16 : 1.04, k); out.look.set(0, .5, port ? .8 : 0); out.pos.set(Math.sin(az) * Math.cos(e2), Math.sin(e2), Math.cos(az) * Math.cos(e2)).multiplyScalar(d).add(out.look); out.ox = 0; out.oy = -H * (port ? .17 : .2); return out; }
+  // where everything stands for that picture: one calm row, the book lying open, lamp and clock behind
+  const END = [[-6.15, .1, .16], [-2.35, .6, -.05], [2.75, .6, -.04], [6.35, .35, -.1]], ENDP = [[-1.7, .5, .1], [2.1, -.5, -.05], [-1.15, 5, .04], [2.35, 5.4, -.08]];
+  objs[2].story(0);
+  return { objs, lamp, clock, S, LAMP,
+    layout(w, h, fov) {
+      W = w; H = h; tan = Math.tan(fov / 2 * Math.PI / 180); const a = w / h; port = a < .95;
+      D = Math.max((port ? 7.9 : 15.4) / (2 * tan * a), (port ? 13.6 : 8.1) / (2 * tan)); el = (port ? 55 : 45) * Math.PI / 180; cz = port ? .35 : -.35; HOME.set(0, 0, cz);
+      D2 = port ? Math.max(D, 17.2 / (2 * tan)) : D;   // three rows need a little more height
+      words.forEach((p, i) => { const m = p[port ? 1 : 0].get(), o = p[port ? 0 : 1].made; m.visible = true; if (o) o.visible = false; const g = m.geometry.parameters; m.position.set(port ? -3.55 + g.width / 2 : p.name && !p.g ? -.75 : (p.g ? -6.6 : -6.25) + g.width / 2, .002, (port ? p.g ? -5.6 : -4.9 : -2.72) + (p.g ? Z1() : 0)); });
+      names.forEach(p => { p[port ? 1 : 0].get(); const o = p[port ? 0 : 1].made; if (o) o.visible = false; });
+      const L = lamp.group, C = clock.group; base.lx = port ? 3 : 5.75; base.cx = port ? 2.35 : 2.75; base.cz = port ? -4.05 : -1.95; base.lz = port ? -5.3 : -2.75; base.cr = port ? 0 : -.1; L.scale.setScalar(port ? .62 : .92); L.rotation.y = port ? .1 : .12; C.position.z = base.cz; C.scale.setScalar(port ? .8 : 1.08); C.rotation.y = port ? 0 : -.1;
+    },
+    get port() { return port; },
+    // f: 0 the desk, 1 the company's film scene. q: how far into its story. i: which company.
+    update(cam, { i, f, q, l, d = 0, hover, dt, calm, px, py, intro }) {
+      let busy = false; const go = (o, k, v, sp) => { const n = calm ? v : o[k] + (v - o[k]) * (1 - Math.exp(-sp * dt)); if (Math.abs(v - o[k]) > .0015) busy = true; o[k] = Math.abs(v - n) < .0015 ? v : n; };
+      const wakeTo = (a, k, t, s) => { if (a[k] !== t) { a[k] = calm ? t : a[k] + Math.sign(t - a[k]) * Math.min(Math.abs(t - a[k]), dt / s); busy = true; } };
+      const last = f === 0 && d > 2, pan = f > 0 ? side(i) : last ? 0 : Math.min(1, d), gone = f > 0 || last ? 0 : Math.max(0, d - 1), zz = Z1() * pan, e = ease(f), e0 = e, act = f > 0 ? i : last ? -1 : hover;
+      // the end of a story: the next company waits further along the same floor, and the camera walks over to it
+      const nx = i === SPLIT - 1 ? 0 : i === objs.length - 1 ? SPLIT : i + 1, end = SHOTS[i].length - 2, kn = f > 0 ? Math.min(1, Math.max(0, q - end)) : 0, here = place(i);
+      objs.forEach((o, k) => {
+        const guest = kn > 0 && k === nx; wakeTo(S.wake, k, act === k || last && k < 4 && d > 2.1 + k * .06 || guest && kn > .55 ? 1 : 0, .85);
+        o.wake(S.wake[k], last ? 1 : k === i || guest ? e0 : 0);
+        if (last && k > 3) { o.group.visible = false; return; }
+        if (last) { const p = (port ? ENDP : END)[k]; o.group.position.set(p[0], 0, p[1]); o.group.rotation.y = p[2]; o.group.scale.setScalar(k === 2 && port ? .8 : .95); o.group.visible = true; return; }
+        if (guest) { o.group.position.set(here[0] + GAP, 0, here[1]); o.group.rotation.y = TURN[k]; o.group.scale.setScalar(1); o.group.visible = kn > .12; return; }
+        const p = place(k), away = k === i ? 0 : e0 * e0, lift = side(k) ? 0 : 1 - ease(Math.min(1, Math.max(0, (intro - .15 - k * .1) / .5)));
+        o.group.position.set(p[0] + (p[0] - here[0] || .1) * away * 1.6, lift * 1.6, p[1] - away * 3); o.group.rotation.y = mix(p[2], TURN[k], k === i ? e0 : 0);
+        o.group.scale.setScalar(mix(SIZE[k], 1, k === i ? e0 : 0)); o.group.visible = (k === i && kn < .88 || f < .72) && lift < .98 && (f > 0 ? side(k) === side(i) : side(k) ? d > .06 : d < .9);
+      });
+      props.forEach(p => { p.visible = last || (f > 0 ? f < .6 && !side(i) : d < .9); });
+      if (last) { lamp.group.position.set(port ? 2.5 : 4.3, 0, port ? -5.4 : -2.5); clock.group.position.set(port ? -1.45 : .75, 0, port ? -6 : -3.5); clock.group.rotation.y = 0; } else { lamp.group.position.set(base.lx + e0 * 5, 0, base.lz); clock.group.position.set(base.cx + e0 * 5, 0, base.cz); clock.group.rotation.y = base.cr; }
+      // words on the desk: the old ones leave before the new ones come
+      const at = f > 0 ? i : hover, title = [0, words.length - 1], says = title.map((t, g) => last ? -1 : at >= 0 && side(at) === g ? at + 1 : t), stills = says.map((say, g) => words.some((p, k) => p.g === g && k !== say && p.some(({ made: m }) => m && m.visible && m.userData.o > .06)));
+      words.forEach((p, k) => { const say = says[p.g], still = stills[p.g]; p.forEach(({ made: m }) => { if (!m || !m.visible && !m.userData.o) return; go(m.userData, 'o', k === say && !still ? 1 : 0, k === say ? 9 : 16); if (k === say && still) busy = true; m.material.opacity = m.userData.o * (1 - Math.min(1, e * 2.4)) * Math.min(1, Math.max(0, intro * 2 - .7)); }); });
+      studio.material.opacity = last ? 1 : Math.min(1, Math.max(0, e * 1.7 - .5)); studio.visible = last || e > .25;
+      // light. Between two scenes the lamp goes down, moves in the dark and comes up again, so its shadow never slides
+      go(S, 'hov', f === 0 && !last && hover >= 0 ? 1 : 0, 6); if (hover >= 0 && f === 0) { const p = place(hover); go(S, 'fx', p[0], S.hov < .1 ? 60 : 9); go(S, 'fz', p[1], S.hov < .1 ? 60 : 9); }
+      const gap = kn > 0 && kn < 1 ? .5 - Math.abs(kn - .5) : 0, dip = 1 - .8 * smooth(.2, .47, gap), le = e0;
+      const on2 = kn > .5; const P = objs[on2 ? nx : i].group.position, L = LAMP[on2 ? nx : i], on = Math.min(1, Math.max(0, intro * 3 - .2)), flick = intro < 1 && intro > .1 && intro < .24 ? .35 + .65 * Math.round(Math.abs(Math.sin(intro * 90))) : 1;
+      key.position.set(mix(4.2, P.x + L[0], le), mix(15, L[1], le), mix(3.2 + zz, P.z + L[2], le)); key.target.position.set(mix(0, P.x, le), 0, mix(zz, P.z, le)); key.angle = mix(.62, .5, le);
+      key.intensity = on * flick * dip * mix((dark ? 5.2 : 3) * (1 - .42 * S.hov), (dark ? 6.2 : 3), le); focus.intensity = S.hov * (dark ? 5 : 2) * (1 - e); focus.position.set(S.fx + 1, 12, S.fz + 3); focus.target.position.set(S.fx, 0, S.fz);
+      rim.intensity = le * dip * (dark ? 1.6 : .5); rim.position.set(P.x - L[0], 4, P.z - 6); rim.target.position.copy(P); lamp.glow(on * flick * (dark ? 1 : .55));
+      // camera
+      const u = ease(Math.min(1, intro)), el2 = mix(el - .34, el, u) - py * .025, az = px * .045; A.look.copy(HOME); A.look.z += zz + gone * 7; A.pos.set(Math.sin(az) * Math.cos(el2), Math.sin(el2), Math.cos(az) * Math.cos(el2)).multiplyScalar(mix(D, D2, pan) * mix(.86, 1, u)).add(A.look); A.ox = 0; A.oy = port ? 0 : H * mix(-.04, .02, pan);   // the first half sits a little lower, clear of the menu
+      const sway = (o, s) => { u1.copy(o.pos).sub(o.look).applyAxisAngle(V3(0, 1, 0), px * .06 * s); u1.y += -py * .02 * u1.length() * s; o.pos.copy(o.look).add(u1); };
+      if (last) finale(Math.min(1, d - 2), px, cur);
+      else if (f > 0) { shot(i, Math.min(q, end), C1); if (kn > 0) { shot(nx, 0, C2); C2.pos.x += here[0] + GAP - objs[nx].group.position.x; between(C1, C2, kn, B); } else { B.pos.copy(C1.pos); B.look.copy(C1.look); B.ox = C1.ox; B.oy = C1.oy; } sway(B, q > 1.6 && q < 2.4 && i === 0 ? .3 : 1); between(A, B, e, cur); }
+      else { cur.pos.copy(A.pos); cur.look.copy(A.look); cur.ox = A.ox; cur.oy = A.oy; }
+      cam.position.copy(cur.pos); cam.lookAt(cur.look); cam.setViewOffset(W, H, cur.ox, cur.oy, W, H); cam.updateMatrixWorld();
+      { const p = objs[6].group.position; objs[6].face(Math.atan2(cur.pos.x - p.x, cur.pos.z - p.z) - objs[6].group.rotation.y, Math.atan2(cur.pos.y - 1.5, Math.hypot(cur.pos.x - p.x, cur.pos.z - p.z)) * .6); }   // the sign on the round table always looks at the visitor
+      const far = cur.pos.distanceTo(cur.look), haze = last ? .5 : e; scene.fog.near = far + mix(5, 3, haze); scene.fog.far = far + mix(30, last ? 10 : 15, haze);   // the haze starts behind the object, however far a narrow screen needs to stand back
+      // the standing name; at the end of a story it is the next company's
+      names.forEach((n, k) => n.forEach(({ made: m }, z) => { if (!m) return; const g = k === nx && kn > .5; m.visible = z === (port ? 1 : 0) && (g || k === i && e > .35 && q < .9); if (!m.visible) return;
+        const rise = g ? (kn - .5) * 2 : Math.min(1, Math.max(0, (e - .45) / .55)), qq = g ? 0 : q, back = port ? 2.2 : 2.6; dir.copy(cur.look).sub(cur.pos); const d0 = dir.length(), dd = d0 + back; dir.normalize();
+        const vw = 2 * tan * dd * (W / H) * (port ? .9 : .88), vh = 2 * tan * dd, asp = m.geometry.parameters.height; m.scale.setScalar(Math.min(vw, vh * (port ? .36 : .44) / asp));
+        m.position.copy(cur.pos).addScaledVector(dir, dd); up.set(0, 1, 0).addScaledVector(dir, -dir.y).normalize(); m.position.addScaledVector(up, vh * ((port ? .24 : RISE[k] ?? .155) - (1 - ease(rise)) * .16 + qq * .5));
+        m.quaternion.setFromRotationMatrix(M4.lookAt(cur.pos, cur.look, V3(0, 1, 0))); m.material.opacity = ease(rise) * Math.max(0, 1 - qq * 1.8); }));
+      // each company's own moment, in its second chapter
+      if (f > 0 && i > 3) objs[i].story?.(Math.min(q, end));
+      if (f > 0) { const m = Math.max(0, 1 - Math.abs(q - 2) * 1.25); S.t += dt;
+        if (i === 1) objs[1].story(m);
+        // a page that starts to turn always finishes, at its own calm pace
+        if (i === 2) { const to = q < 1.55 ? 0 : q > 2.02 ? 3 : l < .34 ? 1 : l < .67 ? 2 : 3; wakeTo(S, 'page', to, 1.15 / Math.max(1, Math.abs(to - S.page))); objs[2].story(S.page); }
+        if (i === 3) { objs[3].story(m, calm ? 0 : S.t, px); if (m > .01 && !calm) busy = true; } }
+      // shadows are drawn again only when something they fall from has moved, not for every step of the camera
+      const seen = objs.map(o => +o.group.visible).join(''), sig = [i, f, last, +zz.toFixed(3), seen, on2, S.wake, intro, port, dark, S.fx, S.hov].join() + (f > 0 && i && i < 4 && i !== 2 ? '|' + Math.max(0, 1 - Math.abs(q - 2) * 1.25).toFixed(3) : '') + (f > 0 && i === 9 ? '|' + q.toFixed(3) : ''), moved = sig !== S.sig; S.sig = sig; S.shade = moved;
+      return busy;
+    },
+    // draw everything once behind the scenes, so nothing stalls the first time an object is opened
+    warm(render) { const all = []; scene.traverse(o => { if (!o.visible) { all.push(o); o.visible = true; } }); names.flat().concat(words.flat()).forEach(({ made: m }) => { if (m) m.frustumCulled = false; }); render(); all.forEach(o => { o.visible = false; }); },
+    reset() { objs[1].story(0); objs[2].story(0); objs[3].story(0); objs.slice(4).forEach(o => o.story?.(0)); S.page = 0; } };
+}
