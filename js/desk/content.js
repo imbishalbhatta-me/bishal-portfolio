@@ -10,18 +10,18 @@ export const COMPANIES = [
   { slug: 'mitra', name: 'MITRA Learning Solutions', big: 'MITRA', stack: ['MITRA'], role: 'Founder', line: 'Bringing practical STEM learning into classrooms.',
     chapters: [
       { side: 'left', html: '<h3>Most students read about technology. Few get to build it.</h3><p>Mitra means friend in Nepali. I founded it to be a school’s partner for hands-on robotics, electronics and STEM.</p>' },
-      { side: 'low', step: 1.6, html: '<h3>From curiosity to creation.</h3><p>Every project goes from concept to components, connections, coding and testing.</p>', parts: ['Testing', 'Coding', 'Components', 'Connections', 'Concept'] },
+      { side: 'low', step: 1.25, html: '<h3>From curiosity to creation.</h3><p>Every project goes from concept to components, connections, coding and testing.</p>', parts: ['Testing', 'Coding', 'Components', 'Connections', 'Concept'] },
       { side: 'left', html: '<h3>I’m building it from the ground up.</h3><ul><li>Two robotics kits in development, for Grades 1–5 and 6–12</li><li>Guidebooks, video tutorials and teacher support</li><li>The business model and school partnerships</li></ul><a class="out" href="https://mitralearning.com.np">mitralearning.com.np</a>' }] },
   { slug: 'vumo', name: 'VUMO Group', big: 'VUMO', stack: ['VUMO'], role: 'Strategic Advisor', line: 'Strategy, decisions and business thinking.',
     chapters: [
       { side: 'left', html: '<h3>A group of companies runs on good decisions.</h3><p>VUMO is a holding company that builds and grows businesses across industries. I advise its Founder and CEO on where the group goes next.</p>' },
-      { side: 'right', step: 3.4, html: '<h3>Where I help most.</h3><ol class="turns"><li>Corporate strategy</li><li>New ventures</li><li>Strategic partnerships</li></ol>' },
+      { side: 'right', step: 2.5, html: '<h3>Where I help most.</h3><ol class="turns"><li>Corporate strategy</li><li>New ventures</li><li>Strategic partnerships</li></ol>' },
       { side: 'left', html: '<h3>An advisor rather than an operator.</h3><p>My role is non-executive. I bring an independent view on direction, growth and risk, and the final decisions stay with the leadership.</p>' }] },
   { slug: 'offscript', name: 'OFFSCRIPT', big: 'OFFSCRIPT', stack: ['OFF', 'SCRIPT'], role: 'Co-founder', line: 'Beyond the obvious. Into the stories that matter.',
     chapters: [
       { side: 'left', html: '<h3>There is always more to a story than what we see.</h3><p>OFFSCRIPT is an independent media and learning platform from Nepal. I co-founded it with Vivaan Bhatt.</p>' },
-      { side: 'low', step: 1.5, html: '<h3>First up: The Business Files.</h3><p>One Nepali business at a time, told in short videos in Nepali and English.</p>' },
-      { side: 'left', step: 2.8, html: '<ol class="turns big"><li><b>Research.</b><span>How a business really started.</span></li><li><b>Storytelling.</b><span>The decisions that shaped it.</span></li><li><b>Learning.</b><span>What others can take from it.</span></li></ol><p>Business stories come first. Conversations, podcasts and documentaries are planned for later.</p>' }] }
+      { side: 'low', step: 1.2, html: '<h3>First up: The Business Files.</h3><p>One Nepali business at a time, told in short videos in Nepali and English.</p>' },
+      { side: 'left', step: 2.2, html: '<ol class="turns big"><li><b>Research.</b><span>How a business really started.</span></li><li><b>Storytelling.</b><span>The decisions that shaped it.</span></li><li><b>Learning.</b><span>What others can take from it.</span></li></ol><p>Business stories come first. Conversations, podcasts and documentaries are planned for later.</p>' }] }
 ];
 
 /* The second half of the desk. Same scenes as the companies: the opening, the words, then the photos and films. */

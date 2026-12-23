@@ -42,7 +42,7 @@ export function relief(key, size, depth, o = {}) {
       if (s[0] === 'M') sp.moveTo(...a); else if (s[0] === 'L') sp.lineTo(...a); else sp.bezierCurveTo(...a);
     }
     const bev = size * .006;
-    const geo = new THREE.ExtrudeGeometry(sp.toShapes(false), { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev * .6, bevelSegments: 2, curveSegments: 14 });
+    const geo = new THREE.ExtrudeGeometry(sp.toShapes(false), { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev * .6, bevelSegments: 1, curveSegments: key === 'ns' ? 2 : 5 });
     const m = part === 'dot' ? mat('#0a78d6', '#2b92ea', { roughness: .35 }) : mat(o.light || INK[key], o.dark || '#ece8e0', { roughness: .32, metalness: .05, ...o.mat });
     g.add(mesh(geo, m));
   }

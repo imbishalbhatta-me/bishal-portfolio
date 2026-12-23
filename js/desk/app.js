@@ -28,13 +28,21 @@ async function start() {
   new MutationObserver(() => { const d = root.dataset.theme !== 'light'; if (d === dark) return; if (calm) return theme(d); $('#dim').animate([{ opacity: 0 }, { opacity: .85, offset: .3 }, { opacity: 0 }], { duration: 620, easing: 'ease-out' }); setTimeout(() => theme(root.dataset.theme !== 'light'), 190); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
   /* ---- the objects ---- */
-  const btn = ITEMS.map((c, i) => {
+  const boxes = [], btn = ITEMS.map((c, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'hot'; b.setAttribute('aria-label', `${c.name}, ${c.role}. Open`);
     b.innerHTML = '<span class="tag"><b></b><i></i></span>'; b.querySelector('b').textContent = c.big; if (c.ne || c.tag) b.querySelector('b').lang = 'ne'; b.querySelector('i').textContent = c.role;
     const on = () => { hover = i; tour = 99; draw(); }, off = () => { if (hover === i) { hover = -1; draw(); } };
-    b.onclick = () => { location.hash = c.slug; }; b.onpointerenter = e => e.pointerType === 'mouse' && on(); b.onpointerleave = e => e.pointerType === 'mouse' && off(); b.onfocus = () => { if (!b.matches(':focus-visible')) return; if (Math.abs(wantD - side(i)) > .02) glide(page, spots[side(i)].a, 900); on(); }; b.onblur = off;
+    b.onclick = () => { location.hash = c.slug; }; b.onfocus = () => { if (!b.matches(':focus-visible')) return; if (Math.abs(wantD - side(i)) > .02) glide(page, spots[side(i)].a, 900); on(); }; b.onblur = off;
     hot.append(b); return b;
   });
+  // The buttons above are for keyboards and screen readers. A finger or a mouse always touches the page itself,
+  // so every swipe scrolls, wherever it starts, and only a real tap opens something
+  let lampBox = null, movedAt = 0;
+  const under = (x, y) => { let best = -1, near = 1e9; const g = Math.abs(d) < .5 ? 0 : Math.abs(d - 1) < .5 ? 1 : 9; boxes.forEach((b, i) => { if (!b || side(i) !== g || x < b[0] || x > b[2] || y < b[1] || y > b[3]) return; const n = Math.hypot((x - (b[0] + b[2]) / 2) / (b[2] - b[0]), (y - (b[1] + b[3]) / 2) / (b[3] - b[1])); if (n < near) { near = n; best = i; } }); return best; };
+  const onLamp = (x, y) => d < .5 && lampBox && x > lampBox[0] && x < lampBox[2] && y > lampBox[1] && y < lampBox[3];
+  page.addEventListener('click', e => { if (open || e.target.closest('button') || performance.now() - movedAt < 120) return; const i = under(e.clientX, e.clientY); if (i >= 0) location.hash = ITEMS[i].slug; else if (onLamp(e.clientX, e.clientY)) $('#lamp').click(); });
+  page.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || open) return; const i = under(e.clientX, e.clientY); page.style.cursor = i >= 0 || onLamp(e.clientX, e.clientY) ? 'pointer' : ''; if (i !== hover) { hover = i; tour = 99; draw(); } }, { passive: true });
+  page.addEventListener('pointerleave', () => { if (!touch && hover >= 0) { hover = -1; draw(); } });
   // on a phone there is no hovering, so each object wakes once by itself
   let tour = touch && !calm ? 0 : 99, tourAt = 0, seen2 = !touch || calm;
 
@@ -54,18 +62,19 @@ async function start() {
   const seen = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting)), { root: story, threshold: .12 });
   function measure() { tops = $$('#chapters .ch').map(s => ({ a: s.offsetTop, h: s.offsetHeight })); scrolled(); }
   function scrolled() { if (!open || !tops.length) return; const s = story.scrollTop, v = story.clientHeight; let n = 0; while (n < tops.length - 1 && s >= tops[n + 1].a) n++;
-    const t = tops[n], end = t.a + t.h - v, k = Math.min(1, Math.max(0, (s - end) / v)); wantQ = Math.min(tops.length - 1, n + ease(k)); l = t.h > v + 2 ? Math.min(1, Math.max(0, (s - t.a) / (t.h - v))) : 0; if (k > .5) l = 1;
+    const t = tops[n], end = t.a + t.h - v, k = Math.min(1, Math.max(0, (s - end) / v)); wantQ = Math.min(tops.length - 1, n + k * k * (3 - 2 * k)); l = t.h > v + 2 ? Math.min(1, Math.max(0, (s - t.a) / (t.h - v))) : 0; if (k > .5) l = 1;
     say = turns.length && turns[0][3] ? n < turns[0][1] ? 0 : n > turns[0][1] ? 1 : l : -1; turns.forEach(([e, c, j]) => { const at = n < c ? 0 : n > c ? 2 : l < .34 ? 0 : l < .67 ? 1 : 2; e.classList.toggle('on', j === at); }); body.classList.toggle('reading', s > v * .3); draw(); }
   story.addEventListener('scroll', scrolled, { passive: true });
 
   /* ---- the page: the desk, its second half, and the ending ---- */
-  function measureP() { spots = $$('#page>.ch').map(s => ({ a: s.offsetTop, h: s.offsetHeight })); wander(); }
+  // the page is as long as the desk: one swipe moves the desk by exactly the same distance
+  let run = 1, leave = 1;
+  function measureP() { const v = page.clientHeight, c = $$('#page>.ch'); run = Math.round(world.reach * world.per); leave = Math.round(v * .45); c[0].style.height = run + 'px'; c[1].style.height = leave + v * .55 + 'px'; c[2].style.height = v + 'px'; spots = [{ a: 0 }, { a: run }, { a: c[2].offsetTop }]; wander(); }
   const veil = () => { $('#gl').style.opacity = open || f > 0 ? '' : d <= 2 ? 1 - Math.min(1, Math.max(0, (d - 1.3) / .6)) : Math.min(1, (d - 2) / .5); };
-  function wander() { if (open) return; const s = page.scrollTop, v = page.clientHeight; let n = 0; while (n < spots.length - 1 && s >= spots[n + 1].a) n++;
+  function wander() { if (open) return; const s = page.scrollTop, v = page.clientHeight, end = spots[2].a;
     // 0 the desk, 1 its second half, 2 to 3 the ending
-    const t = spots[n], next = spots[n + 1], u = next ? Math.min(1, Math.max(0, (s - t.a) / (next.a - t.a))) : 1;
-    wantD = n === 0 ? u * u * (3 - 2 * u) : n === 1 ? u < .1 ? 1 : u < .55 ? 1 + (u - .1) / .45 : 2 + ease((u - .55) / .45) : 3; body.classList.toggle('done', wantD > 2.8); body.classList.toggle('last', wantD > 1.25); away = Math.max(0, 1 - Math.max(0, wantD - 1) * 5); $('#cue').style.opacity = Math.max(0, 1 - s / (v * .16));
-    if (tour < SPLIT && s > 20) { tour = 99; hover = -1; } if (!seen2 && wantD === 1) { seen2 = true; tour = SPLIT; tourAt = 0; } else if (tour >= SPLIT && tour < 99 && seen2 && Math.abs(wantD - 1) > .1) { tour = 99; hover = -1; } draw(); }
+    movedAt = performance.now(); wantD = s <= run ? s / run : s < run + leave ? 1 + (s - run) / leave : 2 + Math.min(1, (s - run - leave) / Math.max(1, end - run - leave - 2)); body.classList.toggle('done', wantD > 2.8); body.classList.toggle('last', wantD > 1.25); away = Math.max(0, 1 - Math.max(0, wantD - 1) * 5); $('#cue').style.opacity = Math.max(0, 1 - s / (v * .16));
+    if (tour < SPLIT && s > 20) { tour = 99; hover = -1; } if (touch && tour === 99 && Math.abs(wantD - Math.round(wantD)) > .05) hover = -1; if (!seen2 && wantD === 1) { seen2 = true; tour = SPLIT; tourAt = 0; } else if (tour >= SPLIT && tour < 99 && seen2 && Math.abs(wantD - 1) > .1) { tour = 99; hover = -1; } draw(); }
   page.addEventListener('scroll', wander, { passive: true });
   const reader = $('#reader');
   // films play in their own place. If a browser refuses the player, the link opens YouTube
@@ -103,7 +112,7 @@ async function start() {
   addEventListener('keydown', e => { if (e.key === 'Escape' && open && !reader.open && !root.classList.contains('menu-open')) home(); });
   if (!touch) addEventListener('pointermove', e => { tx = e.clientX / W * 2 - 1; ty = e.clientY / H * 2 - 1; if (!calm) draw(); }, { passive: true });
 
-  function fit() { W = stage.clientWidth; H = stage.clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, W < 700 ? 2 : 1.75)); renderer.setSize(W, H, false); cam.aspect = W / H; world.layout(W, H, FOV); if (open) measure(); measureP(); draw(); }
+  function fit() { W = stage.clientWidth; H = stage.clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, W < 700 ? 1.8 : 1.75)); renderer.setSize(W, H, false); cam.aspect = W / H; world.layout(W, H, FOV); if (open) measure(); measureP(); draw(); }
   let rz = 0; new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (stage.clientWidth !== W || stage.clientHeight !== H) fit(); }); }).observe(stage);
 
   /* ---- drawing ---- */
@@ -116,9 +125,9 @@ async function start() {
   function tick(now, once) {
     if (stop) return; if (!once) requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; let busy = false;
     if (intro < 1 && !(root.classList.contains('has-loader') && !root.classList.contains('loader-done'))) { intro = Math.min(1, intro + dt / 2.1); busy = true; }
-    const w = open ? 1 : 0; if (f !== w) { f = calm ? w : f + Math.sign(w - f) * Math.min(Math.abs(w - f), dt / 1.7); busy = true; if (f === 0) world.reset(); }
-    if (d !== wantD) { if (calm || Math.abs(d - wantD) < .0006 && Math.abs(vd) < .004) { d = wantD; vd = 0; } else for (let k = 0; k < 2; k++) { vd += ((wantD - d) * 110 - vd * 21) * dt / 2; d += vd * dt / 2; } d = Math.min(3, Math.max(0, d)); busy = true; }
-    if (q !== wantQ) { q = calm || Math.abs(q - wantQ) < .0008 ? wantQ : damp(q, wantQ, 7, dt); busy = true; }
+    const w = open ? 1 : 0; if (f !== w) { f = calm ? w : f + Math.sign(w - f) * Math.min(Math.abs(w - f), dt / 1.35); busy = true; if (f === 0) world.reset(); }
+    if (d !== wantD) { if (calm || Math.abs(d - wantD) < .0006 && Math.abs(vd) < .004) { d = wantD; vd = 0; } else if (d < 2.001 && wantD <= 2) d = wantD; else d = damp(d, wantD, 9, dt); d = Math.min(3, Math.max(0, d)); busy = true; }
+    if (q !== wantQ) { q = calm || Math.abs(q - wantQ) < .0008 ? wantQ : damp(q, wantQ, touch ? 12 : 9, dt); busy = true; }
     if (say >= 0 && said !== say) { said = calm || Math.abs(said - say) < .0008 ? say : damp(said, say, 9, dt); ink(); busy = true; }
     if (!calm && (Math.abs(px - tx) > .002 || Math.abs(py - ty) > .002)) { px = damp(px, tx, 4, dt); py = damp(py, ty, 4, dt); busy = true; }
     if (tour < btn.length && tour !== stopAt && intro === 1 && !open) { if (!tourAt) { tourAt = now + 500; } if (now > tourAt) { hover = tour++; if (tour === SPLIT) tour = stopAt; tourAt = now + 2300; busy = true; } } else if ((tour === btn.length || tour === stopAt) && now > tourAt) { tour = 99; hover = -1; busy = true; }
@@ -126,17 +135,17 @@ async function start() {
     if (world.update(cam, { i: cur, f, q, l, d, hover, dt, calm, px, py, intro })) { dirty = 3; busy = true; }
     if (f < 1 && d < 1.3) {
       const box = world.objs.map((o, i) => { const p = o.group.position, s = SIZE[i], z = p.z + s[1], a = scr(p.x - s[0], 0, z), b = scr(p.x + s[0], 0, z), t = scr(p.x, s[2], p.z - s[1]); return [a[0], t[1], b[0], Math.max(a[1], b[1])]; });
-      (world.port ? [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9]] : [[0, 1, 2, 3], [4, 5], [6, 7, 8, 9]]).forEach(r => { const y = Math.max(...r.map(i => box[i][3])); r.forEach(i => { const c = box[i], b = btn[i]; b.style.transform = `translate(${c[0]}px,${c[1]}px)`; b.style.width = c[2] - c[0] + 'px'; b.style.height = y - c[1] + 'px'; b.classList.toggle('on', hover === i); b.style.opacity = Math.min(1, Math.max(0, 1 - (Math.abs(d - side(i)) - .4) * 3.4)); }); });
-      { const p = world.lamp.group.position, k = world.port ? .62 : 1, a = scr(p.x - 2.2 * k, 2.9 * k, p.z), b = scr(p.x + .9 * k, 0, p.z + .7 * k), L = $('#lamp'); L.style.transform = `translate(${a[0]}px,${a[1]}px)`; L.style.width = b[0] - a[0] + 'px'; L.style.height = b[1] - a[1] + 'px'; }
+      (world.port ? [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9]] : [[0, 1, 2, 3], [4, 5], [6, 7, 8, 9]]).forEach(r => { const y = Math.max(...r.map(i => box[i][3])); r.forEach(i => { const c = box[i], b = btn[i]; b.style.transform = `translate(${c[0]}px,${c[1]}px)`; b.style.width = c[2] - c[0] + 'px'; b.style.height = y - c[1] + 'px'; b.classList.toggle('on', hover === i); b.style.opacity = Math.min(1, Math.max(0, 1 - (Math.abs(d - side(i)) - .4) * 3.4)) * Math.min(1, Math.max(0, (y / H - .1) / .09)); boxes[i] = [c[0] - 6, c[1] - 6, c[2] + 6, y + 50]; }); });
+      { const p = world.lamp.group.position, k = world.port ? .62 : 1, a = scr(p.x - 2.2 * k, 2.9 * k, p.z), b = scr(p.x + .9 * k, 0, p.z + .7 * k), L = $('#lamp'); L.style.transform = `translate(${a[0]}px,${a[1]}px)`; L.style.width = b[0] - a[0] + 'px'; L.style.height = b[1] - a[1] + 'px'; lampBox = [a[0], a[1], b[0], b[1]]; }
     }
     hot.style.opacity = Math.max(0, 1 - f * 4) * away * Math.min(1, Math.max(0, intro * 4 - 3));
     if (parts.length && cur === 1) { const m = Math.max(0, 1 - Math.abs(q - 2) * 2.4); world.objs[1].parts().forEach((p, i) => { Q.set(p[1], p[2], p[3]); p[0].localToWorld(Q); const s = Q.project(cam), x = (s.x + 1) / 2 * W, y = (1 - s.y) / 2 * H; parts[i].style.setProperty('--x', x + 'px'); parts[i].style.setProperty('--y', y + 'px'); parts[i].style.opacity = m; }); }
     if (world.S.shade || warm < 3) { renderer.shadowMap.needsUpdate = true; }
     if (!warm) world.warm(() => renderer.render(scene, cam)); warm = Math.min(3, warm + 1);
     renderer.render(scene, cam);
-    if (busy) { slow = slow * .92 + dt * .08; if (slow > .026 && f % 1 === 0 && Math.abs(q - wantQ) < .3 && renderer.getPixelRatio() > 1) { slow = .012; renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio() * .8)); renderer.setSize(W, H, false); draw(); } }
+    if (busy) { slow = slow * .92 + dt * .08; if (slow > .0215 && f % 1 === 0 && Math.abs(q - wantQ) < .3 && renderer.getPixelRatio() > 1.1) { slow = .012; renderer.setPixelRatio(Math.max(1.1, renderer.getPixelRatio() * .85)); renderer.setSize(W, H, false); draw(); } }
   }
   theme(root.dataset.theme !== 'light');
   fit(); body.classList.add('ready'); route(); if (open) { f = 1; intro = 1; } requestAnimationFrame(tick);
-  if (/[?&]desk-test/.test(location.search)) window.SK = { snap: h => { stop = true; intro = 1; tour = 99; hover = h; scrolled(); wander(); f = open ? 1 : 0; q = wantQ; d = wantD; warm = Math.max(warm, 1); for (let k = 0; k < 2; k++) world.update(cam, { i: cur, f, q, l, d, hover, dt: 1, calm: true, px: 0, py: 0, intro }); if (say >= 0) { said = say; ink(); } dirty = 1; stop = false; tick(performance.now(), true); stop = true; }, hover: i => { hover = i; tour = 99; draw(); }, page: n => { const a = [0, spots[1].a, spots[2].a]; page.scrollTo({ top: n >= 2 ? 1e6 : a[Math.floor(n)] + (n % 1) * (a[Math.floor(n) + 1] - a[Math.floor(n)]), behavior: 'instant' }); }, to: n => { story.scrollTo({ top: tops[Math.floor(n)].a + (n % 1) * (tops[Math.floor(n)].h - story.clientHeight), behavior: 'instant' }); }, get state() { return { d: +d.toFixed(3), open, cur, f, q: +q.toFixed(3), hover, intro, busy: dirty > 0 }; } };
+  if (/[?&]desk-test/.test(location.search)) window.SK = { snap: h => { stop = true; intro = 1; tour = 99; hover = h; scrolled(); wander(); f = open ? 1 : 0; q = wantQ; d = wantD; warm = Math.max(warm, 1); for (let k = 0; k < 2; k++) world.update(cam, { i: cur, f, q, l, d, hover, dt: 1, calm: true, px: 0, py: 0, intro }); if (say >= 0) { said = say; ink(); } dirty = 1; stop = false; tick(performance.now(), true); stop = true; }, hover: i => { hover = i; tour = 99; draw(); }, page: n => { const a = [0, spots[1].a, spots[2].a]; page.scrollTo({ top: n >= 2 ? 1e6 : a[Math.floor(n)] + (n % 1) * (a[Math.floor(n) + 1] - a[Math.floor(n)]), behavior: 'instant' }); }, info: () => { renderer.info.autoReset = false; renderer.info.reset(); renderer.shadowMap.needsUpdate = false; renderer.render(scene, cam); const a = { ...renderer.info.render }; renderer.info.reset(); renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam); return [a.calls, a.triangles, renderer.info.render.calls, renderer.info.render.triangles]; }, to: n => { story.scrollTo({ top: tops[Math.floor(n)].a + (n % 1) * (tops[Math.floor(n)].h - story.clientHeight), behavior: 'instant' }); }, get state() { return { d: +d.toFixed(3), open, cur, f, q: +q.toFixed(3), hover, intro, busy: dirty > 0 }; } };
 }

@@ -8,10 +8,10 @@ const mix = (a, b, k) => a + (b - a) * k, V3 = (...a) => new THREE.Vector3(...a)
 // at = where the object sits across the screen on a computer (0 left, 1 right)
 const K = (az, el, w, h, y, at = .5, x = 0) => ({ az, el, w, h, y, at, x });
 const SHOTS = [
-  [K(-.24, .24, 5.4, 4.1, 1.3), K(.5, .24, 4.3, 3.4, .95, .74), K(0, .02, 3.15, 2.1, 1.28, .33), K(-.62, .5, 4.4, 3.4, .8, .74), K(.3, .26, 20, 15, 5.2)],
-  [K(.4, .17, 4.3, 2.9, .72), K(-.25, .3, 3.7, 3, .75, .74), K(.42, .3, 5.4, 4.7, 1.62), K(1.1, .2, 3.8, 3, .7, .74), K(.6, .26, 20, 15, 5.2)],
+  [K(-.24, .24, 5.4, 4.1, 1.3), { ...K(.5, .24, 4.3, 3.4, .95, .74), p: { w: 5 } }, K(0, .02, 3.15, 2.1, 1.28, .33), { ...K(-.62, .5, 4.4, 3.4, .8, .74), p: { w: 5.3 } }, K(.3, .26, 20, 15, 5.2)],
+  [K(.4, .17, 4.3, 2.9, .72), K(-.25, .3, 3.7, 3, .75, .74), { ...K(.42, .3, 5.4, 4.7, 1.62), p: { w: 3.9, h: 4.4, y: 1.5 } }, K(1.1, .2, 3.8, 3, .7, .74), K(.6, .26, 20, 15, 5.2)],
   [K(-.3, .52, 6.4, 4, .4, .5, -.6), K(.35, .5, 5.5, 3.4, .3, .76, -.4), K(0, 1.12, 5.9, 3.6, .2, .27, -.7), K(-.5, .42, 5, 3.4, .3, .74, -.6), K(.3, .3, 20, 15, 5.2, .5, -.6)],
-  [K(.22, .1, 4.4, 4, 1.45), K(-.55, .14, 3.2, 3.9, 1.5, .74), K(0, .03, 8.6, 3.9, 1.7), K(.5, .42, 3.4, 3.8, 1.4, .74), K(.2, .24, 20, 16, 5.6)],
+  [K(.22, .1, 4.4, 4, 1.45), K(-.55, .14, 3.2, 3.9, 1.5, .74), { ...K(0, .03, 8.6, 3.9, 1.7), p: { w: 4.1, h: 4.1, y: 1.55 } }, K(.5, .42, 3.4, 3.8, 1.4, .74), K(.2, .24, 20, 16, 5.6)],
   // achievements and projects: the opening, the words beside it, then the object steps aside for the photos
   [K(-.22, .13, 4.6, 4.5, 1.6), K(.35, .1, 3, 3.1, 1.2, .74), K(-.5, .2, 3, 5, 1.3, .17), K(.3, .26, 20, 15, 5.2)],
   [K(-.3, .22, 5, 3.4, 1), K(.4, .26, 4.1, 3, .6, .74), K(-.45, .3, 4, 5.4, .6, .17), K(.3, .26, 20, 15, 5.2)],
@@ -64,12 +64,15 @@ export function makeWorld(scene, wood, big) {   // big: the widest a word textur
   const cur = { pos: V3(), look: V3() }, A = { pos: V3(), look: V3() }, B = { pos: V3(), look: V3() }, dir = V3(), up = V3(), M4 = new THREE.Matrix4();
   const Z1 = () => port ? 20 : 12.8, place = i => { const p = (port ? PORT : LAND)[i]; return side(i) ? [p[0], p[1] + Z1(), p[2]] : p; };   // the second half lies further down the same desk
 
+  // on an upright screen: how much of the height the object may fill, and how far above the middle it sits.
+  // 'low' chapters have their words on top, so the object is large and stands under them
+  const UP = [ITEMS.map(c => [.62, ...c.chapters.map(h => h.side === 'low' ? .5 : .44), .62]), ITEMS.map(c => [.02, ...c.chapters.map(h => h.side === 'low' ? -.1 : .2), -.12])];
   function shot(i, q, out) {
-    const last = SHOTS[i].length - 1, n = Math.min(last - 1, Math.floor(q)), k = q - n, a = SHOTS[i][n], b = SHOTS[i][n + 1], g = j => mix(a[j], b[j], k), P = objs[i].group.position;
-    const at = port ? .5 : g('at'), room = port ? .94 : mix(.66, .5, Math.min(1, Math.abs(at - .5) * 4)), tall = port ? mix(q < 1 ? mix(.62, .42, q) : .42, .42, 0) : .74;
+    const last = SHOTS[i].length - 1, n = Math.min(last - 1, Math.floor(q)), k = q - n, a = SHOTS[i][n], b = SHOTS[i][n + 1], g = j => mix(port && a.p ? a.p[j] ?? a[j] : a[j], port && b.p ? b.p[j] ?? b[j] : b[j], k), P = objs[i].group.position;
+    const at = port ? .5 : g('at'), room = port ? .94 : mix(.66, .5, Math.min(1, Math.abs(at - .5) * 4)), tall = port ? mix(UP[0][i][n], UP[0][i][n + 1], k) : .74;
     const d = Math.max(g('w') / (2 * tan * (W / H) * room), g('h') / (2 * tan * tall)), az = g('az'), e = g('el');
     out.look.set(P.x + g('x'), g('y'), P.z); out.pos.set(Math.sin(az) * Math.cos(e), Math.sin(e), Math.cos(az) * Math.cos(e)).multiplyScalar(d).add(out.look);
-    out.ox = -(at - .5) * W; out.oy = mix(port ? mix(.02, .2, Math.min(1, q)) : 0, port ? -.12 : -.1, Math.max(0, q - last + 1)) * H;
+    out.ox = -(at - .5) * W; out.oy = (port ? mix(UP[1][i][n], UP[1][i][n + 1], k) : mix(0, -.1, Math.max(0, q - last + 1))) * H;
   }
   const smooth = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); }, C1 = { pos: V3(), look: V3() }, C2 = { pos: V3(), look: V3() }, u1 = V3(), u2 = V3();
   // travel between two views: the point looked at moves straight, the camera swings on an arc
@@ -88,7 +91,9 @@ export function makeWorld(scene, wood, big) {   // big: the widest a word textur
       D2 = port ? Math.max(D, 17.2 / (2 * tan)) : D;   // three rows need a little more height
       words.forEach((p, i) => { const m = p[port ? 1 : 0].get(), o = p[port ? 0 : 1].made; m.visible = true; if (o) o.visible = false; const g = m.geometry.parameters; m.position.set(port ? -3.55 + g.width / 2 : p.name && !p.g ? -.75 : (p.g ? -6.6 : -6.25) + g.width / 2, .002, (port ? p.g ? -5.6 : -4.9 : -2.72) + (p.g ? Z1() : 0)); });
       names.forEach(p => { p[port ? 1 : 0].get(); const o = p[port ? 0 : 1].made; if (o) o.visible = false; });
-      const L = lamp.group, C = clock.group; base.lx = port ? 3 : 5.75; base.cx = port ? 2.35 : 2.75; base.cz = port ? -4.05 : -1.95; base.lz = port ? -5.3 : -2.75; base.cr = port ? 0 : -.1; L.scale.setScalar(port ? .62 : .92); L.rotation.y = port ? .1 : .12; C.position.z = base.cz; C.scale.setScalar(port ? .8 : 1.08); C.rotation.y = port ? 0 : -.1;
+      const L = lamp.group, C = clock.group; base.lx = port ? 3.05 : 5.75; base.cx = port ? -2.15 : 2.75; base.cz = port ? -6.75 : -1.95; base.lz = port ? -5 : -2.75; base.cr = port ? .06 : -.1; L.scale.setScalar(port ? .74 : .92); L.rotation.y = port ? .1 : .12; C.position.z = base.cz; C.scale.setScalar(port ? .72 : 1.08); C.rotation.y = port ? .06 : -.1;
+      // how many pixels of the screen one unit of the desk covers: the page is exactly as long as the desk, so it moves with the finger
+      this.per = h / (2 * tan * (D + D2) / 2) * Math.sin(el); this.reach = Z1();
     },
     get port() { return port; },
     // f: 0 the desk, 1 the company's film scene. q: how far into its story. i: which company.
@@ -122,7 +127,7 @@ export function makeWorld(scene, wood, big) {   // big: the widest a word textur
       key.intensity = on * flick * dip * mix((dark ? 5.2 : 3) * (1 - .42 * S.hov), (dark ? 6.2 : 3), le); focus.intensity = S.hov * (dark ? 5 : 2) * (1 - e); focus.position.set(S.fx + 1, 12, S.fz + 3); focus.target.position.set(S.fx, 0, S.fz);
       rim.intensity = le * dip * (dark ? 1.6 : .5); rim.position.set(P.x - L[0], 4, P.z - 6); rim.target.position.copy(P); lamp.glow(on * flick * (dark ? 1 : .55));
       // camera
-      const u = ease(Math.min(1, intro)), el2 = mix(el - .34, el, u) - py * .025, az = px * .045; A.look.copy(HOME); A.look.z += zz + gone * 7; A.pos.set(Math.sin(az) * Math.cos(el2), Math.sin(el2), Math.cos(az) * Math.cos(el2)).multiplyScalar(mix(D, D2, pan) * mix(.86, 1, u)).add(A.look); A.ox = 0; A.oy = port ? 0 : H * mix(-.04, .02, pan);   // the first half sits a little lower, clear of the menu
+      const u = ease(Math.min(1, intro)), el2 = mix(el - .34, el, u) - py * .025, az = px * .045; A.look.copy(HOME); A.look.z += zz + gone * 7; A.pos.set(Math.sin(az) * Math.cos(el2), Math.sin(el2), Math.cos(az) * Math.cos(el2)).multiplyScalar(mix(D, D2, pan) * mix(.86, 1, u)).add(A.look); A.ox = 0; A.oy = H * mix(port ? -.03 : -.04, port ? 0 : .02, pan);   // the first half sits a little lower, clear of the menu
       const sway = (o, s) => { u1.copy(o.pos).sub(o.look).applyAxisAngle(V3(0, 1, 0), px * .06 * s); u1.y += -py * .02 * u1.length() * s; o.pos.copy(o.look).add(u1); };
       if (last) finale(Math.min(1, d - 2), px, cur);
       else if (f > 0) { shot(i, Math.min(q, end), C1); if (kn > 0) { shot(nx, 0, C2); C2.pos.x += here[0] + GAP - objs[nx].group.position.x; between(C1, C2, kn, B); } else { B.pos.copy(C1.pos); B.look.copy(C1.look); B.ox = C1.ox; B.oy = C1.oy; } sway(B, q > 1.6 && q < 2.4 && i === 0 ? .3 : 1); between(A, B, e, cur); }

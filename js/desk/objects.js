@@ -10,7 +10,7 @@ const flat = o => { o.rotation.x = -Math.PI / 2; return o; };
 function plate(w, d, h, r, edge = .02) {
   const s = new THREE.Shape(), x = w / 2 - edge, y = d / 2 - edge, q = Math.max(.01, r - edge);
   s.moveTo(-x + q, -y); s.lineTo(x - q, -y); s.absarc(x - q, -y + q, q, -Math.PI / 2, 0); s.lineTo(x, y - q); s.absarc(x - q, y - q, q, 0, Math.PI / 2); s.lineTo(-x + q, y); s.absarc(-x + q, y - q, q, Math.PI / 2, Math.PI); s.lineTo(-x, -y + q); s.absarc(-x + q, -y + q, q, Math.PI, Math.PI * 1.5);
-  const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(.001, h - edge * 2), bevelEnabled: true, bevelThickness: edge, bevelSize: edge, bevelSegments: 4, curveSegments: 14 }); g.translate(0, 0, edge); g.rotateX(-Math.PI / 2); return g;   // stands on y = 0
+  const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(.001, h - edge * 2), bevelEnabled: true, bevelThickness: edge, bevelSize: edge, bevelSegments: w < .6 ? 1 : 4, curveSegments: w < .6 ? 3 : 14 }); g.translate(0, 0, edge); g.rotateX(-Math.PI / 2); return g;   // stands on y = 0
 }
 const ROWS = [
   [.62, 'esc', ...Array.from({ length: 12 }, (_, i) => 'F' + (i + 1)), ''],
@@ -169,7 +169,7 @@ function mic() {   // a podcast microphone: foam windscreen, round body, U-shape
   // quiet rings that travel out over the desk when it wakes
   const rings = [0, 1, 2].map(() => { const m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }); m.userData.t = 1; const r = new THREE.Mesh(new THREE.RingGeometry(.985, 1, 96), m); r.rotation.x = -Math.PI / 2; r.position.y = .012; g.add(r); return r; });
   const tint = mat('#191919', '#ece8e0');
-  const N = 91, bars = new THREE.InstancedMesh(box(.045, 1, .045, .02, 2), mat('#191919', '#ece8e0', { roughness: .5 }), N), M4 = new THREE.Matrix4(); bars.frustumCulled = false; bars.position.set(0, 1.85, -1.25); g.add(bars); bars.visible = false;
+  const N = 91, bars = new THREE.InstancedMesh(box(.045, 1, .045, .02, 1), mat('#191919', '#ece8e0', { roughness: .5 }), N), M4 = new THREE.Matrix4(); bars.frustumCulled = false; bars.position.set(0, 1.85, -1.25); g.add(bars); bars.visible = false;
   return { group: g, h: 2.6, wake(v) {
     head.rotation.set(.34 + ease(v) * .3, 0, .3 - ease(v) * .06);
     rings.forEach((r, i) => { r.visible = v > .01; const p = Math.min(1, Math.max(0, v * 1.5 - i * .25)); r.scale.setScalar(.9 + p * (.45 + i * .3)); r.material.opacity = Math.sin(p * Math.PI) * .5 + (p >= 1 ? .16 - i * .04 : 0); r.material.color.copy(tint.color); });
