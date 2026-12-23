@@ -1,12 +1,12 @@
 /* ==========================================================================
    Bishal Bhatta — "Latest notes" (homepage, Thoughts & Perspectives)
    --------------------------------------------------------------------------
-   Shows the 3 newest PUBLISHED notes from the Supabase table public.notes,
-   right under the section heading (above the articles), one card at a time (the same card look as
-   the Writing page's thought cards, presented like People Behind the
-   Journey: arrows, dots, gentle auto-rotation). Notes are written in the
-   admin panel; nothing is built in here. If no note is published, or the
-   database can't be reached, the whole block stays hidden.
+   The newest PUBLISHED notes from the Supabase table public.notes, as one
+   centred deck of cards: the same card as on the Writing page (its look
+   comes from css/writing-books.css), with one arrow to the next note. Swipe,
+   drag or the arrow keys work too, and a click on the card opens the note on
+   the Notes page. Notes are written in the admin panel. If no note is
+   published, or the database can't be reached, the block stays hidden.
 
    Security: it uses the public (anon) key, so row-level security returns
    only notes that are published and whose publish time has passed. Every
@@ -24,8 +24,7 @@
   var routes = SITE.routes || {};
   var root = document.documentElement;
   var BASE = root.getAttribute('data-base') || '';
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var LIMIT = 3;
+  var LIMIT = 5;
 
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
@@ -42,7 +41,6 @@
     var tpl = typeof routes.note === 'string' ? routes.note : 'notes/note/?n={slug}';
     return BASE + tpl.replace('{slug}', encodeURIComponent(slug));
   }
-  function allHref() { return BASE + (typeof routes.notes === 'string' ? routes.notes : 'notes/'); }
   function fmtDate(iso) {
     var d = new Date(iso);
     return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -55,7 +53,8 @@
   }
   function siteAvatar() {
     var w = (SITE.writing || {}).author || {};
-    return imgSrc(w.avatar) || BASE + 'assets/img/portrait.webp';
+    var a = imgSrc(w.avatar);
+    return !a || /portrait\.webp$/.test(a) ? BASE + 'assets/img/writing/bishal.webp' : a; /* as on the Writing page */
   }
   /* Plain text in paragraphs (simple markdown marks removed) */
   function paras(text) {
@@ -65,162 +64,93 @@
     }).join('');
   }
 
-  var GLYPH = {
-    note: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4 5.5c2.6-.9 5.3-.7 8 .9v13c-2.7-1.6-5.4-1.8-8-.9z"/><path d="M20 5.5c-2.6-.9-5.3-.7-8 .9v13c2.7-1.6 5.4-1.8 8-.9z"/></g></svg>',
-    quote: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10 6.5C6.6 7.6 4.5 10.3 4.5 13.8V18h5.2v-5.2H7.3c.2-1.9 1.3-3.3 3.2-4.1zm9.5 0c-3.4 1.1-5.5 3.8-5.5 7.3V18h5.2v-5.2h-2.4c.2-1.9 1.3-3.3 3.2-4.1z"/></svg>'
-  };
-  var ARROW_UR = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
 
-  function Card(n, i) {
+  function Card(n, i, all) {
     var author = String(n.author_name || '').trim() || siteAuthor();
-    var own = author === siteAuthor();
-    var avatar = imgSrc(n.author_image) || (own ? siteAvatar() : null);
-    var href = noteHref(n.slug);
-    var date = fmtDate(n.published_at);
-    var cat = n.categories && n.categories.name ? String(n.categories.name) : '';
-    var source = n.source ? (isWeb(n.source_url)
-      ? '<a class="ln-card__source" href="' + esc(n.source_url) + '" target="_blank" rel="noopener noreferrer">' + esc(n.source) + ARROW_UR + '</a>'
-      : '<span class="ln-card__source">' + esc(n.source) + '</span>') : '';
-    return '<article class="ln-card' + (own ? '' : ' ln-card--quote') + '" role="group" aria-roledescription="slide" aria-label="' + esc((own ? 'Note' : 'Quotation') + ' ' + (i + 1)) + '">' +
-      '<header class="ln-card__top">' +
-        '<span class="ln-card__glyph" title="' + (own ? 'Note' : 'Quotation') + '">' + (own ? GLYPH.note : GLYPH.quote) + '</span>' +
-        (avatar ? '<span class="ln-card__avatar' + (n.author_image ? ' is-photo' : '') + '" aria-hidden="true"><img src="' + esc(avatar) + '" alt="" width="40" height="40" loading="lazy" decoding="async"></span>' : '') +
-        '<a class="ln-card__arrow" href="' + esc(href) + '">' + ARROW_UR + '<span class="visually-hidden">Open this note</span></a>' +
-      '</header>' +
-      '<blockquote class="ln-card__text"' + (isWeb(n.source_url) ? ' cite="' + esc(n.source_url) + '"' : '') + '>' + (n.title ? '<h3 class="ln-card__title">' + esc(n.title) + '</h3>' : '') + paras(n.content) + '</blockquote>' +
-      '<footer class="ln-card__foot">' +
-        '<p class="ln-card__by"><span class="ln-card__author">' + esc(author) + '</span>' + source + '</p>' +
-        '<p class="ln-card__meta">' + (date ? '<a class="ln-card__date" href="' + esc(href) + '"><time datetime="' + esc(n.published_at) + '">' + esc(date) + '</time></a>' : '') +
-          (cat ? '<span>' + esc(cat) + '</span>' : '') + '</p>' +
-      '</footer>' +
+    var pic = imgSrc(n.author_image) || (author === siteAuthor() ? siteAvatar() : null);
+    var href = esc(noteHref(n.slug));
+    var line = n.categories && n.categories.name ? String(n.categories.name) : fmtDate(n.published_at);
+    var source = !n.source ? '' : ' \u00b7 ' + (isWeb(n.source_url)
+      ? '<a href="' + esc(n.source_url) + '" target="_blank" rel="noopener noreferrer">' + esc(n.source) + '</a>' : esc(n.source));
+    var text = String(n.content).trim(), more = '';
+    if (text.length > 420) { text = text.slice(0, 390).replace(/\s+\S*$/, '') + '\u2026'; more = '<a href="' + href + '">Read the full note</a>'; }
+    return '<article class="b-card' + (n.title ? '' : ' b-plain') + '" data-to="' + href + '">' +
+      '<header class="b-hd">' + (pic ? '<img src="' + esc(pic) + '" alt="" width="52" height="52" decoding="async">' : '') +
+        '<span><b>' + esc(author) + '</b><small>' + esc(line) + source + '</small></span></header>' +
+      '<div class="b-say">' + (n.title ? '<h3><a href="' + href + '">' + esc(n.title) + '</a></h3>' : '') + paras(text) + more + '</div>' +
+      '<footer class="b-ft">' + (n.title ? '' : '<a href="' + href + '">Open this note</a>') +
+        (all.length > 1 ? '<button type="button" class="b-nx" data-next aria-label="Next note">' + ARROW + '</button>' : '') + '</footer>' +
     '</article>';
   }
 
-  var current = 0, slides = [], dots = [];
-  function go(i, moveFocus) {
-    var n = slides.length;
-    if (!n) return;
-    var tr = slides[0].parentNode, h0 = tr.offsetHeight;
-    current = ((i % n) + n) % n;
-    slides.forEach(function (s, k) {
-      var on = k === current;
-      s.classList.toggle('is-active', on);
-      s.setAttribute('aria-hidden', on ? 'false' : 'true');
-      if (on) s.removeAttribute('inert'); else s.setAttribute('inert', '');
-    });
-    dots.forEach(function (d, k) {
-      if (k === current) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
-    });
-    if (!reduceMotion && h0) easeHeight(tr, h0);
-    if (moveFocus && dots[current]) dots[current].focus({ preventScroll: true });
+  /* One card at a time. The deck is as tall as the note it shows; the change is eased (css). */
+  var stack = null, cards = [], tall = [], current = 0;
+  function go(i) {
+    current = (i + cards.length) % cards.length;
+    cards.forEach(function (c, k) { c.classList.toggle('is-on', k === current); c.inert = k !== current; });
+    if (tall.length) stack.style.height = tall[current] + 'px';
   }
-  /* The card fits the note shown: ease the height change instead of jumping */
-  var heightTimer = null;
-  function easeHeight(tr, h0) {
-    clearTimeout(heightTimer);
-    tr.style.transition = ''; tr.style.height = '';
-    var h1 = tr.offsetHeight;
-    if (!(Math.abs(h1 - h0) >= 2)) return;
-    tr.style.overflow = 'hidden';
-    tr.style.height = h0 + 'px';
-    void tr.offsetHeight;
-    tr.style.transition = 'height .5s var(--ease)';
-    tr.style.height = h1 + 'px';
-    heightTimer = setTimeout(function () { tr.style.transition = ''; tr.style.height = ''; tr.style.overflow = ''; }, 560);
+  function measure() {
+    if (!stack) return;
+    stack.classList.add('is-measured'); stack.style.height = '';
+    tall = cards.map(function (c) { return c.offsetHeight; });
+    stack.style.height = tall[current] + 'px'; void stack.offsetHeight;
+    stack.classList.remove('is-measured');
   }
 
   function render(rows) {
     var notes = rows.filter(function (n) {
       return n && typeof n.slug === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/i.test(n.slug) && String(n.content || '').trim();
     }).slice(0, LIMIT);
-    if (!notes.length) { stage.innerHTML = ''; slides = []; dots = []; box.hidden = true; return; }
-    var many = notes.length > 1;
-    stage.innerHTML =
-      '<div class="ln-carousel"' + (many ? ' role="region" aria-roledescription="carousel" aria-label="Latest notes"' : '') + '>' +
-        '<div class="ln-track"' + (many ? ' aria-live="polite"' : '') + '>' + notes.map(Card).join('') + '</div>' +
-        (many
-          ? '<div class="ln-nav">' +
-              '<button type="button" class="ln-btn ln-btn--prev" data-step="-1" aria-label="Previous note">' + ARROW + '</button>' +
-              '<div class="ln-dots">' + notes.map(function (n, k) {
-                return '<button type="button" class="ln-dot" data-go="' + k + '" aria-label="Show note ' + (k + 1) + ' of ' + notes.length + '"></button>';
-              }).join('') + '</div>' +
-              '<button type="button" class="ln-btn ln-btn--next" data-step="1" aria-label="Next note">' + ARROW + '</button>' +
-            '</div>'
-          : '') +
-      '</div>';
-    slides = Array.prototype.slice.call(stage.querySelectorAll('.ln-card'));
-    dots = Array.prototype.slice.call(stage.querySelectorAll('.ln-dot'));
-    var all = document.getElementById('latest-notes-all');
-    if (all) all.setAttribute('href', allHref());
+    if (!notes.length) { stage.innerHTML = ''; box.hidden = true; return; }
+    stage.innerHTML = '<div class="b-stack" role="group" aria-label="Latest notes">' + (notes.length > 1 ? '<i class="b-pl"></i><i class="b-pl"></i>' : '') + notes.map(Card).join('') + '</div>';
+    stack = stage.firstChild; cards = Array.prototype.slice.call(stack.querySelectorAll('.b-card'));
     box.hidden = false;
-    go(0);
+    go(0); measure();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
     requestAnimationFrame(function () { box.classList.add('is-in'); });
-    schedule();
   }
+  var seenWidth = window.innerWidth;
+  window.addEventListener('resize', function () { if (window.innerWidth !== seenWidth) { seenWidth = window.innerWidth; measure(); } });
 
-  /* Controls: buttons, dots, arrow keys, swipe. */
+  /* The arrow, a swipe or drag, a sideways two-finger swipe, the arrow keys; anywhere else on the card opens the note. */
+  var swiped = false, down = null;
+  function step(d) { if (cards.length > 1) go(current + d); }
   stage.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-step], [data-go]');
-    if (!b || !stage.contains(b)) return;
-    if (b.hasAttribute('data-go')) go(+b.getAttribute('data-go'));
-    else go(current + (+b.getAttribute('data-step')));
-    schedule();
+    if (swiped) { e.preventDefault(); return; }
+    if (e.target.closest('[data-next]')) {
+      var typed = document.activeElement === e.target.closest('[data-next]');
+      step(1); var b = cards[current].querySelector('[data-next]'); if (typed && b) b.focus({ preventScroll: true });
+      return;
+    }
+    var c = e.target.closest('[data-to]');
+    if (c && !e.target.closest('a, footer') && !String(window.getSelection())) location.href = c.getAttribute('data-to');
+  });
+  stage.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  stage.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY }; });
+  stage.addEventListener('pointercancel', function () { down = null; });
+  window.addEventListener('pointerup', function (e) {
+    if (!down) return;
+    var dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy)) return;
+    swiped = true; setTimeout(function () { swiped = false; }, 60);
+    var s = window.getSelection(); if (s) s.removeAllRanges();
+    step(dx < 0 ? 1 : -1);
   });
   stage.addEventListener('keydown', function (e) {
-    if (slides.length < 2 || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
-    e.preventDefault();
-    go(current + (e.key === 'ArrowRight' ? 1 : -1), !!(e.target.closest && e.target.closest('.ln-dots')));
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1);
+    var b = cards[current] && cards[current].querySelector('[data-next]'); if (b) b.focus({ preventScroll: true });
   });
-  var touch = null;
-  stage.addEventListener('touchstart', function (e) {
-    if (slides.length < 2 || e.touches.length !== 1) { touch = null; return; }
-    touch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  }, { passive: true });
-  stage.addEventListener('touchend', function (e) {
-    if (!touch || !e.changedTouches.length) return;
-    var dx = e.changedTouches[0].clientX - touch.x, dy = e.changedTouches[0].clientY - touch.y;
-    touch = null;
-    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) go(current + (dx < 0 ? 1 : -1));
-  }, { passive: true });
-
-  /* Gentle auto-rotation: the next note every 6 seconds (notes take a little
-     longer to read than a name), only with two or more notes and only while
-     the block is on screen. Pauses on mouse hover, keyboard focus, touch and
-     a hidden tab. Off for visitors who prefer reduced motion. */
-  var DELAY = 6000, timer = null, hovering = false, focused = false, held = false, onScreen = !('IntersectionObserver' in window);
-  function canRun() { return !reduceMotion && slides.length > 1 && onScreen && !hovering && !focused && !held && !document.hidden; }
-  function schedule(wait) {
-    clearTimeout(timer); timer = null;
-    var t = stage.querySelector('.ln-track');
-    if (t && slides.length > 1) t.setAttribute('aria-live', canRun() ? 'off' : 'polite');
-    if (!canRun()) return;
-    timer = setTimeout(function () {
-      timer = null;
-      if (canRun()) go(current + 1);
-      schedule();
-    }, wait || DELAY);
-  }
-  stage.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hovering = true; schedule(); } });
-  stage.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { hovering = false; schedule(); } });
-  stage.addEventListener('focusin', function (e) {
-    var t = e.target;
-    try { focused = !!(t && t.matches && t.matches(':focus-visible')); } catch (err) { focused = true; }
-    schedule();
-  });
-  stage.addEventListener('focusout', function (e) {
-    if (!e.relatedTarget || !stage.contains(e.relatedTarget)) { focused = false; schedule(); }
-  });
-  stage.addEventListener('touchstart', function () { held = true; schedule(); }, { passive: true });
-  stage.addEventListener('touchend', function () { held = false; schedule(DELAY * 1.6); }, { passive: true });
-  stage.addEventListener('touchcancel', function () { held = false; schedule(DELAY * 1.6); }, { passive: true });
-  document.addEventListener('visibilitychange', function () { schedule(); });
-  if (!onScreen) {
-    new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { onScreen = en.isIntersecting && en.intersectionRatio >= 0.35; });
-      schedule();
-    }, { threshold: [0, 0.35, 0.6] }).observe(stage);
-  }
+  var sum = 0, did = false, quiet = null;
+  stage.addEventListener('wheel', function (e) {
+    if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault(); clearTimeout(quiet); quiet = setTimeout(function () { sum = 0; did = false; }, 140);
+    if (did) return;
+    sum += e.deltaX * (e.deltaMode ? 16 : 1);
+    if (Math.abs(sum) > 70) { did = true; step(sum > 0 ? 1 : -1); }
+  }, { passive: false });
 
   /* The newest published notes. select=* works before and after the
      featured migration (author and source columns appear when it has run). */
@@ -244,6 +174,5 @@
       render([]);
     });
   }
-  if (reduceMotion) stage.classList.add('is-still');
   load();
 })();
