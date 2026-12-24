@@ -51,6 +51,7 @@
   <link rel="stylesheet" href="../css/writing.css">
   <link rel="stylesheet" href="../css/writing-books.css">
   <link rel="stylesheet" href="../css/writing-pages.css">
+  <link rel="stylesheet" href="../css/writing-desk.css">
 </head>
 <body class="page-sub">
   <!-- Opening loader: typography reveal (first page of a visit only; see css/styles.css) -->
@@ -144,8 +145,8 @@
 
   <main id="main">
 
-    <!-- ===================== NOTES (js/writing-books.js) ===================== -->
-    <section class="wb b-notes" id="notes" aria-labelledby="notes-title" data-cms-section="notes" data-cms-fixed>
+    <!-- ===================== NOTES: sticky notes on the desk (js/writing-books.js) ===================== -->
+    <section class="wb b-notes d-notes" id="notes" aria-labelledby="notes-title" data-cms-section="notes" data-cms-fixed>
       <div class="container b-nt">
         <div class="b-txt">
           <h1 id="notes-title" data-cms="notes.heading" data-cms-type="inline">Small thoughts. <em>Open conversations.</em></h1>
@@ -155,39 +156,39 @@
             <div class="b-box"><textarea id="b-text" maxlength="1000" placeholder="Reply to this note"></textarea><button class="b-send" aria-label="Send your reply"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></div>
           </form>
           <div class="k-talk" id="b-talk" hidden></div>
-          <button type="button" class="k-tease" id="b-tease" data-b="talk" hidden></button>
         </div>
-        <div class="b-stack" id="b-notes"><i class="b-pl"></i><i class="b-pl"></i><i class="b-pl"></i></div>
+        <div class="d-desk">
+          <div class="d-stack" id="b-notes" role="group" aria-label="Notes"></div>
+        </div>
       </div>
     </section>
 
-    <!-- ===================== FEATURED ARTICLES ===================== -->
-    <section class="wb b-featured" id="b-featured" aria-label="Featured articles" data-cms-section="featured" data-cms-fixed hidden><div class="container b-mount"></div></section>
-
-    <!-- ===================== MORE TO READ ===================== -->
-    <section class="wb b-more" id="explore" aria-labelledby="explore-title" data-cms-section="explore" data-cms-fixed hidden>
-      <h2 class="b-mast" id="explore-title" data-cms="explore.heading" data-cms-type="inline">More <em>to read.</em></h2>
-      <div class="b-shelf" id="b-shelf"></div>
-      <div class="b-ds" id="b-dots"></div>
-      <div class="b-cap" id="b-cap" hidden></div>
+    <!-- ===================== ARTICLES: standing books ===================== -->
+    <section class="wb b-more d-books" id="explore" aria-labelledby="explore-title" data-cms-section="explore" data-cms-fixed hidden>
+      <div class="container d-bin">
+        <div class="d-top">
+          <div><h2 class="d-title" id="explore-title" data-cms="explore.heading" data-cms-type="inline">Longer thoughts.</h2><p class="b-lead" data-cms="explore.lead">Open a book and turn its pages.</p></div>
+          <div class="d-info" id="b-info"></div>
+        </div>
+        <div class="d-shelf"><div class="b-shelf" id="b-shelf"></div><div class="b-ds" id="b-dots"></div><div class="b-cap" id="b-cap" hidden></div></div>
+      </div>
     </section>
 
-    <!-- ===================== CLOSING ===================== -->
-    <section class="wb b-last" aria-labelledby="w-close-title" data-cms-section="closing" data-cms-fixed>
-      <div class="container b-np">
-        <div class="b-npt"><h2 id="w-close-title" data-cms="closing.title" data-cms-type="inline">Still learning. <em>Still writing.</em></h2><p data-cms="closing.text">New articles and notes appear here as they are written. The next one could start with you.</p></div>
-        <div class="b-pad" id="b-last">
-          <div class="b-thx" aria-live="polite"><h3>Thank you.</h3><p>Your idea is with Bishal now.<br>If it becomes an article, you’ll read it here.</p><button type="button" class="b-btn b-dk">Write another</button></div>
-          <form class="b-sheet" novalidate>
+    <!-- ===================== CLOSING: the blank note ===================== -->
+    <section class="wb d-last" aria-labelledby="w-close-title" data-cms-section="closing" data-cms-fixed>
+      <div class="container"><div class="d-panel">
+        <div class="d-ptxt"><h2 class="d-title" id="w-close-title" data-cms="closing.title" data-cms-type="inline">This one is blank for you.</h2><p class="b-lead" data-cms="closing.text">The next article could start with your idea.</p></div>
+        <div class="d-blank" id="b-last">
+          <i class="d-sheet t2"></i>
+          <div class="d-sheet t0 b-thx" aria-live="polite"><h3>Thank you.</h3><p>Your idea is with Bishal now.<br>If it becomes an article, you’ll read it here.</p><button type="button" class="b-btn b-dk">Write another</button></div>
+          <form class="d-sheet t0" novalidate>
             <label for="b-next" data-cms="closing.question">What should I write about next?</label>
-            <textarea id="b-next" maxlength="1000" placeholder="This page is still blank…"></textarea>
+            <textarea id="b-next" maxlength="1000" placeholder="Write your idea here"></textarea>
             <div class="b-who"><input id="b-name" maxlength="100" aria-label="Your name" placeholder="Your name" autocomplete="name"><input id="b-mail" type="email" maxlength="160" aria-label="Your email" placeholder="Your email" autocomplete="email"></div>
-            <div class="b-snd"><p role="status">Goes straight to Bishal.</p><button class="b-btn b-dk"><span data-cms="closing.cta_label">Send it to Bishal</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></button></div>
+            <div class="b-snd"><p role="status">Goes straight to Bishal.</p><button class="b-btn b-dk"><span data-cms="closing.cta_label">Send it</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></button></div>
           </form>
-          <div class="b-flap" role="button" tabindex="0" aria-label="Open the notepad"><b data-cms="closing.cover" data-cms-type="inline">Got an idea <em>for me?</em></b><img src="../assets/img/logo-mark.png" alt=""></div>
-          <div class="b-wire" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
-      </div>
+      </div></div>
     </section>
   </main>
 

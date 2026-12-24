@@ -31,8 +31,11 @@ window.BB_WR = x => {
     const old = () => { const t = document.createElement('textarea'); t.value = url; t.style.cssText = 'position:fixed;opacity:0'; ($('dialog[open]') || document.body).append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); return ok; };
     return navigator.clipboard && isSecureContext ? navigator.clipboard.writeText(url).then(() => true, old) : Promise.resolve(old());
   }
+  /* articles with a fixed page of their own (writing/article/<slug>/): sharing sites find the title and picture there */
+  const OWN = ['where-you-start-shouldnt-decide-how-far-you-can-go', 'are-students-really-not-interested-in-learning', 'sometimes-you-just-have-to-start-building'];
   function menu(box, url, title) {
     if (!box.hidden) { box.hidden = true; return; }
+    const own = OWN.find(s => url.endsWith('?a=' + s)); if (own) url = url.replace('?a=' + own, own + '/');
     const u = encodeURIComponent(url), t = encodeURIComponent(title);
     box.innerHTML = `<div class="k-sh"><button type="button">Copy link</button><a href="https://wa.me/?text=${t}%20${u}" target="_blank" rel="noopener">WhatsApp</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${u}" target="_blank" rel="noopener">LinkedIn</a></div>`;
     const b = $('button', box); b.addEventListener('click', () => copy(url).then(ok => { b.textContent = ok ? 'Link copied' : 'Couldn’t copy the link'; }));
