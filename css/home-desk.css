@@ -134,3 +134,37 @@
   .mail .contact-item__value { align-self: center; }
   .mail .connect__go, .mail .connect__copy { width: 40px; border-color: transparent; background: none; }
 }
+
+/* The photo and its caption turn around the same line, so the print has one straight edge */
+.abt__card { position: relative; container-type: inline-size; }
+.abt__photo { transform-origin: 50% 100%; }
+.abt__caption { position: relative; z-index: 1; transform-origin: 50% 0; }
+
+/* Media & Press: a folder under the photo, in the same charcoal as the envelope in Let's connect. It opens the Media page */
+.kit { display: block; position: relative; z-index: 0; margin: -34px -3% 0; text-decoration: none; color: #f3eee4; rotate: 1.1deg; -webkit-tap-highlight-color: transparent; transition: translate .6s var(--ease), rotate .6s var(--ease); }
+.abt__card:has(.kit) { padding-bottom: clamp(20px, 6%, 34px); }
+.kit__back { position: absolute; inset: 0 0 12px; border-radius: 5px; background: #1d1c1a; box-shadow: 0 26px 30px -18px rgb(0 0 0 / .6), 0 3px 8px rgb(0 0 0 / .2); }
+.kit__sheet { position: absolute; left: 4%; right: 5%; top: 22px; height: 70px; border-radius: 2px; background: #fbf8f1; box-shadow: 0 1px 4px rgb(0 0 0 / .2); transition: translate .6s var(--ease); }
+.kit__sheet + .kit__sheet { left: 6%; right: 3%; top: 28px; rotate: -.7deg; background: #f1ece0; }
+.kit__front { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; margin-top: 0; padding: 60px 20px 20px; }
+.kit__front::before { content: ""; position: absolute; inset: 44px 0 0; z-index: 0; border-radius: 4px 4px 6px 6px; background: linear-gradient(170deg, #373532, #262523); box-shadow: 0 -2px 7px rgb(0 0 0 / .3), inset 0 1px 0 rgb(255 255 255 / .12); }
+.kit__front > * { position: relative; z-index: 1; }
+.kit__name { font-size: 1.1875rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; }
+.kit__line { grid-column: 1; font-size: .875rem; font-weight: 500; line-height: 1.4; color: #c9c3b8; text-wrap: balance; }
+.kit__go { grid-column: 2; grid-row: 1 / span 2; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #f3eee4; color: #191919; transition: translate .4s var(--ease); }
+.kit__go svg { width: 18px; height: 18px; }
+@container (min-width: 440px) {
+  .kit { margin-top: -30px; }
+  .kit__front { padding: 66px 26px 24px; }
+  .kit__name { font-size: 1.4375rem; }
+  .kit__line { font-size: .9375rem; }
+}
+.kit:is(:focus-visible, :active) { translate: 0 8px; }
+.kit:is(:focus-visible, :active) .kit__go { translate: 4px 0; }
+@media (hover: hover) {
+  .kit:hover { translate: 0 10px; rotate: .5deg; }
+  .kit:hover .kit__sheet { translate: 0 -7px; }
+  .kit:hover .kit__go { translate: 4px 0; }
+}
+.kit:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .kit, .kit * { transition: none; } }
