@@ -214,22 +214,25 @@ window.CMS_SCHEMA = (function () {
       title: 'Media & Press', path: 'media/', other: true,
       sections: [
         { key: 'lists', label: 'Media room content', fields: [
-          { k: 'bios', label: 'Biographies', type: 'list', site: 'media.bios', titleKey: 'label', item: [
-            { k: 'id', label: 'Short id (short, standard, extended)' }, { k: 'label', label: 'Label' }, { k: 'text', label: 'Text', type: 'textarea', rows: 8 }
+          { k: 'publications', label: 'Watch and read', type: 'list', site: 'media.publications', titleKey: 'title', hint: 'The first one leads. A YouTube link plays inside the page.', item: [
+            { k: 'type', label: 'Type', hint: 'For example: Documentary' }, { k: 'title', label: 'Title' }, { k: 'outlet', label: 'One line about it' },
+            { k: 'year', label: 'Year' }, { k: 'url', label: 'Link', type: 'link' },
+            { k: 'action', label: 'Words on the link', hint: 'For example: Watch the film' }, { k: 'image', label: 'Picture', type: 'image-src' }
           ] },
-          { k: 'facts', label: 'Fact sheet', type: 'list', site: 'media.facts', titleKey: 'k', item: [
-            { k: 'k', label: 'Label' }, { k: 'v', label: 'Value' }, { k: 'href', label: 'Link (optional)', type: 'link' },
-            { k: 'list', label: 'Or a list (one per line)', type: 'lines' }
+          { k: 'achievements', label: 'Achievements', type: 'list', site: 'media.achievements', titleKey: 'title', item: [
+            { k: 'title', label: 'Title' }, { k: 'result', label: 'Result or role' }, { k: 'text', label: 'One line about it' },
+            { k: 'year', label: 'Year' }, { k: 'href', label: 'Link', type: 'link' },
+            { k: 'image', label: 'Object from the Work desk', type: 'select', options: [['', 'None'], ['yantra', 'Yantra trophy'], ['hult', 'MITRA name plate'], ['round', 'Round table'], ['udaan', 'Udaan sign']] },
+            { k: 'photo', label: 'Or your own picture', type: 'image-src' }
           ] },
-          { k: 'downloads', label: 'Downloads', type: 'list', site: 'media.downloads', titleKey: 'title', item: [
-            { k: 'title', label: 'Title' }, { k: 'detail', label: 'Details' },
-            { k: 'file', label: 'File (empty = available on request)', type: 'file-src' }
+          { k: 'bios', label: 'Biographies', type: 'list', site: 'media.bios', titleKey: 'label', hint: 'The biography PDF does not change with these.', item: [
+            { k: 'label', label: 'Label' }, { k: 'text', label: 'Text', type: 'textarea', rows: 8, hint: 'Leave an empty line between paragraphs.' }
           ] },
-          { k: 'publications', label: 'Publications & recognition', type: 'list', site: 'media.publications', titleKey: 'title', item: [
-            { k: 'type', label: 'Type' }, { k: 'title', label: 'Title' }, { k: 'outlet', label: 'Outlet / details' },
-            { k: 'year', label: 'Year' }, { k: 'url', label: 'Link', type: 'link' }
+          { k: 'downloads', label: 'Photos and files', type: 'list', site: 'media.downloads', titleKey: 'title', hint: 'A JPG, PNG or WebP joins the photo wall by itself, in this order. Other files are listed beside the biography.', item: [
+            { k: 'title', label: 'Title' }, { k: 'detail', label: 'Details', hint: 'For example: Kathmandu, 2026' },
+            { k: 'file', label: 'File', type: 'file-src' }, { k: 'alt', label: 'Photo description (alt text)' }
           ] },
-          { k: 'topics', label: 'Speaking topics', type: 'strings', site: 'media.topics' }
+          { k: 'topics', label: 'Speaking topics', type: 'strings', site: 'media.topics', hint: 'One per line, written like this: Topic: what it covers.' }
         ] }
       ]
     }

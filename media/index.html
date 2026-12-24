@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Media &amp; Press — Bishal Bhatta</title>
-  <meta name="claude:search" content="A media and press room for Bishal Bhatta, an education professional and entrepreneur from Nepal. Journalists and organisers can copy official biographies in three lengths, read a fact sheet, download portraits, PDFs and brand assets, see publications and speaking topics, and find the media contact email. Monochrome editorial design in light and dark themes.">
-  <meta name="description" content="Official biographies, fact sheet, photographs, brand assets, publications and speaking topics for Bishal Bhatta. Media enquiries: imbishalbhatta@gmail.com.">
+  <meta name="claude:search" content="The Media and Press page of Bishal Bhatta’s portfolio: a press kit on a wooden desk with a portrait, a biography in three lengths to copy, a fact sheet, photos to download, films, research, achievements, speaking topics and an invitation envelope. Light and dark themes.">
+  <meta name="description" content="Photos, biography, fact sheet, films, research and speaking topics for Bishal Bhatta, an education professional and entrepreneur from Belauri, Nepal.">
   <meta name="author" content="Bishal Bhatta">
   <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F5F2EC" media="(prefers-color-scheme: light)">
@@ -13,7 +13,7 @@
   <meta property="og:type" content="profile">
   <meta property="og:site_name" content="Bishal Bhatta">
   <meta property="og:title" content="Media &amp; Press — Bishal Bhatta">
-  <meta property="og:description" content="Official biographies, fact sheet, photographs, brand assets, publications and speaking topics for Bishal Bhatta. Media enquiries: imbishalbhatta@gmail.com.">
+  <meta property="og:description" content="Photos, biography, fact sheet, films, research and speaking topics for Bishal Bhatta, an education professional and entrepreneur from Belauri, Nepal.">
   <meta property="og:url" content="https://bishalbhatta.name.np/media/">
   <meta property="og:image" content="https://bishalbhatta.name.np/assets/img/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -45,9 +45,14 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Manrope:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=La+Belle+Aurore&family=Manrope:wght@300;400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/connect.css">
+  <link rel="stylesheet" href="../css/motion.css">
+  <link rel="stylesheet" href="../css/titles.css">
+  <link rel="stylesheet" href="../css/home-desk.css">
+  <link rel="stylesheet" href="../css/media-desk.css">
 </head>
 <body class="page-sub">
   <!-- Opening loader: typography reveal (first page of a visit only; see css/styles.css) -->
@@ -140,103 +145,95 @@
   </div>
 
   <main id="main">
-    <section class="md-hero" aria-labelledby="media-title">
-      <div class="container md-hero__grid">
-        <div class="md-hero__text">
-          <p class="eyebrow">Media room</p>
-          <h1 class="md-hero__title" id="media-title">Media &amp; Press.</h1>
-          <p class="section-lead">Official information about Bishal Bhatta for journalists, media houses, event organisers, and collaborators. Everything here is verified and free to use with credit.</p>
-          <p class="md-hero__contact">Media contact <a href="mailto:imbishalbhatta@gmail.com">imbishalbhatta@gmail.com</a></p>
+    <section class="pk-hero" aria-labelledby="media-title">
+      <div class="container pk-hero__in">
+        <div class="pk-hero__text">
+          <h1 class="section-title" id="media-title">Media &amp; Press.</h1>
+          <p class="pk-hero__lead"><span class="pk-wide">Bishal Bhatta is an education professional and entrepreneur from Belauri, Nepal. His photos, biography and facts are here, ready to use.</span><span class="pk-small">Photos, biography and facts, ready to use.</span></p>
+          <div class="pk-actions">
+            <a class="btn-solid" href="../assets/media/bishal-bhatta-press-kit.zip" download><span>Download press kit</span> <svg aria-hidden="true"><use href="#i-download"/></svg></a>
+            <a class="btn-line" href="#invite"><span>Invite<span class="pk-wide"> Bishal</span></span> <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
         </div>
-        <figure class="md-hero__portrait reveal reveal--image">
-          <picture>
-            <source srcset="../assets/img/about/studio-portrait.webp" type="image/webp">
-            <img src="../assets/img/about/studio-portrait.jpg" width="822" height="845" alt="Black-and-white studio portrait of Bishal Bhatta">
-          </picture>
-        </figure>
+        <div class="pk-kit">
+          <a class="pk-sheet pk-sheet--facts" href="../assets/media/bishal-bhatta-fact-sheet.pdf?v=2" download aria-label="Download the fact sheet, PDF"><img src="../assets/img/media/fact-sheet.webp" width="744" height="1053" alt="Fact sheet about Bishal Bhatta, one page"></a>
+          <a class="pk-sheet pk-sheet--bio" href="../assets/media/bishal-bhatta-biography.pdf?v=2" download aria-label="Download the biography, PDF"><img src="../assets/img/media/biography.webp" width="744" height="1053" alt="Biography of Bishal Bhatta, one page"></a>
+          <a class="pk-print" href="../assets/media/bishal-bhatta-growth-forum.jpg" download aria-label="Download this portrait, JPG"><img src="../assets/img/media/growth-forum.webp" width="895" height="1000" alt="Bishal Bhatta in a checked blazer at Growth Forum Nepal" fetchpriority="high"></a>
+        </div>
       </div>
     </section>
 
-    <nav class="subnav" aria-label="Media room sections">
-      <div class="container"><ul class="subnav__list"><li><a href="#biographies">Biographies</a></li><li><a href="#fact-sheet">Fact sheet</a></li><li><a href="#downloads">Downloads</a></li><li><a href="#publications">Publications</a></li><li><a href="#topics">Topics</a></li><li><a href="#enquiries">Enquiries</a></li></ul></div>
-    </nav>
-
-    <section class="section" id="biographies" aria-labelledby="biographies-title">
+    <section class="section pk-watch" id="watch" aria-labelledby="watch-title">
       <div class="container">
-        <header class="section-head">
-          <h2 class="section-title reveal" id="biographies-title">Official biography.</h2>
-          <div class="section-head__aside reveal">
-            <p class="section-lead">Three lengths, ready to copy. Please use them as written, or ask before editing.</p>
-          </div>
-        </header>
-        <div class="bios" id="bios"></div>
+        <header class="section-head"><h2 class="section-title reveal" id="watch-title">Watch and read.</h2><div class="section-head__aside reveal"><p class="section-lead">Films and published research.</p></div></header>
+        <div class="pk-pubs" id="pk-pubs"></div>
       </div>
     </section>
 
-    <section class="section" id="fact-sheet" aria-labelledby="fact-sheet-title">
+    <section class="section" id="achievements" aria-labelledby="achievements-title">
       <div class="container">
-        <header class="section-head">
-          <h2 class="section-title reveal" id="fact-sheet-title">Fact sheet.</h2>
-          <div class="section-head__aside reveal">
-            <p class="section-lead">The essentials at a glance.</p>
-          </div>
-        </header>
-        <div class="facts-wrap reveal"><table class="facts" id="facts"><caption class="visually-hidden">Bishal Bhatta media fact sheet</caption><tbody></tbody></table></div>
+        <header class="section-head"><h2 class="section-title reveal" id="achievements-title">Achievements.</h2><div class="section-head__aside reveal"><p class="section-lead">Each one opens its story on the Work page.</p></div></header>
+        <ul class="pk-wins" id="pk-wins"></ul>
       </div>
     </section>
 
-    <section class="section" id="downloads" aria-labelledby="downloads-title">
-      <div class="container">
-        <header class="section-head">
-          <h2 class="section-title reveal" id="downloads-title">Downloads.</h2>
-          <div class="section-head__aside reveal">
-            <p class="section-lead">Portraits, documents, and brand assets. Please credit photographs to Bishal Bhatta.</p>
-          </div>
-        </header>
-        <ul class="downloads" id="downloads-list"></ul>
+    <section class="section" id="biography" aria-labelledby="biography-title">
+      <div class="container pk-bio reveal">
+        <div class="pk-bio__side">
+          <h2 class="section-title" id="biography-title">Biography.</h2>
+          <p class="section-lead">Three lengths, ready to copy.</p>
+          <div class="pk-tabs" id="pk-tabs" role="tablist" aria-label="Length"></div>
+          <ul class="pk-files" id="pk-files"></ul>
+        </div>
+        <article class="pk-paper" id="pk-paper" role="tabpanel">
+          <p class="pk-paper__name"><span class="brand__mark" aria-hidden="true"></span>Bishal Bhatta</p>
+          <div class="pk-paper__text" id="pk-bio-text"></div>
+          <div class="pk-paper__foot"><button class="btn-solid" type="button" id="pk-copy"><span>Copy biography</span><svg aria-hidden="true"><use href="#i-copy"/></svg></button><span class="signature" aria-hidden="true"></span></div>
+        </article>
       </div>
     </section>
 
-    <section class="section" id="publications" aria-labelledby="publications-title">
+    <section class="section" id="photos" aria-labelledby="photos-title">
       <div class="container">
-        <header class="section-head">
-          <h2 class="section-title reveal" id="publications-title">Publications &amp; recognition.</h2>
-          <div class="section-head__aside reveal">
-            <p class="section-lead">Research, documentary work, recognition, and media appearances.</p>
-          </div>
-        </header>
-        <ul class="pubs" id="pubs"></ul>
+        <header class="section-head"><h2 class="section-title reveal" id="photos-title">Photos.</h2><div class="section-head__aside reveal"><p class="section-lead">Choose a photo to download it.</p></div></header>
+        <ul class="pk-photos" id="pk-photos"></ul>
       </div>
     </section>
 
     <section class="section" id="topics" aria-labelledby="topics-title">
-      <div class="container">
-        <header class="section-head">
-          <h2 class="section-title reveal" id="topics-title">Speaking &amp; interview topics.</h2>
-          <div class="section-head__aside reveal">
-            <p class="section-lead">Areas Bishal is glad to discuss. These are suggested topics, not a list of past engagements.</p>
-          </div>
+      <div class="container pk-talk">
+        <header class="pk-talk__top reveal">
+          <img src="../assets/img/media/speaking.webp" width="1920" height="1080" loading="lazy" alt="Bishal Bhatta holding a microphone and a cue card at Nepal’s First EdTech Roundtable">
+          <div><h2 class="section-title" id="topics-title">Speaking topics.</h2><p class="section-lead"><span class="pk-wide">For talks, panels, podcasts and interviews. </span>Pick a card to invite Bishal.</p></div>
         </header>
-        <ul class="topics" id="topic-list"></ul>
+        <ul class="pk-topics" id="pk-topics"></ul>
       </div>
     </section>
 
-    <section class="section md-enquiries" id="enquiries" aria-labelledby="enquiries-title">
+    <section class="section contact" id="invite" aria-labelledby="invite-title">
       <div class="container">
-        <div class="ab-contact__inner">
-          <p class="eyebrow reveal">Media enquiries</p>
-          <h2 class="ab-contact__title reveal" id="enquiries-title">For interviews, media features, speaking engagements, and professional collaborations, please get in touch.</h2>
-          <div class="ab-contact__links reveal">
-            <a class="ab-contact__mail" href="mailto:imbishalbhatta@gmail.com">imbishalbhatta@gmail.com</a>
-            <div class="ab-contact__row">
-              <button class="copy-btn" type="button" data-copy-text="imbishalbhatta@gmail.com"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy email</span></button>
-              <a href="../about/" data-route="about" class="cta"><span>About Bishal</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            </div>
+        <div class="connect mail reveal">
+          <div class="connect__info">
+            <h2 class="section-title connect__title" id="invite-title">Invite Bishal.</h2>
+            <p class="section-lead connect__lead" id="pk-ask" aria-live="polite">Write a letter with the date, the place and the topic, or send an email.</p>
+            <a class="btn-solid mail__go" href="../contact/" data-route="contact">Write a letter <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <button class="pk-mail" type="button" data-copy="imbishalbhatta@gmail.com"><svg aria-hidden="true"><use href="#i-mail"/></svg><b>imbishalbhatta@gmail.com</b><span>Copy</span></button>
           </div>
+          <a class="mail__art" href="../contact/" data-route="contact" tabindex="-1" aria-hidden="true">
+            <span class="mail__paper"><i>Dear Bishal,<span id="pk-line"></span></i><b class="brand__mark"></b></span>
+            <span class="mail__env"><i>Bishal Bhatta<br>Kathmandu, Nepal</i><svg class="mail__mark" viewBox="0 0 120 50" fill="none" stroke="currentColor"><circle cx="25" cy="25" r="20"/><circle cx="25" cy="25" r="14"/><path d="M50 13q9-5 18 0t18 0 18 0 14-1M50 21q9-5 18 0t18 0 18 0 14-1M50 29q9-5 18 0t18 0 18 0 14-1M50 37q9-5 18 0t18 0 18 0 14-1"/></svg><span class="mail__stamp"><b class="brand__mark"></b><small>Nepal</small></span></span>
+          </a>
         </div>
       </div>
     </section>
   </main>
+
+  <!-- Films play here; opened by js/media-desk.js -->
+  <dialog class="pk-film" id="pk-film" aria-labelledby="pk-film-title">
+    <div class="pk-film__bar"><p id="pk-film-title"></p><button class="icon-btn" type="button" id="pk-film-close" aria-label="Close the film"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="pk-film__screen" id="pk-film-screen"></div>
+    <a class="pk-film__out" id="pk-film-out" target="_blank" rel="noopener">Watch on YouTube <svg aria-hidden="true"><use href="#i-arrow-ur"/></svg></a>
+  </dialog>
 
   <!-- ===================== FOOTER ===================== -->
   <footer class="site-footer">
@@ -278,7 +275,7 @@
   <script src="../js/content.js"></script>
   <script src="../js/content-about.js"></script>
   <script src="../js/cms.js"></script>
-  <script src="../js/pages.js"></script>
+  <script src="../js/media-desk.js"></script>
   <script src="../js/main.js"></script>
 </body>
 </html>

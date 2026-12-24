@@ -207,70 +207,190 @@ window.SITE.about = {
 };
 
 window.SITE.media = {
-  /* ---------- Biographies (copy-ready) ---------- */
+  /* Everything on /media. In the admin: Pages > Media & Press.
+     downloads: a JPG, PNG or WebP photo joins the photo wall (first in the
+     list, first on the wall). PDFs, the logo and the signature
+     are listed beside the biography. The two PDFs are made separately. */
   bios: [
     {
-      id: "short", label: "Short bio", hint: "about 50 words",
-      text: "Bishal Bhatta is an education professional and entrepreneur from Nepal working across education, entrepreneurship, and innovation. He serves on the Board of Directors of Note Swift Pvt. Ltd., advises VUMO Group on business strategy, and is building MITRA Learning Solutions, a practical STEM education initiative, and OFFSCRIPT, a developing media platform."
+      "id": "short",
+      "label": "Short",
+      "text": "Bishal Bhatta is an education professional and entrepreneur from Belauri, Nepal. He is a Director at Note Swift, the Founder of MITRA Learning Solutions, the Co-Founder of OFFSCRIPT and a Strategic Advisor at VUMO Group. His work brings together education, entrepreneurship and innovation."
     },
     {
-      id: "standard", label: "Standard bio", hint: "about 130 words",
-      text: "Bishal Bhatta is an education professional and entrepreneur from Nepal whose work sits at the intersection of education, entrepreneurship, and innovation. He is interested in building initiatives, developing educational solutions, exploring business ideas, and creating opportunities through learning.\n\nHe serves on the Board of Directors of Note Swift Pvt. Ltd., an online learning platform focused on making educational resources more accessible, where he previously served as Director of Academics and Chief Operating Officer. He is also a Strategic Advisor to VUMO Group, contributing to business strategy and organisational decision-making.\n\nAlongside these roles, he is building MITRA Learning Solutions, an initiative focused on practical STEM education through robotics and project-based learning, and OFFSCRIPT, a developing media platform for business stories, entrepreneurship, and innovation."
+      "id": "standard",
+      "label": "Medium",
+      "text": "Bishal Bhatta is an education professional and entrepreneur from Belauri, a small village in Kanchanpur, Sudurpashchim. He works where education, entrepreneurship and innovation meet.\n\nHe is a Director at Note Swift, a digital learning platform where he was earlier Director of Academics and Chief Operating Officer. He founded MITRA Learning Solutions, which is developing robotics kits for hands-on STEM learning in schools, and co-founded OFFSCRIPT, a media platform for business stories. He also advises VUMO Group on strategy.\n\nHis team won the Teens category of Yantra 9.0 in 2024, and in 2026 his team took MITRA to second runner-up in the Hult Prize at King’s College."
     },
     {
-      id: "extended", label: "Extended bio", hint: "about 300 words",
-      text: "Bishal Bhatta is an education professional and entrepreneur from Nepal working across education, entrepreneurship, and innovation. Having grown up in a small village in Sudurpashchim, he is interested in how exposure and opportunity shape what young people believe is possible, and in building initiatives, educational solutions, and business ideas that widen those opportunities through learning and innovation.\n\nBishal serves on the Board of Directors of Note Swift Pvt. Ltd., an online learning platform focused on making educational resources and digital learning more accessible. Before joining the Board, he served as Director of Academics and Chief Operating Officer, contributing to academic leadership, educational operations, and the development of accessible learning resources. He is also a Strategic Advisor to VUMO Group, where he is involved in business strategy development, organisational decision-making, and advisory work.\n\nHe is building MITRA Learning Solutions, an initiative focused on practical STEM education through robotics, electronics, project-based learning, and teacher support, and OFFSCRIPT, a developing media platform focused on business stories, entrepreneurship, innovation, experiences, and learning.\n\nBishal has published a research case study in the Embark Research Review (ERR) and contributed to an anti-drug awareness documentary through scriptwriting and acting. In 2024 he took part in Yantra 9.0 Teens with the Roborangers of Sudurpashchim, and the team won.\n\nHis interests include learning accessibility, entrepreneurship and business development, organisational strategy, product development, practical STEM education and robotics, technology-enabled learning, youth leadership, and business storytelling. He speaks Nepali and English, and believes meaningful work begins with curiosity, grows through action, and improves through continuous learning."
+      "id": "extended",
+      "label": "Long",
+      "text": "Bishal Bhatta is an education professional and entrepreneur from Belauri, a small village in Kanchanpur, Sudurpashchim. Growing up there showed him how much depends on the opportunities that reach you, and that idea still runs through his work in education, entrepreneurship and innovation.\n\nHe joined Note Swift, a digital learning platform, in 2023. He was its Director of Academics and then its Chief Operating Officer, and he is still a Director today. He is the Founder of MITRA Learning Solutions, which is developing robotics kits, guidebooks and teacher support for hands-on STEM learning in schools. He co-founded OFFSCRIPT, a media platform that tells the stories behind Nepali businesses, and is a non-executive Strategic Advisor at VUMO Group.\n\nIn 2024 his team, the Roborangers of Sudurpashchim, won the Teens category of Yantra 9.0. In 2025 he coordinated Nepal’s First EdTech Roundtable in Mahendranagar. In 2026 he was first author of a case study on rural schools in the Embark Research Review, and his team took MITRA to second runner-up in the Hult Prize at King’s College. He also wrote and directed सङ्गत, a 2022 awareness documentary about drug abuse.\n\nHe studies Computer Science with Artificial Intelligence at King’s College, Kathmandu, and speaks Nepali and English."
     }
   ],
 
-  /* ---------- Fact sheet ---------- */
-  facts: [
-    { k: "Full name", v: "Bishal Bhatta" },
-    { k: "Professional description", v: "Education professional and entrepreneur working across education, entrepreneurship, and innovation. His interests include building initiatives, developing educational solutions, exploring business ideas, and creating opportunities through learning and innovation." },
-    { k: "Primary areas of work", list: ["Education and Learning", "Entrepreneurship and Business Strategy", "Innovation and Technology", "STEM Education and Robotics", "Youth Development and Leadership", "Digital Learning and Educational Initiatives", "Media and Business Storytelling"] },
-    { k: "Current professional roles", list: ["Director, Board of Directors — Note Swift Pvt. Ltd. (previously Director of Academics and Chief Operating Officer)", "Strategic Advisor — VUMO Group"] },
-    { k: "Organisations and initiatives", list: ["Note Swift — online learning platform making educational resources and digital learning more accessible", "MITRA Learning Solutions — practical STEM education through robotics, electronics, project-based learning, and teacher support", "VUMO Group — business strategy and advisory", "OFFSCRIPT — developing media platform for business stories, entrepreneurship, innovation, experiences, and learning"] },
-    { k: "Location", v: "Nepal" },
-    { k: "Languages", v: "Nepali, English" },
-    { k: "Professional interests", list: ["Improving education and learning accessibility", "Entrepreneurship and business development", "Organisational strategy and decision-making", "Product development", "Practical STEM education and robotics", "Technology-enabled learning", "Youth leadership and opportunities", "Business storytelling and entrepreneurial experiences", "Building sustainable initiatives and learning ecosystems"] },
-    { k: "Publications", list: ["Research case study — Embark Research Review (ERR)"] },
-    { k: "Official website", v: "bishalbhatta.name.np", href: "https://bishalbhatta.name.np" },
-    { k: "LinkedIn", v: "linkedin.com/in/bishal-bhatta-42a20b34a", href: "https://www.linkedin.com/in/bishal-bhatta-42a20b34a/" },
-    { k: "Media contact", v: "imbishalbhatta@gmail.com", href: "mailto:imbishalbhatta@gmail.com" }
-  ],
-
-  /* ---------- Downloads ----------
-     Every `file` must exist in the project. Set file: null to show the item
-     as "on request" (it then links to the media email instead). */
   downloads: [
-    { title: "Official portrait", detail: "Black and white · JPG · 810 × 1456", file: "assets/media/bishal-bhatta-portrait-bw.jpg" },
-    { title: "Official portrait", detail: "Colour · JPG · 810 × 1456", file: "assets/media/bishal-bhatta-portrait-colour.jpg" },
-    { title: "Studio portrait", detail: "Black and white · JPG · 822 × 845", file: "assets/media/bishal-bhatta-portrait-studio-bw.jpg" },
-    { title: "Official biography", detail: "Short, standard and extended · PDF", file: "assets/media/bishal-bhatta-biography.pdf" },
-    { title: "Media fact sheet", detail: "PDF", file: "assets/media/bishal-bhatta-fact-sheet.pdf" },
-    { title: "Selected photography", detail: "All portraits · ZIP", file: "assets/media/bishal-bhatta-photos.zip" },
-    { title: "Logo mark", detail: "Brand asset · transparent PNG", file: "assets/media/bishal-bhatta-logo-mark.png" },
-    { title: "Signature", detail: "Brand asset · transparent PNG", file: "assets/media/bishal-bhatta-signature.png" },
-    { title: "Professional CV", detail: "PDF", file: null }
+    {
+      "title": "Growth Forum Nepal",
+      "detail": "1432 × 1600",
+      "file": "assets/media/bishal-bhatta-growth-forum.jpg",
+      "image": "assets/img/media/growth-forum.webp",
+      "w": 1432,
+      "h": 1600,
+      "alt": "Bishal Bhatta in a checked blazer in front of the Growth Forum Nepal wall"
+    },
+    {
+      "title": "On the panel, 2025",
+      "detail": "1920 × 1080",
+      "file": "assets/media/bishal-bhatta-roundtable.jpg",
+      "image": "assets/img/media/roundtable.webp",
+      "w": 1920,
+      "h": 1080,
+      "alt": "Bishal Bhatta speaking into a microphone in a brown suit"
+    },
+    {
+      "title": "Note Swift portrait",
+      "detail": "1066 × 1600",
+      "file": "assets/media/bishal-bhatta-note-swift.jpg",
+      "image": "assets/img/media/note-swift.webp",
+      "w": 1066,
+      "h": 1600,
+      "alt": "Bishal Bhatta with folded arms in a black Note Swift shirt"
+    },
+    {
+      "title": "At the desk",
+      "detail": "1448 × 1086",
+      "file": "assets/media/bishal-bhatta-desk.jpg",
+      "image": "assets/img/media/desk.webp",
+      "w": 1448,
+      "h": 1086,
+      "alt": "Bishal Bhatta smiling at a wooden desk in a cream sweater"
+    },
+    {
+      "title": "Black and white portrait",
+      "detail": "822 × 845",
+      "file": "assets/media/bishal-bhatta-studio-bw.jpg",
+      "image": "assets/img/media/studio-bw.webp",
+      "w": 822,
+      "h": 845,
+      "alt": "Black and white portrait of Bishal Bhatta smiling"
+    },
+    {
+      "title": "At work",
+      "detail": "1066 × 1600",
+      "file": "assets/media/bishal-bhatta-at-work.jpg",
+      "image": "assets/img/media/at-work.webp",
+      "w": 1066,
+      "h": 1600,
+      "alt": "Bishal Bhatta working on a laptop in an armchair"
+    },
+    {
+      "title": "Biography",
+      "detail": "PDF, one page",
+      "file": "assets/media/bishal-bhatta-biography.pdf?v=2"
+    },
+    {
+      "title": "Fact sheet",
+      "detail": "PDF, one page",
+      "file": "assets/media/bishal-bhatta-fact-sheet.pdf?v=2"
+    },
+    {
+      "title": "B logo",
+      "detail": "PNG",
+      "file": "assets/media/bishal-bhatta-logo-mark.png"
+    },
+    {
+      "title": "Signature",
+      "detail": "PNG",
+      "file": "assets/media/bishal-bhatta-signature.png"
+    }
   ],
 
-  /* ---------- Publications & recognition ---------- */
   publications: [
-    { type: "Research", title: "Research case study", outlet: "Embark Research Review (ERR)", year: null, url: null },
-    { type: "Documentary", title: "Anti-drug awareness documentary", outlet: "Scriptwriting and acting", year: null, url: null },
-    { type: "Recognition", title: "Yantra 9.0 Teens", outlet: "Roborangers of Sudurpashchim — winning team", year: "2024", url: null }
+    {
+      "type": "Event film",
+      "title": "Nepal’s First EdTech Roundtable",
+      "outlet": "How technology can reach rural schools",
+      "year": "2025",
+      "url": "https://www.youtube.com/watch?v=v1naN9ubvs4",
+      "image": "assets/img/media/teaser.webp",
+      "action": "Watch the teaser",
+      "more": [
+        [
+          "Session 1",
+          "https://www.youtube.com/watch?v=KST1DOhvrL0"
+        ],
+        [
+          "Session 2",
+          "https://www.youtube.com/watch?v=sjZ4zmFNsbA"
+        ],
+        [
+          "Session 3",
+          "https://www.youtube.com/watch?v=x4ueHza4ND8"
+        ]
+      ]
+    },
+    {
+      "type": "Documentary",
+      "title": "सङ्गत",
+      "outlet": "An awareness film about drug abuse, written and directed by Bishal",
+      "year": "2022",
+      "url": "https://www.youtube.com/watch?v=WqgNwSobvoI",
+      "image": "assets/img/media/sangat.webp",
+      "action": "Watch the film"
+    },
+    {
+      "type": "Research",
+      "title": "Bridging the Digital Divide in Rural Schools",
+      "outlet": "Case study in the Embark Research Review. Bishal is the first author",
+      "year": "2026",
+      "url": "work/#research",
+      "image": "assets/img/media/paper.webp",
+      "action": "Read the case study"
+    }
   ],
 
-  /* ---------- Speaking & interview topics ---------- */
+  achievements: [
+    {
+      "year": "2024",
+      "title": "Yantra 9.0",
+      "result": "Winner, Teens",
+      "text": "With the Roborangers of Sudurpashchim.",
+      "image": "yantra",
+      "href": "work/#yantra"
+    },
+    {
+      "year": "2026",
+      "title": "Hult Prize",
+      "result": "Second runner-up",
+      "text": "Third of nine teams at King’s College, with MITRA.",
+      "image": "hult",
+      "href": "work/#hult-prize"
+    },
+    {
+      "year": "2025",
+      "title": "Nepal’s First EdTech Roundtable",
+      "result": "Event Coordinator",
+      "text": "Organised by Note Swift in Mahendranagar.",
+      "image": "round",
+      "href": "work/#edtech-roundtable"
+    },
+    {
+      "year": "2025",
+      "title": "सपनाको उडान २०८२",
+      "result": "About 600 students",
+      "text": "A career day by Note Swift and SARC Education Foundation.",
+      "image": "udaan",
+      "href": "work/#sapanako-udaan"
+    }
+  ],
+
+  /* "Topic: what it covers" */
   topics: [
-    "The Future of Education and Learning in Nepal",
-    "Entrepreneurship and Building Initiatives",
-    "Innovation Beyond Traditional Education",
-    "Practical STEM Education and Technology",
-    "Youth Leadership and Opportunities",
-    "Learning Through Experimentation",
-    "Building Educational Products and Ecosystems",
-    "Understanding Businesses and Entrepreneurship in Nepal"
+    "Business & Entrepreneurship: How businesses start, grow, make decisions, and create value.",
+    "Education & Learning: Improving education, practical learning, and creating opportunities for students.",
+    "Innovation & Technology: New ideas, emerging technologies, product development, and solving real problems.",
+    "People, Stories & Personal Growth: Inspiring journeys, leadership, experiences, and lessons from everyday life."
   ],
 
   email: "imbishalbhatta@gmail.com"
