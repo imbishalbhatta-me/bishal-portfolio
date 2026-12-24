@@ -1,0 +1,102 @@
+/* One header and one footer for every page. Loaded last on each page. */
+
+/* ---------- Header: see-through at the top, one soft bar with one thin line after that ---------- */
+.site-header, .site-header.is-scrolled { background: none; transition: transform .5s var(--ease); }
+/* scrolling down hides it, scrolling up brings it back. Never inside a story, with the menu open, or while a key moves through its links */
+.site-header.is-away:not(:has(:focus-visible)) { transform: translateY(-101%); }
+.is-open .site-header, .menu-open .site-header { transform: none !important; }
+@media (prefers-reduced-motion: reduce) { .site-header { transition: none !important; } }
+.site-header::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: color-mix(in srgb, var(--bg) 98%, transparent); border-bottom: 1px solid var(--line);
+  opacity: 0; transition: opacity .4s var(--ease);
+}
+.site-header.is-scrolled::before { opacity: 1; }
+@media (hover: hover) { .site-header.is-scrolled::before { background: color-mix(in srgb, var(--bg) 84%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); } }
+.site-header__inner { border-bottom: 0; }
+.site-header .brand, .site-header .icon-btn { color: var(--ink); }
+.site-header .primary-nav a { color: var(--ink); opacity: .74; font-weight: 500; transition: opacity .25s var(--ease), color .4s; }
+.site-header .primary-nav a:hover, .site-header .primary-nav a.is-active { color: var(--ink) !important; opacity: 1; }
+.site-header .primary-nav a.is-active { font-weight: 700; }
+/* over the village photo on About the words are light; on the bar they are the theme's own colour again */
+:root.night .site-header.is-scrolled { --ink: #eceae6; --bg-3: #2a2a2a; }
+:root.night[data-theme="light"] .site-header.is-scrolled { --ink: #191919; --bg-3: #e6e1d7; }
+/* a story on the Work page is a film: the header steps aside */
+.is-open .site-header::before { opacity: 0 !important; }
+/* six links in the menu */
+.menu-overlay__list a { min-height: 44px; font-size: clamp(1.4375rem, 6.4vw, 1.6875rem); }
+
+/* LinkedIn sits in the footer, so Home's letter panel doesn't repeat it */
+#contact-list li:has([href*="linkedin"]) { display: none; }
+
+/* the last section of every page leaves the same space above the footer */
+body:not(.page-desk, .page-about) main > :last-child { padding-bottom: 72px !important; }
+@media (max-width: 899px) { body:not(.page-desk, .page-about) main > :last-child { padding-bottom: 40px !important; } }
+
+/* ---------- Footer: the page fades into the wooden desk ---------- */
+.foot { --f-wood: url(../assets/img/shell/wood-d.webp); --f-veil: 20 18 16; --f-line: rgb(236 234 230 / .2); position: relative; isolation: isolate; border: 0; padding: 0; font-size: 1rem; text-align: left; color: var(--ink); }
+:root[data-theme="light"] .foot { --f-wood: url(../assets/img/shell/wood-l.webp); --f-veil: 245 240 230; --f-line: rgb(25 25 25 / .18); }
+.foot::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, rgb(var(--f-veil) / .66), rgb(var(--f-veil) / .4) 50%, rgb(var(--f-veil) / .12)), linear-gradient(0deg, rgb(var(--f-veil) / .62), rgb(var(--f-veil) / 0) 50%), var(--f-wood) 50% / cover;
+  -webkit-mask: linear-gradient(#0000, rgb(0 0 0 / .16) 22px, rgb(0 0 0 / .5) 52px, rgb(0 0 0 / .84) 84px, #000 120px); mask: linear-gradient(#0000, rgb(0 0 0 / .16) 22px, rgb(0 0 0 / .5) 52px, rgb(0 0 0 / .84) 84px, #000 120px);
+}
+.foot > .foot__in { min-height: 100vh; min-height: 100lvh; padding-top: 84px; padding-bottom: 18px; display: grid; grid-template: "say sign" 1fr "row row" auto "bar bar" auto / minmax(0, 1fr) auto; column-gap: 40px; align-items: center; }
+.foot__say { grid-area: say; padding-bottom: 28px; }
+.foot__title { font: 800 clamp(2.75rem, min(6.9vw, 15.5svh), 7rem)/.98 var(--font-sans); letter-spacing: -.045em; }
+.foot__title span { display: block; white-space: nowrap; }
+/* his signature, written when the footer arrives */
+.foot__sign { grid-area: sign; width: clamp(230px, 27vw, 400px); aspect-ratio: 640 / 307; margin-bottom: 28px; background: currentColor; -webkit-mask: url(../assets/img/signature-b.png) 50% / contain no-repeat; mask: url(../assets/img/signature-b.png) 50% / contain no-repeat; clip-path: inset(-5% 100% -5% 0); }
+.foot.is-in .foot__sign { clip-path: inset(-5% 0 -5% 0); transition: clip-path 2.2s .2s cubic-bezier(.45, .05, .25, 1); }
+.foot__row { grid-area: row; display: flex; justify-content: space-between; align-items: center; gap: 12px 32px; padding-block: 14px; border-top: 1px solid var(--f-line); }
+.foot ul { list-style: none; margin: 0; padding: 0; display: flex; }
+.foot a { text-decoration: none; }
+.foot ul a { color: inherit; }
+.foot__pages { gap: clamp(20px, 2.3vw, 34px); }
+.foot__pages a { display: flex; align-items: center; min-height: 44px; font-size: 1rem; font-weight: 600; }
+.foot__pages a > span, .foot__more a > span { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; padding-bottom: 3px; transition: background-size .4s var(--ease); }
+.foot__pages a[aria-current] > span { background-size: 100% 1.5px; }
+@media (hover: hover) { .foot :is(.foot__pages, .foot__more) a:hover > span { background-size: 100% 1.5px; } }
+.foot__social { gap: clamp(14px, 1.6vw, 24px); }
+.foot__social a { display: flex; align-items: center; gap: 9px; min-height: 44px; font-size: .9375rem; font-weight: 500; opacity: .86; transition: opacity .25s; }
+.foot__social a:hover { opacity: 1; }
+.foot__social svg { width: 18px; height: 18px; flex: none; }
+.foot__bar { grid-area: bar; display: flex; justify-content: space-between; align-items: center; gap: 4px 24px; font-size: .875rem; color: var(--ink); opacity: .8; }
+.foot__bar i { font-style: normal; } .foot__more { gap: 22px; } .foot__more a { display: flex; align-items: center; min-height: 44px; }
+.foot :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+@media (max-width: 1180px) {
+  .foot__social { gap: 4px; margin-right: -12px; }
+  .foot__social a { width: 44px; justify-content: center; } .foot__social svg { width: 21px; height: 21px; }
+  .foot__social a > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 899px) {
+  .foot > .foot__in { padding-top: 92px; padding-bottom: max(14px, env(safe-area-inset-bottom)); grid-template: "say" auto "sign" 1fr "row" auto "bar" auto / minmax(0, 1fr); }
+  .foot::before { background: linear-gradient(0deg, rgb(var(--f-veil) / .74), rgb(var(--f-veil) / .34) 55%, rgb(var(--f-veil) / .3)), var(--f-wood) 62% 0 / cover; }
+  .foot__say { padding-bottom: 0; } .foot__title { font-size: clamp(2.5rem, 12.6vw, 5.5rem); }
+  .foot__sign { justify-self: end; align-self: center; width: min(74vw, 420px, 62svh); margin: 20px 0; }
+  /* phones: the menu at the top already lists every page, so only the ways to reach him stay here */
+  .foot__row { display: block; padding-block: 16px 14px; } .foot__row nav { display: none; }
+  .foot__social { justify-content: space-between; margin: 0 -12px; } .foot__social:not(:has(li:nth-child(4))) { justify-content: flex-start; gap: 10px; } .foot__social svg { width: 23px; height: 23px; }
+  .foot__bar i { display: none; } .foot__bar { font-size: .8125rem; opacity: .7; } .foot__more { gap: 20px; }
+}
+
+/* ---------- About and Work: nothing slides over the last scene. It rests, then the desk itself becomes the footer ---------- */
+.foot-run { position: relative; z-index: 5; height: 270vh; height: 270svh; margin-top: -100vh !important; margin-top: -100svh !important; pointer-events: none; }
+.foot-run .foot { position: sticky; top: 0; height: 100vh; height: 100dvh; visibility: hidden; }
+.foot-on .foot-run .foot { visibility: visible; } .foot-live .foot-run .foot { pointer-events: auto; }
+.foot-run .foot > .foot__in { opacity: var(--foot, 0); }
+.foot-run .foot::before { opacity: var(--wood-in, 0); background-color: var(--bg); -webkit-mask: none; mask: none; }
+.foot-run .foot > .foot__in { min-height: 100%; transform: translateY(calc((1 - var(--foot, 0)) * 26px)); }
+/* the camera leans in a little while the desk empties */
+.foot-on #gl { transform: scale(calc(1 + var(--wood-in, 0) * .07)); }
+.foot-on :is(#marks, #cue) { opacity: 0 !important; pointer-events: none; }
+.foot-live .cap a { pointer-events: none !important; }
+.page-desk .fin, .foot-on #caps { opacity: calc(1 - var(--wood-in, 0) * 1.7) !important; transition: none; }
+/* the closing line stays clear of the header's line */
+.page-desk .fin { padding-top: max(calc(var(--header-h) + 26px), 12svh); }
+/* a browser without 3D or scripts: the plain page, then the footer below it */
+:is(.failed, html:not(.js)) .foot-run { height: auto; margin-top: 0 !important; pointer-events: auto; }
+:is(.failed, html:not(.js)) .foot-run .foot { position: relative; height: auto; visibility: visible; }
+:is(.failed, html:not(.js)) .foot-run .foot > .foot__in, :is(.failed, html:not(.js)) .foot-run .foot::before { opacity: 1; transform: none; }
+html:not(.js) .foot__sign { clip-path: none; }
+@media (prefers-reduced-motion: reduce) { .foot__sign { clip-path: none !important; } }

@@ -27,7 +27,7 @@ export async function run(film) {
       const n = items[i].length; items[i].forEach((l, j) => { const u = smooth(0, .3, cur - a - .35 - j * (b - a - 1) / n); l.style.opacity = u; l.style.transform = `translateY(${(1 - u) * 18}px)`; }); });
   };
   const tick = t => { requestAnimationFrame(tick); if (hold) return; const dt = Math.min(60, t - last || 16); last = t; if (document.hidden) return; clock += dt / 1000;
-    goal = clamp(scrollY / Math.max(1, root.scrollHeight - innerHeight)) * film.len; cur = Math.abs(goal - cur) < .0004 || still ? goal : cur + (goal - cur) * (1 - Math.exp(-dt / (touch ? 110 : 150))); ctx.mx += (tx - ctx.mx) * .05; ctx.my += (ty - ctx.my) * .05;
+    goal = clamp(scrollY / Math.max(1, $('#track').offsetHeight - innerHeight)) * film.len; cur = Math.abs(goal - cur) < .0004 || still ? goal : cur + (goal - cur) * (1 - Math.exp(-dt / (touch ? 110 : 150))); ctx.mx += (tx - ctx.mx) * .05; ctx.my += (ty - ctx.my) * .05;
     // nothing moved and nothing on screen is alive: leave the picture as it is and let the phone rest
     const moved = Math.abs(cur - drawnAt) > .0002 || Math.abs(tx - ctx.mx) + Math.abs(ty - ctx.my) > .002; if (moved) wake = 3; const pulse = film.alive ? film.alive(cur) : 1; if (!moved && wake <= 0 && (!pulse || clock - (ctx.beat || 0) < (pulse < 1 ? .5 : .03))) return;
     if (wake > 0) wake--; ctx.beat = clock; drawnAt = cur; draw(); if (!moved) return; slow = seen ? slow * .95 + dt * .05 : 16;
@@ -39,9 +39,9 @@ export async function run(film) {
   ['keydown', 'pointerdown', 'touchstart'].forEach(n => addEventListener(n, () => { wh = null; }, { passive: true, capture: true }));
   if (!touch && !still) addEventListener('pointermove', e => { tx = e.clientX / W * 2 - 1; ty = e.clientY / H * 2 - 1; }, { passive: true });
   // a quiet way to jump between the parts
-  if (film.marks) { const nav = $('#marks'), max = () => root.scrollHeight - innerHeight; film.marks.forEach(([t, name]) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<span>${name}</span>`; b.onclick = () => scrollTo({ top: t / film.len * max(), behavior: still ? 'auto' : 'smooth' }); nav.append(b); }); }
+  if (film.marks) { const nav = $('#marks'), max = () => Math.max(1, $('#track').offsetHeight - innerHeight); film.marks.forEach(([t, name]) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<span>${name}</span>`; b.onclick = () => scrollTo({ top: t / film.len * max(), behavior: still ? 'auto' : 'smooth' }); nav.append(b); }); }
   const marks = [...document.querySelectorAll('#marks button')]; addEventListener('resize', size);
-  theme(root.dataset.theme !== 'light'); size(); film.warm?.(ctx, draw); cur = goal = clamp(scrollY / Math.max(1, root.scrollHeight - innerHeight)) * film.len; ctx.shade(); draw(); root.classList.add('ready');
+  theme(root.dataset.theme !== 'light'); size(); film.warm?.(ctx, draw); cur = goal = clamp(scrollY / Math.max(1, $('#track').offsetHeight - innerHeight)) * film.len; ctx.shade(); draw(); root.classList.add('ready');
   // a phone may drop the 3D while the page is in the background
   $('#gl').addEventListener('webglcontextrestored', () => location.reload()); requestAnimationFrame(tick);
   if (/[?&]about-test/.test(location.search)) window.about = { film, ctx, theme, at(t, c = 5) { hold = true; cur = t; clock = c; ctx.shade(); draw(); draw(); } };

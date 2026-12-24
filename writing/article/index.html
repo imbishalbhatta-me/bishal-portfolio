@@ -51,6 +51,7 @@
   <link rel="stylesheet" href="../../css/writing.css">
   <link rel="stylesheet" href="../../css/writing-books.css">
   <link rel="stylesheet" href="../../css/writing-pages.css">
+  <link rel="stylesheet" href="../../css/shell.css">
 </head>
 <body class="page-sub">
   <!-- Opening loader: typography reveal (first page of a visit only; see css/styles.css) -->
@@ -132,6 +133,7 @@
           <li><a href="../../about/" data-route="about">About</a></li>
           <li><a href="../../work/" data-route="work">Work</a></li>
           <li><a href="../../writing/" data-route="writing" class="is-active" aria-current="page">Writing</a></li>
+          <li><a href="../../media/" data-route="media">Media</a></li>
           <li><a href="../../contact/" data-route="contact">Contact</a></li>
         </ol>
       </nav>
@@ -147,41 +149,22 @@
   </main>
 
   <!-- ===================== FOOTER ===================== -->
-  <footer class="site-footer">
-    <div class="container">
-      <div class="site-footer__intro">
-        <a class="brand site-footer__brand" href="../../" data-route="home" aria-label="Bishal Bhatta, homepage"><span class="brand__mark" aria-hidden="true"></span><span class="brand__name">BISHAL BHATTA</span></a>
-        <p class="site-footer__tagline">Building, learning and contributing across education, business and innovation.</p>
+  <!-- shared footer: css/shell.css, js/shell.js -->
+  <footer class="site-footer foot">
+    <div class="container foot__in">
+      <div class="foot__say"><p class="foot__title"><span>Not done yet.</span><span>Not even close.</span></p></div>
+      <span class="foot__sign" role="img" aria-label="Bishal’s signature"></span>
+      <div class="foot__row">
+        <nav aria-label="Footer"><ul class="foot__pages"><li><a href="../../" data-route="home"><span>Home</span></a></li><li><a href="../../about/" data-route="about"><span>About</span></a></li><li><a href="../../work/" data-route="work"><span>Work</span></a></li><li><a href="../../writing/" data-route="writing" aria-current="true"><span>Writing</span></a></li><li><a href="../../media/" data-route="media"><span>Media</span></a></li><li><a href="../../contact/" data-route="contact"><span>Contact</span></a></li></ul></nav>
+        <ul class="foot__social" data-footer-connect aria-label="Contact and social links"><li><a href="https://www.linkedin.com/in/bishal-bhatta-42a20b34a/" target="_blank" rel="noopener me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><rect x="4" y="9.5" width="3.2" height="10"/><circle cx="5.6" cy="5.6" r="1.9"/><path d="M10 9.5h3.05v1.4c.45-.83 1.6-1.65 3.3-1.65 3.3 0 3.65 2.2 3.65 4.9v5.35h-3.2v-4.75c0-1.15-.03-2.6-1.6-2.6-1.6 0-1.85 1.25-1.85 2.52v4.83H10z"/></g></svg><span class="site-footer__text">LinkedIn</span></a></li><li><a href="https://www.instagram.com/bishalbhatta_" target="_blank" rel="noopener me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/></g><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg><span class="site-footer__text">Instagram</span></a></li><li><a href="https://www.facebook.com/share/1AW6RFtD2N/" target="_blank" rel="noopener me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.6 21v-7.7h2.6l.4-3h-3V8.4c0-.87.25-1.46 1.5-1.46h1.6V4.25A21 21 0 0 0 14.4 4.1c-2.3 0-3.88 1.4-3.88 3.98v2.22H7.9v3h2.62V21z"/></svg><span class="site-footer__text">Facebook</span></a></li><li><a href="https://tiktok.com/@bishalbhatta_" target="_blank" rel="noopener me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M15.9 3h-3v11.6a2.55 2.55 0 1 1-2.55-2.55c.25 0 .5.04.73.1V9.07a5.6 5.6 0 1 0 4.82 5.53V8.73A7 7 0 0 0 20 10.1V7.1A4.1 4.1 0 0 1 15.9 3z"/></svg><span class="site-footer__text">TikTok</span></a></li><li><a href="mailto:imbishalbhatta@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></g></svg><span class="site-footer__text">Email</span></a></li></ul>
       </div>
-      <div class="site-footer__cols">
-        <nav class="site-footer__col" aria-labelledby="footer-pages">
-          <p class="site-footer__label" id="footer-pages">Pages</p>
-          <ul class="site-footer__links">
-            <li><a href="../../" data-route="home"><span class="site-footer__text">Home</span></a></li>
-            <li><a href="../../about/" data-route="about"><span class="site-footer__text">About</span></a></li>
-            <li><a href="../../work/" data-route="work"><span class="site-footer__text">Work</span></a></li>
-            <li><a href="../../writing/" data-route="writing"><span class="site-footer__text">Writing</span></a></li>
-            <li><a href="../../contact/" data-route="contact"><span class="site-footer__text">Contact</span></a></li>
-          </ul>
-        </nav>
-        <div class="site-footer__col">
-          <p class="site-footer__label" id="footer-connect">Connect</p>
-          <ul class="site-footer__links" data-footer-connect aria-labelledby="footer-connect">
-            <li><a href="https://www.linkedin.com/in/bishal-bhatta-42a20b34a/" target="_blank" rel="noopener me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><rect x="4" y="9.5" width="3.2" height="10"/><circle cx="5.6" cy="5.6" r="1.9"/><path d="M10 9.5h3.05v1.4c.45-.83 1.6-1.65 3.3-1.65 3.3 0 3.65 2.2 3.65 4.9v5.35h-3.2v-4.75c0-1.15-.03-2.6-1.6-2.6-1.6 0-1.85 1.25-1.85 2.52v4.83H10z"/></g></svg><span class="site-footer__text">LinkedIn</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
-            <li><a href="mailto:imbishalbhatta@gmail.com" title="imbishalbhatta@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></g></svg><span class="site-footer__text">Email</span><span class="visually-hidden"> imbishalbhatta@gmail.com</span></a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="site-footer__bar">
-        <p class="site-footer__copy">&copy; <span id="year">2026</span> BISHAL BHATTA. All Rights Reserved.</p>
-        <ul class="site-footer__legal-links">
-          <li><a class="site-footer__legal" href="../../privacy/" data-route="privacy">Privacy</a></li>
-          <li><a class="site-footer__legal" href="../../media/" data-route="media">Media &amp; Press</a></li>
-          <li><a class="site-footer__legal" href="../../notes/" data-route="notes">Notes</a></li>
-        </ul>
+      <div class="foot__bar">
+        <span class="site-footer__copy">© 2026 Bishal Bhatta<i>. All rights reserved.</i></span>
+        <ul class="foot__more"><li><a href="../../privacy/" data-route="privacy"><span>Privacy</span></a></li><li><a href="../../notes/" data-route="notes"><span>Notes</span></a></li></ul>
       </div>
     </div>
   </footer>
+  <!-- /shared footer -->
 
   <script src="../../js/content.js"></script>
   <script src="../../js/content-writing.js"></script>
@@ -190,5 +173,6 @@
   <script src="../../js/writing-pages.js"></script>
   <script src="../../js/writing.js"></script>
   <script src="../../js/main.js"></script>
+  <script src="../../js/shell.js"></script>
 </body>
 </html>

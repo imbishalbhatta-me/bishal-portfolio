@@ -378,7 +378,7 @@
     var boxes = $$('[data-footer-connect]');
     if (!boxes.length) return;
     var person = SITE.person || {};
-    var rows = list.map(function (s) { var k = socialPlatform(s); return { k: k, name: s.label || SOCIAL_NAMES[k] || 'Profile', url: s.url }; });
+    var rows = list.map(function (s) { var k = socialPlatform(s); return { k: k, name: (k !== 'website' && SOCIAL_NAMES[k]) || s.label || 'Profile', url: s.url }; });
     var hasLinkedIn = (SITE.social || []).some(function (s) { return s && socialPlatform(s) === 'linkedin'; });
     if (!hasLinkedIn && /^https:\/\//i.test(person.linkedin || '')) rows.unshift({ k: 'linkedin', name: 'LinkedIn', url: person.linkedin });
     var html = rows.map(function (r) {
