@@ -22,7 +22,7 @@ export async function run(film) {
   const draw = () => {
     film.draw(ctx, cur, still ? 3 : clock); if (film.marks) { const on = film.marks.findLastIndex(([t, , from = t - .9]) => cur >= from); marks.forEach((b, i) => { if ((b.ariaCurrent === 'true') !== (i === on)) b.ariaCurrent = i === on ? 'true' : null; }); } cam.position.copy(ctx.pos); cam.lookAt(ctx.look); cam.setViewOffset(W, H, ctx.ox * W, ctx.oy * H, W, H); cam.updateMatrixWorld(); ren.render(scene, cam);
     root.classList.toggle('night', film.night(cur, ctx.dark)); $('#cue').style.opacity = 1 - smooth(.05, .5, cur);
-    film.caps.forEach(([a, b], i) => { const end = b >= film.len, v = Math.min(a <= 0 ? 1 : smooth(a, a + .36, cur), end ? 1 : 1 - smooth(b - .36, b, cur)), s = caps[i].style; s.opacity = v; s.visibility = v > .01 ? 'visible' : 'hidden'; s.transform = `translateY(${(cur < (a + b) / 2 ? 1 - v : v - 1) * 26}px)`; if (v < .01) return;
+    film.caps.forEach(([a, b], i) => { const end = b >= film.len, v = Math.min(a <= 0 ? 1 : smooth(a, a + .36, cur), end ? 1 : 1 - smooth(b - .36, b, cur)), s = caps[i].style; s.opacity = v; s.visibility = v > .01 ? 'visible' : 'hidden'; if (v < .01) return;
       const k = clamp((cur - a - .25) / (b - a - 1)) * (words[i].length + 3); words[i].forEach((w, j) => { w.style.opacity = .22 + .78 * clamp((k - j) / 3); });
       const n = items[i].length; items[i].forEach((l, j) => { const u = smooth(0, .3, cur - a - .35 - j * (b - a - 1) / n); l.style.opacity = u; l.style.transform = `translateY(${(1 - u) * 18}px)`; }); });
   };
