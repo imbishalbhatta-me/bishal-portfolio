@@ -47,7 +47,7 @@ export const MORE = [
       { side: 'show', html: film('v1naN9ubvs4', 'teaser', 'Play the teaser') },
       { side: 'right', html: `<h3>Three sessions to watch.</h3><ol class="list">${session(1, 'KST1DOhvrL0', 'Understanding the current educational landscape of Nepal')}${session(2, 'sjZ4zmFNsbA', 'The role of EdTech')}${session(3, 'x4ueHza4ND8', 'The future of education')}</ol>` },
       { side: 'show', html: `<div class="one">${pic('round-me', 1500, 844, 'Bishal Bhatta speaking into a microphone at the roundtable')}</div>` }] },
-  { slug: 'sapanako-udaan', name: 'सपनाको उडान २०८२', big: 'सपनाको उडान', lines: ['Where Dreams', 'Take Off'], stack: ['Where', 'Dreams', 'Take Off'], tag: 1, line1: 'Where Dreams Take Off', role: 'Event Director', line: 'A day for students finishing SEE and +2.',
+  { slug: 'sapanako-udaan', name: 'सपनाको उडान २०८२', big: 'सपनाको उडान', lines: ['Where Dreams', 'Take Off'], stack: ['Where', 'Dreams', 'Take Off'], tag: 1, line1: 'Where Dreams Take Off', en: 'Where Dreams Take Off', role: 'Event Director', line: 'A day for students finishing SEE and +2.',
     chapters: [
       { side: 'left', html: '<h3>About 600 students came to explore careers.</h3><p>A day in Sudurpashchim for students finishing SEE and +2, and a stage to show what they can do. Organised by Note Swift with SARC Education Foundation.</p>' + facts(['Role', 'Event Director'], ['Place', 'Bhimdatta, Kanchanpur'], ['Date', '4 July 2025']) },
       { side: 'show', html: `<div class="one">${pic('udaan-crowd', 1800, 1200, 'A volunteer in a Sapanako Udaan 2082 shirt watching a full hall')}</div>` },
@@ -56,9 +56,11 @@ export const MORE = [
     chapters: [
       { side: 'left', html: '<h3>Bringing digital learning to rural schools.</h3><p>A case study on Note Swift, written with three co-authors, about schools with little internet and few devices.</p>' + facts(['Role', 'First author'], ['Date', 'April 2026']) + '<button class="out" type="button" data-read>Read the case study</button>' },
       { side: 'show', html: `<div class="one near">${pic('growth-forum', 1000, 1117, 'Bishal Bhatta in front of the Growth Forum Nepal backdrop, when the review was published')}</div>` }] },
-  { slug: 'sangat', name: 'सङ्गत', big: 'सङ्गत', stack: ['सङ्गत'], ne: 1, role: 'Director', line: 'एक जनचेतनामूलक वृत्तचित्र',
+  { slug: 'sangat', name: 'सङ्गत', big: 'सङ्गत', stack: ['सङ्गत'], ne: 1, en: 'Sangat, a documentary', role: 'Director', line: 'एक जनचेतनामूलक वृत्तचित्र', line2: 'Sangat, an awareness documentary',
     chapters: [
       { side: 'left', html: '<h3>A documentary about drug abuse.</h3><p>I wrote, directed and led this awareness film, made with Sachetana Bal Club.</p>' + facts(['Role', 'Script Writer, Director and Project Lead'], ['Year', '2022']) },
       { side: 'show', html: film('WqgNwSobvoI', 'sangat', 'Play the documentary') }] }
 ];
+// the last words on the page, on a note under the lamp
+export const NEXT = 'next…';
 export const SPLIT = COMPANIES.length, ITEMS = [...COMPANIES, ...MORE];

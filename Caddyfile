@@ -26,6 +26,16 @@
 	@www host www.bishalbhatta.name.np
 	redir @www https://bishalbhatta.name.np{uri} permanent
 
+	# The old company pages: their visitors go straight to the story on the desk
+	redir /work/note-swift/ /work/#note-swift permanent
+	redir /work/note-swift /work/#note-swift permanent
+	redir /work/mitra-learning-solutions/ /work/#mitra permanent
+	redir /work/mitra-learning-solutions /work/#mitra permanent
+	redir /work/vumo-group/ /work/#vumo permanent
+	redir /work/vumo-group /work/#vumo permanent
+	redir /work/offscript/ /work/#offscript permanent
+	redir /work/offscript /work/#offscript permanent
+
 	header {
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"

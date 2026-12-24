@@ -1,7 +1,7 @@
 // One world: a desk. Opening a company never leaves it, the camera flies down to the object.
 import { THREE, mat, mesh, drawn, onTheme, SANS, ease } from './kit.js';
 import { makeObjects, makeLamp, makeClock } from './objects.js';
-import { ITEMS, SPLIT, TITLE, TITLE2 } from './content.js';
+import { ITEMS, SPLIT, TITLE, TITLE2, NEXT } from './content.js';
 const mix = (a, b, k) => a + (b - a) * k, V3 = (...a) => new THREE.Vector3(...a);
 
 // Camera for every chapter: az and el in radians, w/h = what has to fit, y = look height,
@@ -26,6 +26,10 @@ const LAMP = [[5, 8, 5], [6, 7, 4], [6, 8, 1], [5, 7, 4], [4, 8, 6], [5, 8, 5], 
 export function makeWorld(scene, wood, big) {   // big: the widest a word texture needs to be on this screen
   const objs = makeObjects(), lamp = makeLamp(), clock = makeClock(wood), props = [lamp.group, clock.group];
   objs.forEach(o => scene.add(o.group)); scene.add(...props);
+  // an empty note for whatever comes after these: it lands under the lamp at the very end
+  const note = (() => { const g = new THREE.PlaneGeometry(1.24, 1.24, 14, 14), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, .012 + .13 * Math.max(0, -(p.getY(i) / .62) * .7 + .3) ** 2.4); g.computeVertexNormals();
+    const t = drawn(512, 512, (x, d) => { x.fillStyle = d ? '#f6f0e2' : '#e8d9ba'; x.fillRect(0, 0, 512, 512); const s = x.createLinearGradient(0, 0, 0, 120); s.addColorStop(0, 'rgba(70,55,30,.13)'); s.addColorStop(1, 'rgba(70,55,30,0)'); x.fillStyle = s; x.fillRect(0, 0, 512, 120); x.fillStyle = x.strokeStyle = '#1a2340'; x.lineWidth = 3; x.lineJoin = 'round'; x.textAlign = 'center'; x.font = '178px "La Belle Aurore", cursive'; x.lineWidth = 5; x.fillText(NEXT, 256, 316); x.strokeText(NEXT, 256, 316); });
+    const o = mesh(g, new THREE.MeshStandardMaterial({ map: t, roughness: .85, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide })), w = new THREE.Group(); o.rotation.x = -Math.PI / 2; w.add(o); w.visible = false; scene.add(w); return w; })();
   const flat = (o, r) => { o.rotation.x = -Math.PI / 2; o.renderOrder = r; return o; };
   const w2 = wood.clone(); w2.repeat.set(6, 9.9);
   const desk = flat(mesh(new THREE.PlaneGeometry(60, 90), mat('#d2cabd', '#57504a', { map: w2, roughness: .6, bumpMap: w2, bumpScale: .7, depthWrite: false }), 0, 0, 12, false), -5); scene.add(desk);
@@ -84,8 +88,12 @@ export function makeWorld(scene, wood, big) {   // big: the widest a word textur
   }
   // the last scene: low over the desk, with all four awake
   function finale(k, px, out) { const e2 = mix(.5, port ? .56 : .3, k), az = mix(-.3, 0, k) + px * .05, d = D * mix(1.06, port ? 1.16 : 1.04, k); out.look.set(0, .5, port ? .8 : 0); out.pos.set(Math.sin(az) * Math.cos(e2), Math.sin(e2), Math.cos(az) * Math.cos(e2)).multiplyScalar(d).add(out.look); out.ox = 0; out.oy = -H * (port ? .17 : .2); return out; }
+  // after that the camera walks to the lamp: the clock keeps running, and there is a note for the next idea
+  function onward(k, px, out) { finale(1, px, C1); const e2 = port ? .72 : .52, az = px * .05, d = port ? 6 / (2 * tan * W / H) : Math.max(8 / (2 * tan * W / H), 6.6 / (2 * tan)); C2.look.set(port ? .45 : 2.55, .5, port ? -4.7 : -2.2); C2.pos.set(Math.sin(az) * Math.cos(e2), Math.sin(e2), Math.cos(az) * Math.cos(e2)).multiplyScalar(d).add(C2.look); C2.ox = 0; C2.oy = -H * (port ? .08 : .17); between(C1, C2, k, out); }
   // where everything stands for that picture: one calm row, the book lying open, lamp and clock behind
   const END = [[-6.15, .1, .16], [-2.35, .6, -.05], [2.75, .6, -.04], [6.35, .35, -.1]], ENDP = [[-1.7, .5, .1], [2.1, -.5, -.05], [-1.15, 5, .04], [2.35, 5.4, -.08]];
+  // and the way each of them leaves when the camera walks on to the lamp
+  const GO = [[-7, 1], [-6, 4], [-1, 7.5], [6, 3]], GOP = [[-4.5, 5], [4, 5.5], [-3, 6], [3, 6]];
   objs[2].story(0);
   return { objs, lamp, clock, S, LAMP,
     layout(w, h, fov) {
@@ -103,19 +111,20 @@ export function makeWorld(scene, wood, big) {   // big: the widest a word textur
     update(cam, { i, f, q, l, d = 0, hover, dt, calm, px, py, intro }) {
       let busy = false; const go = (o, k, v, sp) => { const n = calm ? v : o[k] + (v - o[k]) * (1 - Math.exp(-sp * dt)); if (Math.abs(v - o[k]) > .0015) busy = true; o[k] = Math.abs(v - n) < .0015 ? v : n; };
       const wakeTo = (a, k, t, s) => { if (a[k] !== t) { a[k] = calm ? t : a[k] + Math.sign(t - a[k]) * Math.min(Math.abs(t - a[k]), dt / s); busy = true; } };
-      const last = f === 0 && d > 2, pan = f > 0 ? side(i) : last ? 0 : Math.min(1, d), gone = f > 0 || last ? 0 : Math.max(0, d - 1), zz = Z1() * pan, e = ease(f), e0 = e, act = f > 0 ? i : last ? -1 : hover;
+      const last = f === 0 && d > 2, pan = f > 0 ? side(i) : last ? 0 : Math.min(1, d), gone = f > 0 || last ? 0 : Math.max(0, d - 1), zz = Z1() * pan, e = ease(f), e0 = e, more = last ? ease(Math.min(1, Math.max(0, d - 3))) : 0, act = f > 0 ? i : last ? -1 : hover;
       // the end of a story: the next company waits further along the same floor, and the camera walks over to it
       const nx = i === SPLIT - 1 ? 0 : i === objs.length - 1 ? SPLIT : i + 1, end = SHOTS[i].length - 2, kn = f > 0 ? Math.min(1, Math.max(0, q - end)) : 0, here = place(i);
       objs.forEach((o, k) => {
         const guest = kn > 0 && k === nx; wakeTo(S.wake, k, act === k || last && k < 4 && d > 2.1 + k * .06 || guest && kn > .55 ? 1 : 0, .85);
         o.wake(S.wake[k], last ? 1 : k === i || guest ? e0 : 0);
         if (last && k > 3) { o.group.visible = false; return; }
-        if (last) { const p = (port ? ENDP : END)[k]; o.group.position.set(p[0], 0, p[1]); o.group.rotation.y = p[2]; o.group.scale.setScalar(k === 2 && port ? .8 : .95); o.group.visible = true; return; }
+        if (last) { const p = (port ? ENDP : END)[k]; o.group.position.set(p[0], 0, p[1]); o.group.rotation.y = p[2]; o.group.scale.setScalar(k === 2 && port ? .8 : .95); o.group.visible = more < .97; const g = (port ? GOP : GO)[k]; o.group.position.x += g[0] * more; o.group.position.z += g[1] * more; return; }
         if (guest) { o.group.position.set(here[0] + GAP, 0, here[1]); o.group.rotation.y = TURN[k]; o.group.scale.setScalar(1); o.group.visible = kn > .12; return; }
         const p = place(k), away = k === i ? 0 : e0 * e0, lift = side(k) ? 0 : 1 - ease(Math.min(1, Math.max(0, (intro - .15 - k * .1) / .5)));
         o.group.position.set(p[0] + (p[0] - here[0] || .1) * away * 1.6, lift * 1.6, p[1] - away * 3); o.group.rotation.y = mix(p[2], TURN[k], k === i ? e0 : 0);
         o.group.scale.setScalar(mix(SIZE[k], 1, k === i ? e0 : 0)); o.group.visible = (k === i && kn < .88 || f < .72) && lift < .98 && (f > 0 ? side(k) === side(i) : side(k) ? d > .06 : d < .9);
       });
+      { const k = last ? Math.min(1, Math.max(0, (d - 3.4) / .5)) : 0, u = 1 - (1 - k) ** 3; note.visible = k > 0; note.position.set((port ? .75 : 2.5) + (1 - u) * .7, .004 + (1 - u) * 2.4, (port ? -3.45 : -.75) + (1 - u) * .5); note.rotation.set((1 - u) * .5, .07 + (1 - u) * .8, (1 - u) * -.4); note.scale.setScalar(port ? 1.25 : 1.2); S.note = +k.toFixed(3); }
       props.forEach(p => { p.visible = last || (f > 0 ? f < .6 && !side(i) : d < .9); });
       if (last) { lamp.group.position.set(port ? 2.5 : 4.3, 0, port ? -5.4 : -2.5); clock.group.position.set(port ? -1.45 : .75, 0, port ? -6 : -3.5); clock.group.rotation.y = 0; } else { lamp.group.position.set(base.lx + e0 * 5, 0, base.lz); clock.group.position.set(base.cx + e0 * 5, 0, base.cz); clock.group.rotation.y = base.cr; }
       // words on the desk: the old ones leave before the new ones come
@@ -127,12 +136,12 @@ export function makeWorld(scene, wood, big) {   // big: the widest a word textur
       const gap = kn > 0 && kn < 1 ? .5 - Math.abs(kn - .5) : 0, dip = 1 - .8 * smooth(.2, .47, gap), le = e0;
       const on2 = kn > .5; const P = objs[on2 ? nx : i].group.position, L = LAMP[on2 ? nx : i], on = Math.min(1, Math.max(0, intro * 3 - .2)), flick = intro < 1 && intro > .1 && intro < .24 ? .35 + .65 * Math.round(Math.abs(Math.sin(intro * 90))) : 1;
       key.position.set(mix(4.2, P.x + L[0], le), mix(15, L[1], le), mix(3.2 + zz, P.z + L[2], le)); key.target.position.set(mix(0, P.x, le), 0, mix(zz, P.z, le)); key.angle = mix(.62, .5, le);
-      key.intensity = on * flick * dip * mix((dark ? 5.2 : 3) * (1 - .42 * S.hov), (dark ? 6.2 : 3), le); focus.intensity = S.hov * (dark ? 5 : 2) * (1 - e); focus.position.set(S.fx + 1, 12, S.fz + 3); focus.target.position.set(S.fx, 0, S.fz);
+      key.intensity = on * flick * dip * mix((dark ? 5.2 : 3) * (1 - .42 * S.hov), (dark ? 6.2 : 3), le) * (1 - more * (dark ? .72 : .3)); focus.intensity = last ? more * (dark ? 4.6 : 1.3) : S.hov * (dark ? 5 : 2) * (1 - e); focus.position.set(S.fx + 1, 12, S.fz + 3); focus.target.position.set(S.fx, 0, S.fz); if (last) { focus.position.set(port ? 1.4 : 3.2, 11, port ? -4 : -1.4); focus.target.position.set(port ? 1 : 2.75, 0, port ? -3.9 : -1.15); }
       rim.intensity = le * dip * (dark ? 1.6 : .5); rim.position.set(P.x - L[0], 4, P.z - 6); rim.target.position.copy(P); lamp.glow(on * flick * (dark ? 1 : .55));
       // camera
-      const u = ease(Math.min(1, intro)), el2 = mix(el - .34, el, u) - py * .025, az = px * .045; A.look.copy(HOME); A.look.z += zz + gone * 7; A.pos.set(Math.sin(az) * Math.cos(el2), Math.sin(el2), Math.cos(az) * Math.cos(el2)).multiplyScalar(mix(D, D2, pan) * mix(.86, 1, u)).add(A.look); A.ox = 0; A.oy = H * mix(port ? -.03 : -.04, port ? 0 : .02, pan);   // the first half sits a little lower, clear of the menu
+      const u = ease(Math.min(1, intro)), el2 = mix(el - .34, el, u) - py * .025, az = px * .045; A.look.copy(HOME); A.look.z += zz + gone * 7; A.pos.set(Math.sin(az) * Math.cos(el2), Math.sin(el2), Math.cos(az) * Math.cos(el2)).multiplyScalar(mix(D, D2, pan) * mix(.86, 1, u)).add(A.look); A.ox = 0; A.oy = H * mix(port ? -.03 : -.04, port ? .025 : .03, pan);   // the first half sits a little lower, clear of the menu
       const sway = (o, s) => { u1.copy(o.pos).sub(o.look).applyAxisAngle(V3(0, 1, 0), px * .06 * s); u1.y += -py * .02 * u1.length() * s; o.pos.copy(o.look).add(u1); };
-      if (last) finale(Math.min(1, d - 2), px, cur);
+      if (last) d > 3 ? onward(more, px, cur) : finale(Math.min(1, d - 2), px, cur);
       else if (f > 0) { shot(i, Math.min(q, end), C1); if (kn > 0) { shot(nx, 0, C2); C2.pos.x += here[0] + GAP - objs[nx].group.position.x; between(C1, C2, kn, B); } else { B.pos.copy(C1.pos); B.look.copy(C1.look); B.ox = C1.ox; B.oy = C1.oy; } sway(B, q > 1.6 && q < 2.4 && i === 0 ? .3 : 1); between(A, B, e, cur); }
       else { cur.pos.copy(A.pos); cur.look.copy(A.look); cur.ox = A.ox; cur.oy = A.oy; }
       cam.position.copy(cur.pos); cam.lookAt(cur.look); cam.setViewOffset(W, H, cur.ox, cur.oy, W, H); cam.updateMatrixWorld();
@@ -152,7 +161,7 @@ export function makeWorld(scene, wood, big) {   // big: the widest a word textur
         if (i === 2) { const to = q < 1.55 ? 0 : q > 2.02 ? 3 : l < .34 ? 1 : l < .67 ? 2 : 3; wakeTo(S, 'page', to, 1.15 / Math.max(1, Math.abs(to - S.page))); objs[2].story(S.page); }
         if (i === 3) { objs[3].story(m, calm ? 0 : S.t, px); if (m > .01 && !calm) busy = true; } }
       // shadows are drawn again only when something they fall from has moved, not for every step of the camera
-      const seen = objs.map(o => +o.group.visible).join(''), sig = [i, f, last, +zz.toFixed(3), seen, on2, S.wake, intro, port, dark, S.fx, S.hov].join() + (f > 0 && i && i < 4 && i !== 2 ? '|' + Math.max(0, 1 - Math.abs(q - 2) * 1.25).toFixed(3) : '') + (f > 0 && i === 9 ? '|' + q.toFixed(3) : ''), moved = sig !== S.sig; S.sig = sig; S.shade = moved;
+      const seen = objs.map(o => +o.group.visible).join(''), sig = [i, f, last, S.note, +more.toFixed(3), +zz.toFixed(3), seen, on2, S.wake, intro, port, dark, S.fx, S.hov].join() + (f > 0 && i && i < 4 && i !== 2 ? '|' + Math.max(0, 1 - Math.abs(q - 2) * 1.25).toFixed(3) : '') + (f > 0 && i === 9 ? '|' + q.toFixed(3) : ''), moved = sig !== S.sig; S.sig = sig; S.shade = moved;
       return busy;
     },
     // draw everything once behind the scenes, so nothing stalls the first time an object is opened

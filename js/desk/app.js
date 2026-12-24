@@ -10,7 +10,7 @@ try { renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true, po
 if (renderer) start();
 
 async function start() {
-  try { await Promise.race([Promise.all(['800 90px Manrope', 'italic 600 90px "Cormorant Garamond"', '800 90px Mukta'].map(f => document.fonts.load(f, /Mukta/.test(f) ? 'सपनाको उडान सङ्गत' : undefined))), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+  try { await Promise.race([Promise.all(['800 90px Manrope', 'italic 600 90px "Cormorant Garamond"', '90px "La Belle Aurore"', '800 90px Mukta'].map(f => document.fonts.load(f, /Mukta/.test(f) ? 'सपनाको उडान सङ्गत' : undefined))), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NeutralToneMapping; setAniso(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(FOV, 1, .5, 90);
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.fog = new THREE.Fog('#fff', 12, 36);
@@ -29,8 +29,8 @@ async function start() {
 
   /* ---- the objects ---- */
   const boxes = [], btn = ITEMS.map((c, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'hot'; b.setAttribute('aria-label', `${c.name}, ${c.role}. Open`);
-    b.innerHTML = '<span class="tag"><b></b><i></i></span>'; b.querySelector('b').textContent = c.big; if (c.ne || c.tag) b.querySelector('b').lang = 'ne'; b.querySelector('i').textContent = c.role;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'hot'; b.setAttribute('aria-label', `${c.name}, ${c.en ? c.en + ', ' : ''}${c.role}. Open`);
+    b.innerHTML = `<span class="tag"><b></b>${c.en ? `<small>${c.en}</small>` : ''}<i></i></span>`; b.querySelector('b').textContent = c.big; if (c.ne || c.tag) b.querySelector('b').lang = 'ne'; b.querySelector('i').textContent = c.role;
     const on = () => { hover = i; tour = 99; draw(); }, off = () => { if (hover === i) { hover = -1; draw(); } };
     b.onclick = () => { location.hash = c.slug; }; b.onfocus = () => { if (!b.matches(':focus-visible')) return; if (Math.abs(wantD - side(i)) > .02) glide(page, spots[side(i)].a, 900); on(); }; b.onblur = off;
     hot.append(b); return b;
@@ -53,7 +53,7 @@ async function start() {
       + c.chapters.map(h => `<section class="ch ${h.side}"><div class="hold"><div class="txt">${h.html}</div>${h.parts ? '<ul class="parts">' + h.parts.map(p => `<li>${p}</li>`).join('') + '</ul>' : ''}</div></section>`).join('')
       + `<section class="ch film end"><button class="cap next" type="button" aria-label="Open ${n.big}"><span class="nx">Next</span><span class="role"></span><span class="line"></span></button></section></div>` + '<div class="sp"></div>'.repeat(c.chapters.length + 2);
     steps = [.55, ...c.chapters.map(h => h.step || 1), 1];
-    [c, n].forEach((o, k) => { $$('#chapters .role')[k].textContent = o.role; $$('#chapters .line')[k].textContent = o.line; }); $('#s-name').textContent = c.name; films($('#chapters')); $$('#chapters [data-read]').forEach(e => { e.onclick = paper; });
+    [c, n].forEach((o, k) => { $$('#chapters .role')[k].textContent = o.role; const e = $$('#chapters .line')[k]; e.textContent = o.line; if (o.line2) { const s = document.createElement('span'); s.className = 'en'; s.textContent = o.line2; e.append(s); } }); $('#s-name').textContent = c.name; films($('#chapters')); $$('#chapters [data-read]').forEach(e => { e.onclick = paper; });
     $('.next').onclick = () => { location.hash = n.slug; }; $('#chapters .end').onclick = e => { if (!e.target.closest('button')) location.hash = n.slug; }; 
     story.scrollTop = 0; was = 0; dir = 1; q = wantQ = l = 0; world.reset(); parts = $$('.parts li'); turns = $$('.turns li').map(e => [e, $$('#chapters .ch').indexOf(e.closest('.ch')), [...e.parentNode.children].indexOf(e), e.closest('.big')]); said = 0; panes = $$('#chapters .ch').map(e => ({ e, on: null, kids: [...e.querySelectorAll('.txt>*,.cap>*')] })); panes.forEach((p, k) => { p.e.addEventListener('focusin', () => { if (Math.abs(wantQ - k) > .3 && p.e.querySelector(':focus-visible')) story.scrollTop = tops[k].a; }); }); measure(); words();
   }
@@ -81,11 +81,11 @@ async function start() {
   /* ---- the page: the desk, its second half, and the ending ---- */
   // the page is as long as the desk: one swipe moves the desk by exactly the same distance
   let run = 1, leave = 1;
-  function measureP() { const v = page.clientHeight, c = $$('#page>.ch'); run = Math.round(world.reach * world.per); leave = Math.round(v * .45); c[0].style.height = run + 'px'; c[1].style.height = leave + v * .55 + 'px'; c[2].style.height = v + 'px'; spots = [{ a: 0 }, { a: run }, { a: c[2].offsetTop }]; wander(); }
+  function measureP() { const v = page.clientHeight, c = $$('#page>.ch'); run = Math.round(world.reach * world.per); leave = Math.round(v * .45); c[0].style.height = run + 'px'; c[1].style.height = leave + v * .55 + 'px'; c[2].style.height = Math.round(v * 2.6) + 'px'; spots = [{ a: 0 }, { a: run }, { a: c[2].offsetTop }]; wander(); }
   const veil = () => { $('#gl').style.opacity = open || f > 0 ? '' : d <= 2 ? 1 - Math.min(1, Math.max(0, (d - 1.3) / .6)) : Math.min(1, (d - 2) / .5); };
   function wander() { if (open) return; const s = page.scrollTop, v = page.clientHeight, end = spots[2].a;
-    // 0 the desk, 1 its second half, 2 to 3 the ending
-    movedAt = performance.now(); wantD = s <= run ? s / run : s < run + leave ? 1 + (s - run) / leave : 2 + Math.min(1, (s - run - leave) / Math.max(1, end - run - leave - 2)); body.classList.toggle('done', wantD > 2.8); body.classList.toggle('last', wantD > 1.25); away = Math.max(0, 1 - Math.max(0, wantD - 1) * 5); $('#cue').style.opacity = Math.max(0, 1 - s / (v * .16));
+    // 0 the desk, 1 its second half, 2 to 3 the ending, 3 to 4 the lamp and the note
+    movedAt = performance.now(); wantD = s <= run ? s / run : s < run + leave ? 1 + (s - run) / leave : 2 + Math.min(1, (s - run - leave) / Math.max(1, end - run - leave - 2)) + Math.min(1, Math.max(0, (s - end - v * .4) / (v * .85))); body.classList.toggle('done', wantD > 2.8 && wantD < 3.2); body.classList.toggle('next-on', wantD > 3.6); body.classList.toggle('last', wantD > 1.25); away = Math.max(0, 1 - Math.max(0, wantD - 1) * 5); $('#cue').style.opacity = Math.max(0, 1 - s / (v * .16));
     if (tour < SPLIT && s > 20) { tour = 99; hover = -1; } if (touch && tour === 99 && Math.abs(wantD - Math.round(wantD)) > .05) hover = -1; if (!seen2 && wantD === 1) { seen2 = true; tour = SPLIT; tourAt = 0; } else if (tour >= SPLIT && tour < 99 && seen2 && Math.abs(wantD - 1) > .1) { tour = 99; hover = -1; } draw(); }
   page.addEventListener('scroll', wander, { passive: true });
   const reader = $('#reader');
@@ -138,7 +138,7 @@ async function start() {
     if (stop) return; if (!once) requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; let busy = false;
     if (intro < 1 && !(root.classList.contains('has-loader') && !root.classList.contains('loader-done'))) { intro = Math.min(1, intro + dt / 2.1); busy = true; }
     const w = open ? 1 : 0; if (f !== w) { f = calm ? w : f + Math.sign(w - f) * Math.min(Math.abs(w - f), dt / 1.35); busy = true; if (f === 0) world.reset(); }
-    if (d !== wantD) { if (calm || Math.abs(d - wantD) < .0006 && Math.abs(vd) < .004) { d = wantD; vd = 0; } else if (d < 2.001 && wantD <= 2) d = wantD; else d = damp(d, wantD, 9, dt); d = Math.min(3, Math.max(0, d)); busy = true; }
+    if (d !== wantD) { if (calm || Math.abs(d - wantD) < .0006 && Math.abs(vd) < .004) { d = wantD; vd = 0; } else if (d < 2.001 && wantD <= 2) d = wantD; else d = damp(d, wantD, 9, dt); d = Math.min(4, Math.max(0, d)); busy = true; }
     if (q !== wantQ) { q = calm || Math.abs(q - wantQ) < .0008 ? wantQ : damp(q, wantQ, touch ? 12 : 9, dt); busy = true; }
     if (say >= 0 && said !== say) { said = calm || Math.abs(said - say) < .0008 ? say : damp(said, say, 9, dt); ink(); busy = true; }
     if (!calm && (Math.abs(px - tx) > .002 || Math.abs(py - ty) > .002)) { px = damp(px, tx, 4, dt); py = damp(py, ty, 4, dt); busy = true; }

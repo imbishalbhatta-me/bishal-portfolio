@@ -101,3 +101,11 @@ dl{margin:30px 0 0;display:grid;grid-template-columns:92px 1fr}dt,dd{margin:0;bo
 /* inside the site */
 .site-header{background:none}.site-header__inner{border-color:transparent}.menu-overlay{z-index:120}svg{max-width:none}.plain a{text-decoration:underline;text-underline-offset:4px}.plain ul{margin:14px 0 30px;padding:0;list-style:none}.plain li{padding:6px 0}.no-gl .plain{overflow:auto}
 .is-open .site-header .menu-toggle{display:none}
+
+/* small English lines under the Nepali titles */
+.tag small{display:block;font-weight:600;font-size:15px;line-height:1.35;color:var(--ink)}.line .en{display:block;font-size:.94em}
+@media(min-aspect-ratio:95/100){.tag small{font-size:clamp(12px,1vw,15px)}}
+@media(max-aspect-ratio:95/100){.tag small{font-size:12.5px;line-height:1.25}}
+@media(max-aspect-ratio:95/100){.film .cap:has(.en){padding-bottom:72px}}
+/* the last moment: the words change places in the same spot, nothing slides */
+.nxt{margin:0;font-weight:800;letter-spacing:-.035em;line-height:1.04;font-size:clamp(38px,5.6vw,96px)}.fin.nxt>span{display:block;opacity:0;transform:none;transition:opacity .7s}.next-on .fin.nxt>span{opacity:1}
