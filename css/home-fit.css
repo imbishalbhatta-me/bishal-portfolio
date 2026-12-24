@@ -51,17 +51,10 @@ html { scroll-padding-top: 0; }
   .n-two .section-end { position: absolute; right: var(--gutter); top: calc(var(--gap) + var(--title) * var(--title-fit, 1) * 1.06 - 8px * var(--u)); margin: 0; }
 
   .people .section-lead { font-size: calc(1.0625rem * var(--u)); }
-  /* People: one centred card, nearly square */
+  /* People: only the space around the card; the card itself stays as css/people.css has it */
   .people { padding-bottom: 24px; }
   .people .section-head { margin-bottom: 14px !important; }
-  .people__stage { --lift: 12px; }
-  .people__track { max-width: min(540px, 360px + 20svh); }
   .people__carousel { gap: 8px; }
-  .person { grid-template-columns: minmax(0, 35%) minmax(0, 1fr); gap: 22px; padding: 0 22px 18px 20px; }
-  .person__portrait { min-height: 0; }
-  .person__body { padding-top: 16px; }
-  .person__text { font-size: clamp(.84375rem, 1.95svh, 1rem); line-height: 1.5; margin-top: 10px; padding-top: 10px; }
-  .person__foot { margin-top: 10px; }
 }
 @media (min-width: 900px) and (min-height: 540px) and (prefers-reduced-motion: no-preference) {
   .drv-hold { --view: 100svh; margin-top: calc(var(--gap) * -1); height: calc(var(--view) + var(--drv-run)); }
@@ -132,11 +125,6 @@ html { scroll-padding-top: 0; }
   .people__heading { gap: 6px; }
   .people .section-head { margin-bottom: 14px !important; }
   .people__carousel { gap: 6px; }
-}
-@media (max-width: 639px) {
-  .person { grid-template-columns: minmax(0, 34%) minmax(0, 1fr); padding-bottom: 12px; }
-  .person__text { margin-top: 10px; padding-top: 10px; line-height: 1.45; }
-  .person__foot { margin-top: 8px; }
 }
 /* the header comes back over a held section when you scroll up: its heading makes room */
 .drv-hold__stick, .ctb-hold__stick { transition: translate .5s var(--ease); }
