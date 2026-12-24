@@ -90,6 +90,7 @@ window.BB_BOOKS = x => {
     if (!list.length) { stack.innerHTML = '<article class="d-note t0" data-s="f"><div class="d-full"><div class="b-say"><h2>Small thoughts will start appearing here soon.</h2></div></div></article>'; return; }
     stack.innerHTML = list.map(noteCard).join(''); cards = $$('.d-note', stack);
     const all = list.map((n, i) => i); front = all.shift(); side = all.splice(0, 3); queue = all;
+    if (location.hash === '#all-notes') showAll();      /* a note clicked on the homepage */
     lay(); x.engage(stack); fit1(); document.fonts.ready.then(fit1); requestAnimationFrame(() => requestAnimationFrame(() => stack.classList.add('is-ready')));
     new MutationObserver(counts).observe(stack, { subtree: true, childList: true, characterData: true });
     const kept = wr.draft();

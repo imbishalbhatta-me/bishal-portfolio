@@ -17,7 +17,7 @@ export const COMPANIES = [
       { side: 'left', html: '<h3>A group of companies runs on good decisions.</h3><p>VUMO is a holding company that builds and grows businesses across industries. I advise its Founder and CEO on where the group goes next.</p>' },
       { side: 'right', step: 2.5, html: '<h3>Where I help most.</h3><ol class="turns"><li>Corporate strategy</li><li>New ventures</li><li>Strategic partnerships</li></ol>' },
       { side: 'left', html: '<h3>An advisor rather than an operator.</h3><p>My role is non-executive. I bring an independent view on direction, growth and risk, and the final decisions stay with the leadership.</p>' }] },
-  { slug: 'offscript', name: 'OFFSCRIPT', big: 'OFFSCRIPT', stack: ['OFF', 'SCRIPT'], role: 'Co-founder', line: 'Beyond the obvious. Into the stories that matter.',
+  { slug: 'offscript', name: 'OFFSCRIPT', big: 'OFFSCRIPT', stack: ['OFF', 'SCRIPT'], role: 'Co-Founder', line: 'Beyond the obvious. Into the stories that matter.',
     chapters: [
       { side: 'left', html: '<h3>There is always more to a story than what we see.</h3><p>OFFSCRIPT is an independent media and learning platform from Nepal. I co-founded it with Vivaan Bhatt.</p>' },
       { side: 'low', step: 1.2, html: '<h3>First up: The Business Files.</h3><p>One Nepali business at a time, told in short videos in Nepali and English.</p>' },

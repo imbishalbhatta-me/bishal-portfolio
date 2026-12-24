@@ -89,7 +89,9 @@
     ]
   }
   </script>
+  <link rel="stylesheet" href="css/writing-desk.css">
   <link rel="stylesheet" href="css/shell.css">
+  <link rel="stylesheet" href="css/home-fit.css">
 </head>
 <body>
   <!-- Opening loader: typography reveal (first page of a visit only; see css/styles.css) -->
@@ -301,16 +303,25 @@
 
     <!-- ===================== WRITING ===================== -->
     <section class="section writing" id="writing" aria-labelledby="writing-title" data-section="writing" data-cms-section="writing">
-      <div class="container">
+      <div class="container n-one">
         <header class="section-head">
           <h2 class="section-title reveal" id="writing-title" data-cms="writing.title">Thoughts &amp; Perspectives.</h2>
           <div class="section-head__aside reveal">
             <p class="section-lead" data-cms="writing.lead">Ideas, lessons, and perspectives from my journey — on business, education, and beyond.</p>
           </div>
         </header>
-        <!-- the newest notes, one card at a time: js/latest-notes.js -->
+        <!-- the newest notes as sticky notes: js/latest-notes.js -->
         <div class="wb latest-notes" id="latest-notes" hidden>
           <div class="latest-notes__stage" id="latest-notes-stage"></div>
+        </div>
+        <div class="wb n-reply" id="latest-notes-reply"></div>
+      </div>
+      <div class="container n-two">
+        <div class="n-top">
+          <div>
+            <h3 class="section-title reveal">Longer thoughts.</h3>
+            <p class="section-lead reveal">Open a book and read on.</p>
+          </div>
         </div>
         <!-- the articles as three books: js/stories.js -->
         <div class="wb s-books" id="article-grid"></div>

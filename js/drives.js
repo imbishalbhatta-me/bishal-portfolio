@@ -28,10 +28,11 @@
     var still = media('(prefers-reduced-motion: reduce)'), wide = media('(min-width: 900px)');
     function box(cls, tag) { var el = document.createElement(tag || 'div'); el.className = cls; return el; }
 
-    /* The hold: a taller box with the list sticking inside it */
+    /* The hold: a taller box with the heading, the list and the section's link sticking inside it */
     var hold = box('drv-hold'), stick = box('drv-hold__stick');
-    list.parentNode.insertBefore(hold, list);
-    hold.appendChild(stick); stick.appendChild(list);
+    var head = list.parentNode.querySelector('.section-head'), end = list.parentNode.querySelector('.section-end');
+    list.parentNode.insertBefore(hold, head || list);
+    hold.appendChild(stick); if (head) stick.appendChild(head); stick.appendChild(list); if (end) stick.appendChild(end);
 
     /* Each panel is always laid out at its open size. The link places it and cuts
        its leading edge, .drv__win cuts the far edge, .drv__in stands still inside. */

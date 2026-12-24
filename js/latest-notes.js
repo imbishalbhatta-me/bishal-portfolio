@@ -1,12 +1,12 @@
 /* ==========================================================================
    Bishal Bhatta — "Latest notes" (homepage, Thoughts & Perspectives)
    --------------------------------------------------------------------------
-   The newest PUBLISHED notes from the Supabase table public.notes, as one
-   centred deck of cards: the same card as on the Writing page (its look
-   comes from css/writing-books.css), with one arrow to the next note. Swipe,
-   drag or the arrow keys work too, and a click on the card opens the note on
-   the Notes page. Like and Reply work as on the Writing page: Reply opens a
-   small box under the card, and both need a Google sign-in. Notes are written
+   The newest PUBLISHED notes from the Supabase table public.notes, as sticky
+   notes: the same as on the Writing page (their look comes from
+   css/writing-desk.css), with one arrow to the next note. Swipe, drag or the
+   arrow keys work too, and a click on a note opens the Writing page with all
+   notes. Like and Reply work as on the Writing page: Reply opens a small box
+   beside or under the note, and both need a Google sign-in. Notes are written
    in the admin panel. If no note is published, or the database can't be
    reached, the block stays hidden.
 
@@ -19,7 +19,8 @@
 
   var box = document.getElementById('latest-notes');
   var stage = document.getElementById('latest-notes-stage');
-  if (!box || !stage) return;
+  var talk = document.getElementById('latest-notes-reply');
+  if (!box || !stage || !talk) return;
 
   var SITE = window.SITE || {};
   var cfg = SITE.supabase || {};
@@ -71,39 +72,61 @@
   var WR = window.BB_WR ? window.BB_WR(tools(null)) : null;      /* shared with the Writing page: js/writing-pages.js */
   function tools(backend) { return { esc: esc, md: String, src: String, href: noteHref, backend: backend }; }
 
+  /* A sticky note: the look is the Writing page's (css/writing-desk.css) */
   function Card(n, i, all) {
-    var author = String(n.author_name || '').trim() || siteAuthor();
-    var pic = imgSrc(n.author_image) || (author === siteAuthor() ? siteAvatar() : null);
-    var href = esc(noteHref(n.slug));
+    var author = String(n.author_name || '').trim() || siteAuthor(), own = author === siteAuthor();
     var line = n.categories && n.categories.name ? String(n.categories.name) : fmtDate(n.published_at);
-    var source = !n.source ? '' : ' \u00b7 ' + (isWeb(n.source_url)
-      ? '<a href="' + esc(n.source_url) + '" target="_blank" rel="noopener noreferrer">' + esc(n.source) + '</a>' : esc(n.source));
+    var source = !n.source ? '' : ' \u00b7 ' + esc(n.source);
     var text = String(n.content).trim(), more = '';
-    if (text.length > 420) { text = text.slice(0, 390).replace(/\s+\S*$/, '') + '\u2026'; more = '<a href="' + href + '">Read the full note</a>'; }
-    return '<article class="b-card' + (n.title ? '' : ' b-plain') + '" data-note="' + esc(n.id) + '" data-to="' + href + '">' +
-      '<header class="b-hd">' + (pic ? '<img src="' + esc(pic) + '" alt="" width="52" height="52" decoding="async">' : '') +
-        '<span><b>' + esc(author) + '</b><small>' + esc(line) + source + '</small></span></header>' +
-      '<div class="b-say">' + (n.title ? '<h3><a href="' + href + '">' + esc(n.title) + '</a></h3>' : '') + paras(text) + (more || (n.title ? '' : '<a class="visually-hidden" href="' + href + '">Open this note</a>')) + '</div>' +
+    if (text.length > 420) { text = text.slice(0, 390).replace(/\s+\S*$/, '') + '\u2026'; more = '<a class="b-full" href="' + esc(noteHref(n.slug)) + '">Read the full note</a>'; }
+    return '<article class="d-note t' + i % 3 + (n.title ? '' : ' b-plain') + '" data-note="' + esc(n.id) + '" data-s="x"><div class="d-full">' +
+      '<header class="d-hd"><span>' + (own ? '' : '<b>' + esc(author) + '</b> \u00b7 ') + esc(line) + source + '</span>' + (own ? '<img src="' + BASE + 'assets/img/signature-b.png" alt="">' : '') + '</header>' +
+      '<div class="b-say">' + (n.title ? '<h2>' + esc(n.title) + '</h2>' : '') + paras(text) + more + '<a class="visually-hidden" href="' + esc(ALL) + '">See all notes</a></div>' +
       '<footer class="b-ft"><span class="ln-act" hidden>' + (WR ? WR.likeBtn(n) + WR.replyBtn() : '') + '</span>' +
         (all.length > 1 ? '<button type="button" class="b-nx" data-next aria-label="Next note">' + ARROW + '</button>' : '') + '</footer>' +
-    '</article>';
+      '</div><span class="d-mini" aria-hidden="true"><img src="' + BASE + 'assets/img/logo-mark.png" alt=""></span></article>';
   }
 
-  /* One card at a time. The deck is as tall as the note it shows; the change is eased (css). */
-  var stack = null, cards = [], tall = [], current = 0, notes = [];
-  function go(i) {
-    keepWords();
-    current = (i + cards.length) % cards.length;
-    cards.forEach(function (c, k) { c.classList.toggle('is-on', k === current); c.inert = k !== current; });
-    if (tall.length) stack.style.height = tall[current] + 'px';
-    showWords();
+  /* One note is open in front, the next ones lie face down: two under it. The front one peels away and the next turns over. */
+  var ALL = BASE + (typeof routes.writing === 'string' ? routes.writing : 'writing/') + '#all-notes';      /* js/writing-books.js lays them all out */
+  var stack = null, cards = [], notes = [], current = 0;
+  var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function lay() {
+    cards.forEach(function (c, i) {
+      var k = (i - current + cards.length) % cards.length;
+      c.setAttribute('data-s', !k ? 'f' : k < 3 ? 'p' + k : 'x');
+      c.querySelector('.d-full').inert = !!k;
+    });
   }
+  function play(c, cls, ms) {
+    c.classList.remove('is-out', 'is-in', 'is-turn'); void c.offsetWidth; c.classList.add(cls);
+    clearTimeout(c.t); c.t = setTimeout(function () { c.classList.remove(cls); }, still ? 0 : ms);
+  }
+  function step(d) {
+    if (cards.length < 2) return;
+    keepWords();
+    var was = cards[current];
+    current = (current + d + cards.length) % cards.length;
+    if (d > 0) { play(was, 'is-out', 560); play(cards[current], 'is-turn', 1150); } else play(cards[current], 'is-in', 640);
+    lay(); showWords();
+  }
+  function go(i) { keepWords(); current = i; lay(); showWords(); }
+  /* All notes have one size: as tall as the longest needs, and never below the end of the screen.
+     The text of a long note gives way a little for that. */
   function measure() {
     if (!stack) return;
-    stack.classList.add('is-measured'); stack.style.height = '';
-    tall = cards.map(function (c) { return c.offsetHeight; });
-    stack.style.height = tall[current] + 'px'; void stack.offsetHeight;
-    stack.classList.remove('is-measured');
+    cards.forEach(function (c) { c.style.removeProperty('--ns'); });
+    stack.style.height = ''; stack.classList.add('is-measured');
+    var phone = window.innerWidth < 900, w = cards[0].offsetWidth, tall = window.innerHeight;
+    var top = stack.getBoundingClientRect().top - box.closest('.n-one').getBoundingClientRect().top;
+    var room = phone ? tall - top - 24 : Math.min(w * 1.1, tall - 175), max = w * (phone ? 1.12 : .98);
+    max = Math.min(max, Math.max(room, 260));
+    cards.forEach(function (c) {
+      var f = c.querySelector('.d-full'), h = 0;
+      [1, .96, .92, .88, .84].some(function (k) { c.style.setProperty('--ns', k); h = f.offsetHeight; return h <= room; });
+      max = Math.max(max, h);
+    });
+    stack.classList.remove('is-measured'); stack.style.height = Math.ceil(max) + 'px';
   }
 
   function render(rows) {
@@ -111,13 +134,14 @@
       return n && typeof n.slug === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/i.test(n.slug) && String(n.content || '').trim();
     }).slice(0, LIMIT);
     if (!notes.length) { stage.innerHTML = ''; box.hidden = true; return; }
-    stage.innerHTML = '<div class="b-stack" role="group" aria-label="Latest notes">' + (notes.length > 1 ? '<i class="b-pl"></i><i class="b-pl"></i>' : '') + notes.map(Card).join('') + '</div>' +
-      '<form class="b-reply ln-reply" inert><div><div class="b-box"><textarea id="ln-text" maxlength="1000" aria-label="Your reply" placeholder="What\u2019s your take?"></textarea><button class="b-send" aria-label="Send your reply">' + ARROW + '</button></div></div></form>';
-    stack = stage.firstChild; form = stage.querySelector('form'); box2 = form.querySelector('textarea'); cards = Array.prototype.slice.call(stack.querySelectorAll('.b-card'));
+    stage.innerHTML = '<div class="d-stack" role="group" aria-label="Latest notes">' + notes.map(Card).join('') + '</div>';
+    talk.innerHTML = '<form class="b-reply" inert><div><div class="b-box"><textarea id="ln-text" maxlength="1000" aria-label="Your reply" placeholder="What\u2019s your take?"></textarea><button class="b-send" aria-label="Send your reply">' + ARROW + '</button></div></div></form>';
+    stack = stage.firstChild; form = talk.firstChild; box2 = form.querySelector('textarea'); cards = Array.prototype.slice.call(stack.children);
+    form.addEventListener('submit', send);
     box.hidden = false;
     go(0); measure();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-    requestAnimationFrame(function () { box.classList.add('is-in'); });
+    requestAnimationFrame(function () { box.classList.add('is-in'); requestAnimationFrame(function () { stack.classList.add('is-ready'); }); });
     if (window.BB_WRITING_LOAD && WR) near(box, function () { window.BB_WRITING_LOAD().then(live, function () { /* no database: no Like or Reply, the notes stay */ }); });
   }
 
@@ -146,7 +170,7 @@
     box.scrollIntoView({ block: 'center', behavior: 'instant' });
     if (backend.signedIn()) { backend.say('You\u2019re signed in. Send your reply when you\u2019re ready.'); box2.focus({ preventScroll: true }); }
   }
-  stage.addEventListener('submit', function (e) {
+  function send(e) {
     e.preventDefault(); if (!ready) return;
     var n = notes[current], card = cards[current];
     ready.post(n, box2, form.querySelector('button')).then(function (ok) {
@@ -154,50 +178,59 @@
       words[n.id] = ''; if (notes[current] === n) open(false);
       var c = card.querySelector('[data-comment-count]'); c.textContent = +c.textContent + 1;
     });
-  });
-  /* On computers the card also follows the height of the window (css) */
+  }
   function size() { return window.innerWidth + (window.innerWidth > 899 ? 'x' + window.innerHeight : ''); }
   var seen = size();
-  window.addEventListener('resize', function () { if (size() !== seen) { seen = size(); measure(); } });
+  window.addEventListener('resize', function () { if (stack && size() !== seen) { seen = size(); lay(); measure(); } });
 
-  /* The arrow, a swipe or drag, a sideways two-finger swipe, the arrow keys; anywhere else on the card opens the note. */
-  var swiped = false, down = null;
-  function step(d) { if (cards.length > 1) go(current + d); }
+  /* The arrow, a swipe or drag, a sideways two-finger swipe, the arrow keys; anywhere else on a note opens all notes. */
+  var held = null, swiped = false;
+  function focusNext() { var b = cards[current].querySelector('[data-next]'); if (b) b.focus({ preventScroll: true }); }
   stage.addEventListener('click', function (e) {
     if (swiped) { e.preventDefault(); return; }
     if (e.target.closest('[data-b="reply"]')) {
       var on = !form.classList.contains('is-open'); open(on);
-      if (on) box2.focus({ preventScroll: true });
+      if (on) box2.focus({ preventScroll: window.innerWidth > 899 });
       return;
     }
     if (e.target.closest('[data-next]')) {
       var typed = document.activeElement === e.target.closest('[data-next]');
-      step(1); var b = cards[current].querySelector('[data-next]'); if (typed && b) b.focus({ preventScroll: true });
+      step(1); if (typed) focusNext();
       return;
     }
-    var c = e.target.closest('[data-to]');
-    if (c && !e.target.closest('a, footer') && !String(window.getSelection())) location.href = c.getAttribute('data-to');
+    if (e.target.closest('.d-note') && !e.target.closest('a, button, footer') && !String(window.getSelection())) location.href = ALL;
   });
   stage.addEventListener('dragstart', function (e) { e.preventDefault(); });
-  stage.addEventListener('pointerdown', function (e) { down = e.target.closest('form') ? null : { x: e.clientX, y: e.clientY }; });
-  stage.addEventListener('pointercancel', function () { down = null; });
-  window.addEventListener('pointerup', function (e) {
-    if (!down) return;
-    var dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;
-    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy)) return;
-    swiped = true; setTimeout(function () { swiped = false; }, 60);
-    var s = window.getSelection(); if (s) s.removeAllRanges();
-    step(dx < 0 ? 1 : -1);
+  stage.addEventListener('pointerdown', function (e) { if (!e.button && cards.length > 1 && e.target.closest('.d-stack')) held = { x: e.clientX, y: e.clientY, on: false, c: cards[current] }; });
+  window.addEventListener('pointermove', function (e) {      /* the front note follows the finger */
+    if (!held) return;
+    var dx = e.clientX - held.x;
+    if (!held.on) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - held.y)) return;
+      held.on = swiped = true; held.c.classList.add('is-held');
+    }
+    held.c.style.transform = 'translate3d(' + dx + 'px,' + -Math.abs(dx) * .05 + 'px,0) rotate(' + dx * .035 + 'deg)';
   });
+  function drop(e) {
+    if (!held) return;
+    var h = held, s = h.c.style, dx = e.type === 'pointercancel' ? 0 : e.clientX - h.x; held = null;
+    if (!h.on) return;
+    h.c.classList.remove('is-held'); s.transform = '';
+    setTimeout(function () { swiped = false; }, 60);
+    if (Math.abs(dx) < 48) return;
+    s.setProperty('--fx', dx + 'px'); s.setProperty('--fr', dx * .035 + 'deg'); s.setProperty('--to', dx < 0 ? -1 : 1);
+    step(1);
+    setTimeout(function () { ['--fx', '--fr', '--to'].forEach(function (p) { s.removeProperty(p); }); }, 660);
+  }
+  window.addEventListener('pointerup', drop); window.addEventListener('pointercancel', drop);
   stage.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && e.target === box2 && !box2.value.trim()) { open(false); return; }
-    if (e.target === box2 || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
-    e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1);
-    var b = cards[current] && cards[current].querySelector('[data-next]'); if (b) b.focus({ preventScroll: true });
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1); focusNext();
   });
+  talk.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box2.value.trim()) open(false); });
   var sum = 0, did = false, quiet = null;
   stage.addEventListener('wheel', function (e) {
-    if (e.ctrlKey || e.target === box2 || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
     e.preventDefault(); clearTimeout(quiet); quiet = setTimeout(function () { sum = 0; did = false; }, 140);
     if (did) return;
     sum += e.deltaX * (e.deltaMode ? 16 : 1);

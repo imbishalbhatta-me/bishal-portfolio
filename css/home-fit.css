@@ -1,0 +1,204 @@
+/* Homepage: every section fits one screen, with one small, equal gap between sections (loaded last).
+   --gap is that gap: the space under the thin line that starts every section, and above the next one. --one is the rest of the screen, and the photos, cards,
+   notes and books take their size from it, so nothing is cut off at the bottom. A section is never
+   stretched to fill the screen, so no empty strip is left under it. Remove this file to undo. */
+:root { --gap: 40px; --one: calc(min(100svh, 980px) - var(--gap)); }
+main > .section { scroll-margin-top: 0; }
+/* the same thin line starts every section */
+main > .section:not(.hero, .writing) { position: relative; }
+main > .section:not(.hero, .writing)::before, .n-one::after, .n-two::after {
+  content: ""; position: absolute; top: 0; left: 50%; translate: -50% 0; height: 1px; background: color-mix(in srgb, var(--ink) 15%, transparent);
+  width: calc(min(100%, var(--max)) - 2 * var(--gutter));
+}
+.n-one::after, .n-two::after { width: calc(100% - 2 * var(--gutter)); }
+.hero::after { content: none !important; }
+.section-head { border-top: 0; }
+.section-head::before { content: none !important; }
+html { scroll-padding-top: 0; }
+/* what stands at the very bottom of a screen appears together with what is above it */
+.js .section-end.reveal, .js .abt__belief.is-visible ~ .reveal { opacity: 1; transform: none; }
+.js .abt__belief.is-visible ~ .abt__facts .abt__fact { opacity: 1 !important; transform: none !important; }
+
+/* ---------- computers ---------- */
+@media (min-width: 900px) {
+  main > .section:not(.writing) { padding-top: var(--gap); }
+  .section-head { padding-top: 0; margin-bottom: calc(22px * var(--u)) !important; }
+  .people .section-head { margin-bottom: calc(16px * var(--u)) !important; }
+
+  /* A little about me: the photo and folder on the left are as tall as the words on the right */
+  .about { --in: calc(var(--one) - var(--gap)); }
+  .abt { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); grid-template-rows: auto auto; row-gap: calc(18px * var(--u)); align-content: center; align-items: start; padding-block: 0 var(--gap); }
+  .abt__card { grid-row: 1 / span 2; align-self: center; display: grid; justify-items: center; align-content: center; height: max(500px, var(--in)); padding: 20px 20px 24px !important; }
+  .abt__photo, .abt__caption { width: min(94%, (max(500px, var(--in)) - 238px) / 1.02); }
+  .abt__photo { aspect-ratio: 1 / 1.02; }
+  .abt__photo img { object-position: 50% 78%; }
+  .abt__caption { font-size: calc(1.5rem * var(--u)); padding: 6px 18px 14px; }
+  .kit { width: min(94%, 440px); margin: -26px 0 0; }
+  .kit__front { padding: 58px 24px 18px; }
+  .abt__title { align-self: end; }
+  .abt__body p { font-size: calc(1.125rem * var(--u)); line-height: 1.55; }
+  .abt__toggle { margin-top: 0; }
+  .abt__belief { margin-top: calc(10px * var(--u)); padding-top: calc(18px * var(--u)); }
+  .abt__belief p { font-size: min(calc(2rem * var(--u)), 2.3vw); line-height: 1.18; }
+  .abt__sign { width: calc(140px * var(--u)); margin-top: calc(4px * var(--u)); }
+  .abt__facts { margin-top: calc(14px * var(--u)); }
+  .abt__fact { padding: 11px 14px; }
+  .abt__cta { margin-top: calc(14px * var(--u)); }
+
+  .drv-hold, .ctb-hold { position: relative; }
+  /* a section's link sits at the right end of its heading, so it no longer needs a row of its own */
+  .drives .section-end, .work .section-end { position: absolute; right: 0; top: calc(var(--gap) + var(--title) * var(--title-fit, 1) * 1.06 - 8px * var(--u)); margin: 0 !important; }
+  .n-two .section-end { position: absolute; right: var(--gutter); top: calc(var(--gap) + var(--title) * var(--title-fit, 1) * 1.06 - 8px * var(--u)); margin: 0; }
+
+  .people .section-lead { font-size: calc(1.0625rem * var(--u)); }
+  /* People: one centred card, nearly square */
+  .people { padding-bottom: 24px; }
+  .people .section-head { margin-bottom: 14px !important; }
+  .people__stage { --lift: 12px; }
+  .people__track { max-width: min(540px, 360px + 20svh); }
+  .people__carousel { gap: 8px; }
+  .person { grid-template-columns: minmax(0, 35%) minmax(0, 1fr); gap: 22px; padding: 0 22px 18px 20px; }
+  .person__portrait { min-height: 0; }
+  .person__body { padding-top: 16px; }
+  .person__text { font-size: clamp(.84375rem, 1.95svh, 1rem); line-height: 1.5; margin-top: 10px; padding-top: 10px; }
+  .person__foot { margin-top: 10px; }
+}
+@media (min-width: 900px) and (min-height: 540px) and (prefers-reduced-motion: no-preference) {
+  .drv-hold { --view: 100svh; margin-top: calc(var(--gap) * -1); height: calc(var(--view) + var(--drv-run)); }
+  .drv-hold__stick { top: 0; height: var(--view); display: flex; flex-direction: column; padding-block: var(--gap); }
+  .drv-hold .drv { flex: 1 1 0; height: auto; min-height: 0; }
+}
+@media (min-width: 900px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .ctb-hold { --view: 100svh; margin-top: calc(var(--gap) * -1); }
+  .ctb-hold__stick { top: 0; justify-content: flex-start; padding-block: var(--gap); }
+  .ctb-hold .ventures--live { flex: 1 1 0; }
+}
+
+/* ---------- phones and tablets ---------- */
+@media (max-width: 899px) {
+  :root { --gap: 32px; --one: calc(min(100svh, 860px) - var(--gap)); }
+  main > .section:not(.writing) { padding-top: var(--gap); }
+  .section-head { padding-top: 0; gap: 8px; margin-bottom: 18px !important; }
+  .section-lead { font-size: 1rem; line-height: 1.45; max-width: 44ch; }
+  .section-end { margin-top: 14px; }
+  .work, .people { padding-bottom: 24px; }
+
+  /* the portrait takes what the words leave, so the button is on the first screen */
+  .hero__frame { height: max(230px, min(100svh, 900px) - var(--header-h) - var(--hl) * 1.36 - 172px); }
+  .hero__content { padding-bottom: 24px; }
+  .hero__foot { margin-top: 14px; gap: 6px; }
+
+  /* A little about me: the photo and the folder are one screen, the words the next */
+  .hero + .about { margin-top: 0; padding-top: var(--gap); scroll-margin-top: 0; }
+}
+@media (max-width: 699px) {
+  .abt { gap: 14px; }
+  .abt__card { --ph: min(100cqw, var(--one) - 292px); height: calc(var(--one) - 62px); min-height: 440px; display: grid; justify-items: center; align-content: center; padding: 18px 16px 22px; }
+  .abt__photo { aspect-ratio: auto; width: 100%; height: calc(var(--one) - 316px); min-height: 200px; }
+  .abt__photo, .abt__caption { width: min(96%, (var(--one) - 316px) / .98); }
+  .abt__photo img { object-position: 50% 74%; }
+  .abt__caption { font-size: 1.375rem; padding: 6px 12px 12px; }
+  .kit { width: 100%; margin: -26px 0 0; }
+  .kit__front { padding: 56px 18px 16px; }
+  .abt__text { padding-block: 12px 24px; }
+  .abt__belief { margin-top: 8px; padding-top: 18px; }
+  .abt__sign { width: 118px; margin-top: 2px; }
+  .abt__facts { margin-top: 14px; gap: 8px; }
+  .abt__fact { padding: 11px 14px; }
+  .abt__cta { margin-top: 14px; }
+}
+@media (max-width: 899px) {
+  /* What drives my work: heading and panels hold together. Its link only led to the next section, so scrolling does the same */
+  .drives .section-end { display: none; }
+  .drv { --drv-strip: 58px; }
+  .drv__tab { font-size: 1rem; }
+  .drv__text { font-size: .9375rem; line-height: 1.45; }
+  .drv__body { bottom: 18px; gap: 8px; }
+}
+@media (max-width: 899px) and (min-height: 540px) and (prefers-reduced-motion: no-preference) {
+  .drv-hold { --drv-h: auto; --drv-run: 90svh; margin-top: calc(var(--gap) * -1); height: calc(var(--one) + var(--gap) + var(--drv-run)); }
+  .drv-hold__stick { top: 0; height: calc(var(--one) + var(--gap)); display: flex; flex-direction: column; padding-block: var(--gap) 24px; }
+  .drv-hold .drv { flex: 1 1 0; height: auto; min-height: 0; max-height: 700px; }
+}
+@media (max-width: 899px) {
+  /* Where I contribute: one company at a time, swiped like the people and the books */
+  .ventures { display: flex; gap: 12px; margin-inline: calc(var(--gutter) * -1); padding: 4px var(--gutter) 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+  .ventures::-webkit-scrollbar { display: none; }
+  .ventures .venture { flex: 0 0 min(88%, 420px); scroll-snap-align: start; display: grid; }
+  .ventures .venture__card { height: 100%; align-content: start; }
+  .venture__shot { aspect-ratio: auto; height: clamp(150px, var(--one) - 424px, 260px); }
+  .venture__shot ~ .venture__part .venture__text { font-size: .9375rem; line-height: 1.5; }
+  .people .eyebrow { font-size: .6875rem; }
+  .people__heading { gap: 6px; }
+  .people .section-head { margin-bottom: 14px !important; }
+  .people__carousel { gap: 6px; }
+}
+@media (max-width: 639px) {
+  .person { grid-template-columns: minmax(0, 34%) minmax(0, 1fr); padding-bottom: 12px; }
+  .person__text { margin-top: 10px; padding-top: 10px; line-height: 1.45; }
+  .person__foot { margin-top: 8px; }
+}
+/* the header comes back over a held section when you scroll up: its heading makes room */
+.drv-hold__stick, .ctb-hold__stick { transition: translate .5s var(--ease); }
+:root:has(.site-header.is-scrolled:not(.is-away)) :is(.drv-hold__stick, .ctb-hold__stick) { translate: 0 calc(var(--header-h) - var(--gap) - 6px); }
+
+/* ---------- Thoughts: sticky notes, then the books, on one desk (the notes' own look: css/writing-desk.css) ---------- */
+.section.writing { position: relative; z-index: 0; isolation: isolate; padding-top: 0; }
+.n-one, .n-two { position: relative; }
+.n-one::before, .n-two::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; width: 100vw; translate: -50% 0; pointer-events: none;
+  --veils: linear-gradient(180deg, rgb(var(--veil) / .8), rgb(var(--veil) / .4) 36%, rgb(var(--veil) / .06) 66%);
+  background: var(--veils), var(--wood-c) var(--wood) 50% / cover;
+}
+.n-two::before { inset: -200px auto 0 50%; -webkit-mask: linear-gradient(#0000, #000 200px, #000 calc(100% - 150px), #0000); mask: linear-gradient(#0000, #000 200px, #000 calc(100% - 150px), #0000); }
+.n-one::before { inset: 0 auto 0 50%; -webkit-mask: linear-gradient(#0000, #000 170px, #000 calc(100% - 200px), #0000); mask: linear-gradient(#0000, #000 170px, #000 calc(100% - 200px), #0000); }
+.writing .s-books::before { content: none; }
+.writing .section-head { border-top: 0; margin: 0 !important; padding-top: 0; }
+.writing .section-head::before { content: none !important; }
+.writing .section-lead { color: var(--ink); opacity: .88; }
+.latest-notes { max-width: none; margin: 0; }
+.n-reply .b-reply { display: grid; max-width: 460px; grid-template-rows: 0fr; opacity: 0; margin: 0; transition: grid-template-rows .45s var(--ease), opacity .35s var(--ease), margin .45s var(--ease); }
+.n-reply .b-reply.is-open { grid-template-rows: 1fr; opacity: 1; margin-top: 22px; }
+.n-reply .b-reply > div { overflow: hidden; min-height: 0; }
+.n-reply .b-box { background: rgb(var(--veil) / .7); border-color: color-mix(in srgb, var(--ink) 34%, transparent); }
+.n-reply .b-box textarea::placeholder { color: var(--ink); opacity: .74; }
+.n-one .ln-act { gap: 26px; }
+
+@media (min-width: 900px) {
+  .n-one, .n-two { padding-top: var(--gap); }
+  .n-one { display: grid; grid-template: "head head head" auto "reply desk ." auto / minmax(0, 1fr) auto minmax(0, 1fr); gap: calc(34px * var(--u)) 44px; padding-bottom: 54px; }
+  .n-one .section-head { grid-area: head; } .n-reply { grid-area: reply; align-self: end; } .latest-notes { grid-area: desk; }
+  .n-one .d-stack { --s: clamp(340px, var(--one) - 222px, 540px); width: var(--s); }
+  .n-one .d-full { padding: 26px 34px 10px; }
+  .n-one .d-note .b-say { font-size: calc(var(--s) * .04 * var(--ns, 1)); line-height: 1.5; }
+  .n-one .d-note .b-say h2 { font-size: calc(var(--s) * .068 * var(--ns, 1)); }
+  .n-one .d-note[data-s="p1"] { z-index: 5; transform: perspective(1800px) translate(26px, 8px) rotate(5deg) scale(1) rotateY(180deg); }
+  .n-one .d-note[data-s="p2"] { z-index: 4; transform: perspective(1800px) translate(-24px, 10px) rotate(-6deg) scale(1) rotateY(180deg); }
+  .n-two { padding-bottom: 20px; }
+  .n-top { display: flex; align-items: end; justify-content: space-between; gap: 32px; }
+  .n-top .section-title { white-space: nowrap; } .n-top .section-lead { margin-top: calc(10px * var(--u)); }
+  .n-two .s-books { margin-top: calc(22px * var(--u)); }
+  .s-row { padding: 12px 0 30px; }
+  .s-bk { --w: min(17.2vw, 262px, (var(--one) - 200px) / 1.72); } .s-bk.is-big { --w: min(21.6vw, 340px, (var(--one) - 200px) / 1.42); }
+}
+@media (max-width: 899px) {
+  .n-two::before { --veils: linear-gradient(180deg, rgb(var(--veil) / .2), rgb(var(--veil) / .66) 40%, rgb(var(--veil) / .3)); }
+  .n-one, .n-two { padding-top: var(--gap); }
+  .n-one { padding-bottom: 36px; } .n-one .section-head { margin-bottom: 20px !important; }
+  .n-one .d-stack { width: min(100%, 460px); }
+  .n-top .section-lead { margin-top: 6px; }
+  .n-two { padding-bottom: 20px; }
+  .n-two .s-row { padding-block: 34px 44px; margin-block: 0 -10px; }
+  .s-bk, .s-bk.is-big { --w: max(180px, min(64vw, 300px, (min(100svh, 860px) - 340px) / 1.34)); }
+  .n-two .b-cap p { color: var(--ink); min-height: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .n-two .b-cap { gap: 12px; }
+  .n-two .section-end { margin-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .n-one .d-stack * { animation: none !important; transition: none !important; } }
+/* the longer introduction takes the place of the quote, so About still fits the screen */
+.abt__intro.is-open ~ .abt__belief { display: none; }
+/* the cream note keeps its edge on the light desk */
+:root[data-theme="light"] .n-one .d-note { box-shadow: 0 0 0 1px rgb(84 62 34 / .1), 0 26px 30px -20px rgb(var(--nsh)), 0 10px 16px -10px rgb(var(--nsh)); }
+@media (max-width: 899px) { .work .section-end { margin: 12px 0 0; } }
+/* short computer screens: the opening ends with the screen too */
+@media (min-width: 1024px) and (max-height: 659px) { .hero { --hero-h: max(540px, 100svh); } }

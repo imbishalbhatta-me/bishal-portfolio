@@ -25,6 +25,7 @@
     hold.style.setProperty('--n', n);
     head.parentNode.insertBefore(hold, head);
     hold.appendChild(stick); stick.appendChild(head); stick.appendChild(list);
+    var end = hold.parentNode.querySelector('.section-end'); if (end) stick.appendChild(end);
     list.classList.add('ventures--live');
     all('a.venture__card .venture__part').forEach(function (part) {
       var more = document.createElement('span'), role = part.querySelector('.venture__role');

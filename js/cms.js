@@ -492,9 +492,25 @@
     }
   }
 
+  /* Bishal co-founded OFFSCRIPT with Vivaan Bhatt. Older published entries still say "Founder". */
+  function coFounder(bundle) {
+    function fix(v) { return typeof v === 'string' ? v.replace(/(^|\u00b7 )Founder$/, '$1Co-Founder') : v; }
+    function each(list) {
+      (Array.isArray(list) ? list : []).forEach(function (p) {
+        if (!p || p.slug !== 'offscript') return;
+        p.role = fix(p.role);
+        var now = ((p.content || {}).contribution || {}).current;
+        if (now) now.label = fix(now.label);
+      });
+    }
+    each(bundle.projects);
+    (((bundle.pages || {}).home || {}).sections || []).forEach(function (s) { each((((s || {}).content || {}).$site || {}).projects); });
+  }
+
   function apply(bundle, opts) {
     opts = opts || {};
     if (!bundle || typeof bundle !== 'object') return;
+    coFounder(bundle);
     var st = bundle.settings || {};
     applyLook(st.appearance, !PREVIEW && opts.persist);
     applyProfile(bundle.profile);
