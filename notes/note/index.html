@@ -51,6 +51,8 @@
   <link rel="stylesheet" href="../../css/writing.css">
   <link rel="stylesheet" href="../../css/writing-books.css">
   <link rel="stylesheet" href="../../css/writing-pages.css">
+  <link rel="stylesheet" href="../../css/writing-desk.css">
+  <link rel="stylesheet" href="../../css/writing-read.css">
   <link rel="stylesheet" href="../../css/shell.css">
 </head>
 <body class="page-sub">
@@ -145,11 +147,11 @@
   </div>
 
   <main id="main">
-    <!-- the titles, the open note and its replies: js/writing-pages.js -->
-    <div class="wb container n-pg" id="n-page" aria-busy="true">
-      <div><h1 class="n-h">All <em>notes.</em></h1><nav class="n-ix" aria-label="Notes"></nav></div>
-      <div class="n-side"></div>
-    </div>
+    <!-- every note on the desk; js/writing-pages.js draws them -->
+    <section class="wb n-all" id="n-page" aria-busy="true">
+      <div class="container"><h1 class="d-title">All notes.</h1><p class="b-lead">Pick one up to read it.</p></div>
+      <div class="container n-side"></div>
+    </section>
   </main>
 
   <!-- ===================== FOOTER ===================== -->
