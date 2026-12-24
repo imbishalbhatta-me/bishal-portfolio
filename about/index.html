@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>About Bishal Bhatta — Beyond the work, there is a story</title>
-  <meta name="claude:search" content="The About page of a personal portfolio for Bishal Bhatta, an education professional and entrepreneur from Nepal. It tells his story in chapters, lists the organisations he works with and his experiences, shares the questions he thinks about, and has a photo journal with a lightbox. Monochrome editorial design in light and dark themes.">
-  <meta name="description" content="The story, work, experiences and perspectives of Bishal Bhatta, an education professional and entrepreneur from Nepal working across education, entrepreneurship and innovation.">
+  <title>About Bishal Bhatta — It starts in Belauri</title>
+  <meta name="claude:search" content="The About page of Bishal Bhatta's portfolio: one wooden desk in 3D that tells where he comes from. His photo of Belauri comes alive and shows his first school, then a photo of him as a boy, his portrait today with the flag of Nepal, his dream, and the desk of his Work page. Light and dark themes.">
+  <meta name="description" content="Bishal Bhatta comes from Belauri, a small village in Kanchanpur, Nepal. Where he started, his first school, and the dream behind his work.">
   <meta name="author" content="Bishal Bhatta">
   <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F5F2EC" media="(prefers-color-scheme: light)">
   <link rel="canonical" href="https://bishalbhatta.name.np/about/">
   <meta property="og:type" content="profile">
   <meta property="og:site_name" content="Bishal Bhatta">
-  <meta property="og:title" content="About Bishal Bhatta — Beyond the work, there is a story">
-  <meta property="og:description" content="The story, work, experiences and perspectives of Bishal Bhatta, an education professional and entrepreneur from Nepal working across education, entrepreneurship and innovation.">
+  <meta property="og:title" content="About Bishal Bhatta — It starts in Belauri">
+  <meta property="og:description" content="Bishal Bhatta comes from Belauri, a small village in Kanchanpur, Nepal. Where he started, his first school, and the dream behind his work.">
   <meta property="og:url" content="https://bishalbhatta.name.np/about/">
   <meta property="og:image" content="https://bishalbhatta.name.np/assets/img/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -45,11 +45,16 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Manrope:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=La+Belle+Aurore&family=Manrope:wght@300;400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="../css/styles.css">
-  <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/about-desk.css">
+  <script type="importmap">{"imports":{"three":"../js/desk/vendor/three.module.min.js","rounded":"../js/desk/vendor/addons/RoundedBoxGeometry.js","room":"../js/desk/vendor/addons/RoomEnvironment.js"}}</script>
+  <link rel="modulepreload" href="../js/desk/vendor/three.module.min.js">
+  <link rel="modulepreload" href="../js/desk/vendor/three.core.min.js">
+  <link rel="preload" as="image" href="../assets/img/about/fields-m2.webp" media="(max-aspect-ratio: 95/100)" crossorigin>
+  <link rel="preload" as="image" href="../assets/img/about/fields-l.webp" media="not all and (max-aspect-ratio: 95/100)" crossorigin>
 </head>
-<body class="page-sub">
+<body class="page-about">
   <!-- Opening loader: typography reveal (first page of a visit only; see css/styles.csss) -->
   <div class="loader" aria-hidden="true">
     <div class="loader__inner">
@@ -140,184 +145,27 @@
   </div>
 
   <main id="main">
-
-    <!-- ===================== INTRODUCTION (typography-led, no image) ===================== -->
-    <section class="ab-intro" id="intro" aria-labelledby="intro-title" data-cms-section="intro" data-cms-fixed>
-      <div class="container">
-        <p class="eyebrow ab-intro__eyebrow" data-cms="intro.eyebrow">Bishal Bhatta</p>
-        <h1 class="ab-intro__title" id="intro-title" data-cms="intro.title">Beyond the Stories</h1>
-        <div class="ab-intro__grid">
-          <p class="ab-intro__identity" data-cms="intro.identity" data-cms-type="seplist" data-cms-plain>Education professional <i aria-hidden="true"></i> Entrepreneur <i aria-hidden="true"></i> Innovation enthusiast</p>
-          <div class="ab-intro__text">
-            <p class="ab-intro__lead" data-cms="intro.lead">I'm Bishal Bhatta. A curious mind exploring education, entrepreneurship, and innovation.</p>
-            <p class="ab-intro__body" data-cms="intro.body">My journey is shaped by the belief that meaningful ideas deserve to be explored, questioned, and eventually put into action. I'm interested in understanding how things work, bringing people and ideas together, and building initiatives that can make a difference.</p>
-            <a class="cta ab-intro__cta" href="#story" data-cms-href="intro.cta_link"><span data-cms="intro.cta_label">Read the story</span><svg aria-hidden="true"><use href="#i-arrow-down"/></svg></a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <nav class="subnav" aria-label="On this page">
-      <div class="container"><ul class="subnav__list"><li><a href="#intro">About</a></li><li><a href="#story">Story</a></li><li><a href="#experience">Experience</a></li><li><a href="#visual-journal">Visual Journal</a></li><li><a href="#media-press">Media &amp; Press</a></li><li><a href="#contact">Contact</a></li></ul></div>
-    </nav>
-
-    <!-- ===================== STORY ===================== -->
-    <section class="section story-sec" id="story" aria-labelledby="story-title" data-cms-section="story">
-      <div class="container">
-        <header class="section-head">
-          <h2 class="section-title reveal" id="story-title" data-cms="story.title">Where it began.</h2>
-          <div class="section-head__aside reveal">
-            <p class="section-lead" data-cms="story.lead">Five chapters of a journey that is still being written.</p>
-          </div>
-        </header>
-        <div class="chapters chapters--rail" id="chapters"></div>
-      </div>
-    </section>
-
-    <!-- ===================== WHAT I DO ===================== -->
-    <section class="section" id="what-i-do" aria-labelledby="what-i-do-title" data-cms-section="what-i-do">
-      <div class="container">
-        <header class="section-head">
-          <h2 class="section-title reveal" id="what-i-do-title" data-cms="what-i-do.title">Three areas. One ongoing journey.</h2>
-          <div class="section-head__aside reveal">
-            <p class="section-lead" data-cms="what-i-do.lead">Education, entrepreneurship, and innovation: different doors into the same question of how to create opportunity.</p>
-          </div>
-        </header>
-        <ol class="areas" id="areas"></ol>
-        <h3 class="sub-title reveal" data-cms="what-i-do.orgs_title">Organisations &amp; initiatives</h3>
-        <ul class="orgs" id="organisations" aria-label="Organisations and initiatives"></ul>
-      </div>
-    </section>
-
-    <!-- ===================== EXPERIENCE ===================== -->
-    <section class="section" id="experience" aria-labelledby="experience-title" data-cms-section="experience">
-      <div class="container">
-        <header class="section-head">
-          <h2 class="section-title reveal" id="experience-title" data-cms="experience.title">Experiences that shaped the journey.</h2>
-          <div class="section-head__aside reveal">
-            <p class="section-lead" data-cms="experience.lead">Contributions, collaborations, and moments of learning, in my own words and without the trophies.</p>
-          </div>
-        </header>
-        <ol class="timeline" id="timeline"></ol>
-      </div>
-    </section>
-
-    <!-- ===================== PERSPECTIVES ===================== -->
-    <section class="section" id="perspectives" aria-labelledby="perspectives-title" data-cms-section="perspectives">
-      <div class="container">
-        <header class="section-head">
-          <h2 class="section-title reveal" id="perspectives-title" data-cms="perspectives.title">Things I think about.</h2>
-          <div class="section-head__aside reveal">
-            <p class="section-lead" data-cms="perspectives.lead">Questions I keep returning to. Some have answers, most are still open.</p>
-          </div>
-        </header>
-        <blockquote class="belief reveal"><p id="belief"></p></blockquote>
-        <ul class="questions" id="questions"></ul>
-      </div>
-    </section>
-
-    <!-- ===================== VISUAL JOURNAL ===================== -->
-    <section class="section" id="visual-journal" aria-labelledby="visual-journal-title" data-cms-section="visual-journal">
-      <div class="container">
-        <header class="section-head">
-          <h2 class="section-title reveal" id="visual-journal-title" data-cms="visual-journal.title">Moments worth documenting.</h2>
-          <div class="section-head__aside reveal">
-            <p class="section-lead" data-cms="visual-journal.lead">A growing archive of portraits, projects, events, and the moments in between.</p>
-          </div>
-        </header>
-        <div class="filters reveal" id="gallery-filters" role="group" aria-label="Filter photographs"></div>
-        <div class="gallery" id="gallery"></div>
-        <p class="gallery__empty" id="gallery-empty" hidden></p>
-      </div>
-    </section>
-
-    <!-- ===================== MEDIA & PRESS ===================== -->
-    <section class="section" id="media-press" aria-labelledby="media-press-title" data-cms-section="media-press">
-      <div class="container">
-        <header class="section-head">
-          <h2 class="section-title reveal" id="media-press-title" data-cms="media-press.title">Media &amp; Press.</h2>
-          <div class="section-head__aside reveal">
-            <p class="section-lead" data-cms="media-press.lead">Official biographies, a fact sheet, photographs, and brand assets for journalists, organisers, and collaborators.</p>
-            <a href="../media/" data-route="media" class="cta" data-cms-href="media-press.cta_link"><span data-cms="media-press.cta_label">Open the media room</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </div>
-        </header>
-        <div class="bio-teaser reveal" id="bio-teaser"></div>
-      </div>
-    </section>
-
-    <!-- ===================== CONTACT ===================== -->
-    <section class="section ab-contact" id="contact" aria-labelledby="contact-title" data-cms-section="contact" data-cms-fixed>
-      <div class="container">
-        <div class="ab-contact__inner">
-          <p class="eyebrow reveal" data-cms="contact.eyebrow">Contact</p>
-          <h2 class="ab-contact__title reveal" id="contact-title" data-cms="contact.title">Let's build something meaningful together.</h2>
-          <div class="ab-contact__links reveal">
-            <a class="ab-contact__mail" href="mailto:imbishalbhatta@gmail.com">imbishalbhatta@gmail.com</a>
-            <div class="ab-contact__row">
-              <a href="../#contact" data-route="home" data-hash="#contact" class="cta"><span>Send a message</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-              <a class="cta" href="https://www.linkedin.com/in/bishal-bhatta-42a20b34a/" target="_blank" rel="noopener"><span>LinkedIn</span><svg aria-hidden="true"><use href="#i-arrow-ur"/></svg></a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+    <div class="plain">
+      <h1>It starts in Belauri.</h1>
+      <p>A small village in Kanchanpur, in the far west of Nepal.</p>
+      <p>The view was wide. The opportunities were few. The yellow building in the fields was my first school.</p>
+      <p>I had no idea what was coming. I study in Kathmandu now, and I carry home with me. Belauri comes everywhere I go.</p>
+      <p>I dream of building things that create opportunities for people who, like me, come from places where opportunities are limited — and proving that where you start doesn’t decide how far you can go.</p>
+      <a class="btn" href="../work/" data-route="work">See my work</a>
+    </div>
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div id="caps"></div>
+    <i id="cue" aria-hidden="true"></i>
+    <div id="track" aria-hidden="true"></div>
   </main>
-
-  <!-- Lightbox -->
-  <dialog class="lightbox" id="lightbox" aria-label="Photograph viewer">
-    <div class="lightbox__inner">
-      <button class="icon-btn lightbox__close" type="button" data-lb="close" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
-      <figure class="lightbox__figure">
-        <img id="lightbox-img" alt="">
-        <figcaption class="lightbox__caption"><span id="lightbox-caption"></span><span class="lightbox__count" id="lightbox-count"></span></figcaption>
-      </figure>
-      <button class="icon-btn lightbox__nav lightbox__nav--prev" type="button" data-lb="prev" aria-label="Previous photograph"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
-      <button class="icon-btn lightbox__nav lightbox__nav--next" type="button" data-lb="next" aria-label="Next photograph"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
-    </div>
-  </dialog>
-
-  <!-- ===================== FOOTER ===================== -->
-  <footer class="site-footer">
-    <div class="container">
-      <div class="site-footer__intro">
-        <a class="brand site-footer__brand" href="../" data-route="home" aria-label="Bishal Bhatta, homepage"><span class="brand__mark" aria-hidden="true"></span><span class="brand__name">BISHAL BHATTA</span></a>
-        <p class="site-footer__tagline">Building, learning and contributing across education, business and innovation.</p>
-      </div>
-      <div class="site-footer__cols">
-        <nav class="site-footer__col" aria-labelledby="footer-pages">
-          <p class="site-footer__label" id="footer-pages">Pages</p>
-          <ul class="site-footer__links">
-            <li><a href="../" data-route="home"><span class="site-footer__text">Home</span></a></li>
-            <li><a href="../about/" data-route="about"><span class="site-footer__text">About</span></a></li>
-            <li><a href="../work/" data-route="work"><span class="site-footer__text">Work</span></a></li>
-            <li><a href="../writing/" data-route="writing"><span class="site-footer__text">Writing</span></a></li>
-            <li><a href="../contact/" data-route="contact"><span class="site-footer__text">Contact</span></a></li>
-          </ul>
-        </nav>
-        <div class="site-footer__col">
-          <p class="site-footer__label" id="footer-connect">Connect</p>
-          <ul class="site-footer__links" data-footer-connect aria-labelledby="footer-connect">
-            <li><a href="https://www.linkedin.com/in/bishal-bhatta-42a20b34a/" target="_blank" rel="noopener me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><rect x="4" y="9.5" width="3.2" height="10"/><circle cx="5.6" cy="5.6" r="1.9"/><path d="M10 9.5h3.05v1.4c.45-.83 1.6-1.65 3.3-1.65 3.3 0 3.65 2.2 3.65 4.9v5.35h-3.2v-4.75c0-1.15-.03-2.6-1.6-2.6-1.6 0-1.85 1.25-1.85 2.52v4.83H10z"/></g></svg><span class="site-footer__text">LinkedIn</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
-            <li><a href="mailto:imbishalbhatta@gmail.com" title="imbishalbhatta@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></g></svg><span class="site-footer__text">Email</span><span class="visually-hidden"> imbishalbhatta@gmail.com</span></a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="site-footer__bar">
-        <p class="site-footer__copy">&copy; <span id="year">2026</span> BISHAL BHATTA. All Rights Reserved.</p>
-        <ul class="site-footer__legal-links">
-          <li><a class="site-footer__legal" href="../privacy/" data-route="privacy">Privacy</a></li>
-          <li><a class="site-footer__legal" href="../media/" data-route="media">Media &amp; Press</a></li>
-          <li><a class="site-footer__legal" href="../notes/" data-route="notes">Notes</a></li>
-        </ul>
-      </div>
-    </div>
-  </footer>
+  <nav id="marks" aria-label="Parts of this page"></nav>
+  <div id="load" aria-hidden="true"><i></i></div>
+  <div id="dim" aria-hidden="true"></div>
+  <noscript><style>.plain{position:static!important;width:auto!important;height:auto!important;clip-path:none!important;max-width:760px;margin:auto;padding:130px 24px 90px!important}.plain p{margin:0 0 20px}.plain a{display:inline-flex!important}#load,#gl,#track,#cue{display:none!important}</style></noscript>
 
   <script src="../js/content.js"></script>
-  <script src="../js/content-about.js"></script>
   <script src="../js/cms.js"></script>
-  <script src="../js/pages.js"></script>
-  <script src="../js/logos.js"></script>
   <script src="../js/main.js"></script>
+  <script type="module" src="../js/about/before.js" onerror="document.documentElement.classList.add('failed')"></script>
 </body>
 </html>
