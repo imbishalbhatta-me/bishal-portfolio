@@ -15,7 +15,7 @@ window.SITE = {
   person: {
     name: "Bishal Bhatta",
     linkedin: "https://www.linkedin.com/in/bishal-bhatta-42a20b34a/",
-    linkedinLabel: "linkedin.com/in/bishal-bhatta",
+    linkedinLabel: "in/bishal-bhatta-42a20b34a",
     email: "imbishalbhatta@gmail.com",
     location: "Kathmandu, Nepal"
   },
@@ -72,23 +72,26 @@ window.SITE = {
     {
       title: "Education & Learning",
       text: "Making learning more accessible, practical, and meaningful.",
-      image: "assets/img/drives-education.webp",
-      alt: "Three students working together with a laptop and notes",
-      href: "#project-note-swift"
+      image: "assets/img/home/drives-education.webp",
+      alt: "A volunteer in a Sapanako Udaan 2082 shirt watching a full hall of students",
+      note: "Sapanako Udaan 2082, Bhimdatta",
+      href: "work/#sapanako-udaan"
     },
     {
       title: "Business & Entrepreneurship",
       text: "Exploring business models, strategy, and opportunities.",
-      image: "assets/img/drives-business.webp",
-      alt: "A presenter talking a team through a sales chart in a meeting room",
-      href: "#project-vumo-group"
+      image: "assets/img/home/drives-business.webp",
+      alt: "Bishal Bhatta pitching MITRA with a microphone in front of the slides",
+      note: "Pitching MITRA at the Hult Prize, 2026",
+      href: "work/#hult-prize"
     },
     {
       title: "Innovation & Technology",
       text: "Turning ideas into practical initiatives and real-world solutions.",
-      image: "assets/img/drives-innovation.webp",
-      alt: "Three children building a small robot car with exposed wiring",
-      href: "#project-mitra"
+      image: "assets/img/home/drives-innovation.webp",
+      alt: "Bishal Bhatta in a Note Swift shirt, working on a laptop",
+      note: "Working on Note Swift",
+      href: "work/#note-swift"
     }
   ],
 
@@ -141,7 +144,7 @@ window.SITE = {
       id: "offscript",
       slug: "offscript",
       name: "OFFSCRIPT",
-      role: "Founder",
+      role: "Co-Founder",
       category: "Media | Business | Innovation",
       text: "Building a media platform for business, innovation, and more.",
       url: null

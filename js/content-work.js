@@ -146,7 +146,7 @@ window.SITE.work = {
       name: "OFFSCRIPT",
       wordmark: "OFFSCRIPT",
       category: ["Media", "Entrepreneurship", "Business Storytelling"],
-      role: "Founder",
+      role: "Co-Founder",
       previousRole: null,
       status: "In development",
       headline: "Every business has a story worth understanding.",
@@ -162,7 +162,7 @@ window.SITE.work = {
       ],
       contribution: {
         current: {
-          label: "Now · Founder",
+          label: "Now · Co-Founder",
           text: "I am developing OFFSCRIPT, shaping what it covers and the formats it will use."
         },
         previous: null
@@ -185,7 +185,7 @@ window.SITE.work = {
       title: "Roborangers of Sudurpashchim",
       year: "2024",
       meta: "Yantra 9.0 Teens",
-      text: "Part of the robotics team experience at Yantra 9.0 Teens, where the team achieved recognition at the event.",
+      text: "Part of the robotics team experience at Yantra 9.0 Teens, where the team won.",
       url: null
     },
     {

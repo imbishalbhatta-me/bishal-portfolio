@@ -1,0 +1,136 @@
+/* Homepage: the same world as the Work and About pages (loaded last).
+   One wooden desk and one warm lamp, over the sections as
+   they were. The desk pictures are stills of the Work page's own 3D objects,
+   so nothing heavy runs here. Remove this file to get the old look back. */
+:root { --wood: url(../assets/img/home/wood-d.webp); --wood-top: url(../assets/img/home/top-d.webp); --wood-c: #5f574e; --veil: 20 18 16; --print: #f3eee4; }
+:root[data-theme="light"] { --wood: url(../assets/img/home/wood-l.webp); --wood-top: url(../assets/img/home/top-l.webp); --wood-c: #efe6d6; --veil: 245 238 226; --print: #fffdf8; }
+@media (max-width: 899px) {
+  :root { --wood: url(../assets/img/home/woodm-d.webp); }
+  :root[data-theme="light"] { --wood: url(../assets/img/home/woodm-l.webp); }
+}
+
+/* ---------- A little about me: a printed photo on the desk ---------- */
+.abt__card { padding: clamp(26px, 8%, 52px) clamp(22px, 9%, 60px) clamp(30px, 9%, 58px); border: 0; background: var(--wood-c) var(--wood-top) 50% / cover; border-radius: 22px; overflow: hidden; }
+.abt__photo, .abt__caption { background: var(--print); rotate: -2.2deg; box-shadow: 0 26px 34px -18px rgb(0 0 0 / .55), 0 3px 8px rgb(0 0 0 / .18); }
+.abt__photo { position: relative; z-index: 1; padding: 12px 12px 0; border-radius: 2px 2px 0 0; aspect-ratio: 1 / 1.12; box-shadow: 0 3px 8px rgb(0 0 0 / .12); }
+.abt__caption { translate: -.1% -1px; padding: 8px 18px 16px; border-radius: 0 0 2px 2px; text-align: center; color: #1a2340; font: 400 clamp(1.375rem, 2.1vw, 1.75rem)/1.12 "La Belle Aurore", cursive; }
+@media (min-width: 700px) { .abt__photo { border-radius: 2px 2px 0 0; aspect-ratio: 1 / 1.14; } }
+
+/* ---------- What drives my work: what each photo shows ---------- */
+.drv__note { font-size: .875rem; font-weight: 600; line-height: 1.4; color: rgba(245, 242, 236, .92); padding-left: 12px; border-left: 2px solid rgba(245, 242, 236, .6); }
+.drv__img img[src*="home/drives-business"] { object-position: 20% 40%; --focus: .3; }
+.drv__img img[src*="home/drives-innovation"] { object-position: 50% 3%; --focus: .19; }
+.drv__img img[src*="home/drives-education"] { object-position: 48% 50%; --focus: .4; }
+@media (min-width: 900px) {
+  .drv__img img[src*="home/drives-business"] { --focus: .12; }
+  .drv__img img[src*="home/drives-innovation"] { --focus: .84; }
+  .drv__img img[src*="home/drives-education"] { --focus: .47; }
+}
+
+/* ---------- Where I contribute: each company's object from the Work desk ---------- */
+.venture__shot { display: block; overflow: hidden; }
+.venture__still { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 52%; }
+:root[data-theme="light"] .venture__still--d, :root:not([data-theme="light"]) .venture__still--l { display: none; }
+@media (max-width: 899px) {
+  .venture__card:has(.venture__shot) { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 18px 20px; overflow: hidden; border-radius: 20px; }
+  .venture__card:has(.venture__shot)::before { content: none; }
+  .venture__shot { grid-column: 1; grid-row: 1; margin: 0 -18px; aspect-ratio: 1.72; }
+  .venture__shot ~ * > * { grid-column: 1 !important; }
+  .venture__shot ~ .venture__id .venture__name { grid-row: 2; margin-top: 16px; }
+  .venture__shot ~ .venture__part .venture__role { grid-row: 3; font-size: .9375rem; }
+  .venture__shot ~ .venture__part .venture__text { grid-row: 4; margin-top: 10px; }
+  .venture__shot ~ .venture__part .venture__more { display: block; grid-row: 5; justify-self: start; margin-top: 14px; padding-bottom: 4px; border-bottom: 1px solid currentColor; font-size: .875rem; font-weight: 700; }
+  .venture__shot ~ .venture__id .venture__cat { display: none; }
+}
+@media (min-width: 640px) and (max-width: 899px) { .venture__shot { aspect-ratio: 2; } }
+@media (min-width: 900px) {
+  .ventures--live { --pad: 34px; }
+  .ventures--live .venture__shot {
+    position: absolute; top: 0; right: 0; bottom: var(--cap); left: calc(var(--left) + var(--gap) / 2);
+    border-radius: 28px 28px 0 0; visibility: hidden; opacity: 0;
+    transition: opacity .5s var(--ease), visibility 0s .5s;
+  }
+  .ventures--live .venture__still { scale: 1.07; transition: scale 1.5s var(--glide); }
+  .ventures--live .venture.is-open .venture__shot { visibility: visible; opacity: 1; transition: opacity .6s var(--ease), visibility 0s; }
+  .ventures--live .venture.is-open .venture__still { scale: 1; }
+  .ventures--live .venture__shot ~ .venture__part { border-top-color: transparent; }
+  .ventures--live .venture__shot:hover ~ .venture__part .venture__more { background-size: 60% 1px; }
+  .ctb-hold .ventures--live { flex-basis: 540px; }
+}
+
+/* ---------- Thoughts & perspectives: the books stand on the desk ---------- */
+.s-books { position: relative; z-index: 0; }
+.s-books::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; width: 100vw; translate: -50% 0; top: -6%; bottom: -128px; pointer-events: none;
+  background: var(--wood) 50% 0 / 100% 100% no-repeat;
+  -webkit-mask: linear-gradient(#000 74%, #0000); mask: linear-gradient(#000 74%, #0000);
+}
+.s-fade { background: linear-gradient(var(--to, 90deg), rgb(var(--veil) / .82) 2%, rgb(var(--veil) / .5) 45%, transparent 90%); }
+.writing .section-end { position: relative; z-index: 1; }
+
+/* ---------- Let's connect: the letter from the Contact page ---------- */
+.connect.mail { padding: 0; border: 0; overflow: hidden; background: var(--wood-c) var(--wood-top) 50% / cover; }
+.mail .connect__info { position: relative; z-index: 1; padding: 34px 22px 8px; }
+.mail::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(var(--veil) / .8), rgb(var(--veil) / .62) 60%, rgb(var(--veil) / .1)); }
+.connect.mail { position: relative; }
+.mail .section-lead, .mail .contact-item__label { color: var(--ink); opacity: .86; }
+.mail__go.btn-solid { align-self: start; width: auto; margin-top: 26px; }
+.mail .contact-list li { border-color: color-mix(in srgb, var(--ink) 20%, transparent); }
+.mail .contact-item__icon { background: rgb(var(--veil) / .7) !important; }
+.mail .contact-item__value { overflow-wrap: anywhere; }
+.mail__art { position: relative; display: block; width: min(84%, 420px); aspect-ratio: 1 / .92; margin: 18px auto 34px; }
+.mail__paper, .mail__env { position: absolute; display: block; font-family: "La Belle Aurore", cursive; transition: transform .7s var(--ease); }
+.mail i { font-style: normal; }
+.mail__paper { left: 3%; right: 5%; top: 3%; height: 62%; rotate: 1.6deg; background: linear-gradient(160deg, #fffefb, #efebe2); color: #1a2340; box-shadow: 0 14px 26px -12px rgb(0 0 0 / .45); border-radius: 2px; }
+.mail__paper i { position: absolute; left: 9%; top: 13%; font-size: clamp(1.5rem, 2.5vw, 2.125rem); line-height: 1; }
+.mail__paper .brand__mark { position: absolute; right: 7%; top: 9%; color: #191919; }
+.mail__env { left: 0; right: 0; bottom: 0; height: 64%; rotate: -2.4deg; background: linear-gradient(170deg, #33312f, #262523); color: #f3eee4; border-radius: 4px; box-shadow: 0 30px 40px -20px rgb(0 0 0 / .65), 0 4px 10px rgb(0 0 0 / .22); }
+.mail__env i { position: absolute; left: 12%; bottom: 17%; font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.25; }
+.mail__stamp { position: absolute; right: 6%; top: 10%; display: grid; justify-items: center; gap: 4px; padding: 9px 11px 7px; background: #f3eee4; color: #191919; border-radius: 1px; font: 600 .6875rem/1 var(--font-sans); }
+.mail__stamp small { font-size: inherit; }
+@media (hover: hover) { .mail__art:hover .mail__paper { transform: translateY(-14px); } }
+@media (min-width: 640px) { .mail .connect__info { padding: 44px 40px 16px; } }
+@media (min-width: 900px) {
+  .connect.mail { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  .mail::before { background: linear-gradient(90deg, rgb(var(--veil) / .84), rgb(var(--veil) / .55) 45%, rgb(var(--veil) / 0) 78%); }
+  .mail .connect__info { padding: 52px 24px 26px 52px; }
+  .mail .contact-list { margin-top: 0; padding-top: 34px; }
+  .mail__art { width: min(82%, 480px); margin: 40px auto; }
+}
+@media (prefers-reduced-motion: reduce) { .venture__still, .mail__paper { transition: none !important; scale: none !important; } }
+
+/* These photos are busier than the old ones, so the words get a darker, softer base */
+.drv__in::after { background: linear-gradient(0deg, rgba(12, 12, 12, .9) 0%, rgba(12, 12, 12, .74) 40%, rgba(12, 12, 12, 0) 80%); }
+@media (min-width: 900px) {
+  .drv__in::after { background: linear-gradient(0deg, rgba(12, 12, 12, .88) 0%, rgba(12, 12, 12, .68) 36%, rgba(12, 12, 12, 0) 72%); }
+}
+
+/* The envelope: a postmark, and the light of the lamp */
+.mail__mark { position: absolute; right: 17%; top: 12%; width: 34%; opacity: .3; rotate: -7deg; stroke-width: 1.1; }
+.mail__stamp { z-index: 0; }
+
+/* Phones: title, letter, button, then two short rows. The address is on the envelope, so it isn't repeated below */
+@media (max-width: 899px) {
+  .connect.mail { display: flex; flex-direction: column; padding: 24px 20px 6px; background-position: 50% 30%; }
+  .mail::before { background: radial-gradient(120% 46% at 50% 47%, rgb(var(--veil) / 0) 0%, rgb(var(--veil) / .5) 62%, rgb(var(--veil) / .9) 100%); }
+  .mail .connect__info { display: contents; }
+  .mail > *, .mail .connect__info > * { position: relative; z-index: 1; }
+  .mail .connect__lead { margin-top: 10px; max-width: 38ch; font-size: .9375rem; line-height: 1.5; }
+  .mail__art { order: 1; width: 100%; max-width: 420px; aspect-ratio: 1 / .64; margin: 20px auto 0; }
+  .mail__stamp { padding: 6px 8px 5px; gap: 3px; top: 8%; }
+  .mail__stamp .brand__mark { scale: .85; }
+  .mail__paper { top: 0; height: 66%; }
+  .mail__env { height: 72%; }
+  .mail__paper i { font-size: 1.5rem; top: 10%; }
+  .mail__env i { left: 9%; bottom: 12%; font-size: 1.4375rem; line-height: 1.2; }
+  .mail__go.btn-solid { order: 2; align-self: stretch; width: 100%; max-width: 420px; min-height: 50px; padding-block: 12px; margin: 26px auto 0; }
+  .mail .contact-list { order: 3; margin-top: 8px; }
+  .mail .contact-list li:first-child { border-top: 0; }
+  .mail .contact-list li:nth-child(3) { display: none; }
+  .mail .contact-item { grid-template-columns: 22px minmax(0, 1fr); padding-block: 11px; }
+  .mail .contact-item__icon { width: 22px; height: 22px; background: none !important; }
+  .mail .contact-item__label { display: none; }
+  .mail .contact-item__icon { grid-row: auto; }
+  .mail .contact-item__value { align-self: center; }
+  .mail .connect__go, .mail .connect__copy { width: 40px; border-color: transparent; background: none; }
+}

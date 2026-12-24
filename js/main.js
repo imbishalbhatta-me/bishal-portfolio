@@ -254,7 +254,8 @@
 
   /* ---------------- Components: cards ---------------- */
   function FocusItem(d, i) {
-    var href = safeHref(d.href) || '#work';
+    /* a story on the Work page (work/#name) or a normal link */
+    var href = /^work\/#[a-z0-9-]+$/.test(d.href || '') ? asset(d.href) : safeHref(d.href) || '#work';
     return '<li class="drv__item' + (i === 0 ? ' is-active' : '') + '">' +
       '<a class="drv__link" href="' + esc(href) + '">' +
         '<figure class="drv__img">' + picture(d.image, d.alt, 1048, 700) + '</figure>' +
@@ -262,7 +263,8 @@
         '<span class="drv__body">' +
           '<h3 class="drv__title">' + esc(d.title) + '</h3>' +
           '<span class="drv__text">' + esc(d.text) + '</span>' +
-          '<span class="drv__more">Related work ' + icon('arrow') + '</span>' +
+          (d.note ? '<span class="drv__note">' + esc(d.note) + '</span>' : '') +
+          '<span class="drv__more">See the story ' + icon('arrow') + '</span>' +
         '</span>' +
       '</a></li>';
   }
@@ -273,11 +275,15 @@
      for the dark theme), logoBg ("" theme surface | "none" | "light" | "dark"),
      logoW/logoH, category, descriptor, role, text, slug (opens its existing
      work/<slug>/ page) or url, hidden. Without a logo the name is set in type. */
+  var DESK = { 'note-swift': ['ns', 'note-swift'], 'mitra-learning-solutions': ['mitra', 'mitra'], 'vumo-group': ['vumo', 'vumo'], 'offscript': ['off', 'offscript'] };
   function VentureCard(p) {
     var slug = typeof p.slug === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.slug) ? p.slug : null;
+    /* The four companies on the Work desk: their object is shown here, and the card opens their story there */
+    var desk = slug && Object.prototype.hasOwnProperty.call(DESK, slug) ? DESK[slug] : null;
     var route = (SITE.routes || {}).project || 'work/{slug}/';
     var url = slug ? asset(route.replace('{slug}', slug))
       : (isWebUrl(p.url) ? p.url : (p.internal ? internalHref(p.url) : null));
+    if (desk) url = asset(((SITE.routes || {}).work || 'work/') + '#' + desk[1]);
     var ext = !slug && isWebUrl(p.url);
     function src(u) { return typeof u === 'string' && /^(https:\/\/|assets\/|data:image\/)/i.test(u) ? u : null; }
     var logo = src(p.logo), logoDark = src(p.logoDark);
@@ -289,12 +295,13 @@
     function img(u, cls) { return '<img class="' + cls + '" src="' + esc(asset(u)) + '" alt=""' + dims + ' loading="lazy" decoding="async">'; }
     var name = p.name || p.wordmark || '';
     var cats = String(p.category || '').split('|').map(function (c) { return c.trim(); }).filter(Boolean);
-    var inner =
-      '<span class="venture__logo venture__logo--' + bg + (logoDark ? ' venture__logo--swap' : '') + (logo ? '' : ' venture__logo--type') + '">' +
+    var inner = (desk
+      ? '<span class="venture__shot">' + ['l', 'd'].map(function (t) { return '<img class="venture__still venture__still--' + t + '" src="' + asset('assets/img/home/' + desk[0] + '-' + t + '.webp') + '" width="1400" height="820" alt="" loading="lazy" decoding="async">'; }).join('') + '</span>'
+      : '<span class="venture__logo venture__logo--' + bg + (logoDark ? ' venture__logo--swap' : '') + (logo ? '' : ' venture__logo--type') + '">' +
         (logo
           ? (logoDark ? img(logo, 'venture__img venture__img--light') + img(logoDark, 'venture__img venture__img--dark') : img(logo, 'venture__img'))
           : '<span class="venture__mark" aria-hidden="true">' + esc(p.wordmark || name) + '</span>') +
-      '</span>' +
+      '</span>') +
       '<span class="venture__id">' +
         '<h3 class="venture__name">' + esc(name) + '</h3>' +
         (cats.length ? '<span class="venture__cat">' + cats.map(esc).join(' <span aria-hidden="true">\u00b7</span> ') + '</span>' : '') +
@@ -307,7 +314,7 @@
     var id = p.id || slug ? ' id="project-' + esc(p.id || slug) + '"' : '';
     return '<li class="venture reveal"' + id + '>' +
       (url
-        ? '<a class="venture__card" href="' + esc(url) + '"' + (slug ? ' data-route="project" data-slug="' + slug + '"' : '') +
+        ? '<a class="venture__card" href="' + esc(url) + '"' + (slug && !desk ? ' data-route="project" data-slug="' + slug + '"' : '') +
           (ext ? ' target="_blank" rel="noopener"' : '') + '>' + inner + '</a>'
         : '<div class="venture__card">' + inner + '</div>') +
     '</li>';

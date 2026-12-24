@@ -111,7 +111,7 @@ window.SITE.about = {
     },
     {
       id: "offscript", name: "OFFSCRIPT",
-      role: "Founder",
+      role: "Co-Founder",
       category: "Media | Business | Innovation",
       text: "A developing media platform focused on business stories, entrepreneurship, innovation, experiences, and learning.",
       url: null
@@ -143,7 +143,7 @@ window.SITE.about = {
       title: "Yantra 9.0 Teens",
       org: "Roborangers of Sudurpashchim",
       text: "A national-level robotics event for young builders.",
-      contribution: "Participated with the Roborangers of Sudurpashchim, whose team achieved recognition at the event.",
+      contribution: "Took part with the Roborangers of Sudurpashchim, and the team won.",
       url: null
     },
     {
@@ -219,7 +219,7 @@ window.SITE.media = {
     },
     {
       id: "extended", label: "Extended bio", hint: "about 300 words",
-      text: "Bishal Bhatta is an education professional and entrepreneur from Nepal working across education, entrepreneurship, and innovation. Having grown up in a small village in Sudurpashchim, he is interested in how exposure and opportunity shape what young people believe is possible, and in building initiatives, educational solutions, and business ideas that widen those opportunities through learning and innovation.\n\nBishal serves on the Board of Directors of Note Swift Pvt. Ltd., an online learning platform focused on making educational resources and digital learning more accessible. Before joining the Board, he served as Director of Academics and Chief Operating Officer, contributing to academic leadership, educational operations, and the development of accessible learning resources. He is also a Strategic Advisor to VUMO Group, where he is involved in business strategy development, organisational decision-making, and advisory work.\n\nHe is building MITRA Learning Solutions, an initiative focused on practical STEM education through robotics, electronics, project-based learning, and teacher support, and OFFSCRIPT, a developing media platform focused on business stories, entrepreneurship, innovation, experiences, and learning.\n\nBishal has published a research case study in the Embark Research Review (ERR) and contributed to an anti-drug awareness documentary through scriptwriting and acting. In 2024 he took part in Yantra 9.0 Teens with the Roborangers of Sudurpashchim, whose team achieved recognition at the event.\n\nHis interests include learning accessibility, entrepreneurship and business development, organisational strategy, product development, practical STEM education and robotics, technology-enabled learning, youth leadership, and business storytelling. He speaks Nepali and English, and believes meaningful work begins with curiosity, grows through action, and improves through continuous learning."
+      text: "Bishal Bhatta is an education professional and entrepreneur from Nepal working across education, entrepreneurship, and innovation. Having grown up in a small village in Sudurpashchim, he is interested in how exposure and opportunity shape what young people believe is possible, and in building initiatives, educational solutions, and business ideas that widen those opportunities through learning and innovation.\n\nBishal serves on the Board of Directors of Note Swift Pvt. Ltd., an online learning platform focused on making educational resources and digital learning more accessible. Before joining the Board, he served as Director of Academics and Chief Operating Officer, contributing to academic leadership, educational operations, and the development of accessible learning resources. He is also a Strategic Advisor to VUMO Group, where he is involved in business strategy development, organisational decision-making, and advisory work.\n\nHe is building MITRA Learning Solutions, an initiative focused on practical STEM education through robotics, electronics, project-based learning, and teacher support, and OFFSCRIPT, a developing media platform focused on business stories, entrepreneurship, innovation, experiences, and learning.\n\nBishal has published a research case study in the Embark Research Review (ERR) and contributed to an anti-drug awareness documentary through scriptwriting and acting. In 2024 he took part in Yantra 9.0 Teens with the Roborangers of Sudurpashchim, and the team won.\n\nHis interests include learning accessibility, entrepreneurship and business development, organisational strategy, product development, practical STEM education and robotics, technology-enabled learning, youth leadership, and business storytelling. He speaks Nepali and English, and believes meaningful work begins with curiosity, grows through action, and improves through continuous learning."
     }
   ],
 
@@ -258,7 +258,7 @@ window.SITE.media = {
   publications: [
     { type: "Research", title: "Research case study", outlet: "Embark Research Review (ERR)", year: null, url: null },
     { type: "Documentary", title: "Anti-drug awareness documentary", outlet: "Scriptwriting and acting", year: null, url: null },
-    { type: "Recognition", title: "Yantra 9.0 Teens", outlet: "Roborangers of Sudurpashchim — team recognised at the event", year: "2024", url: null }
+    { type: "Recognition", title: "Yantra 9.0 Teens", outlet: "Roborangers of Sudurpashchim — winning team", year: "2024", url: null }
   ],
 
   /* ---------- Speaking & interview topics ---------- */

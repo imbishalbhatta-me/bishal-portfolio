@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bishal Bhatta — Not Done Yet. Education, Entrepreneurship &amp; Innovation</title>
   <meta name="claude:search" content="A personal portfolio homepage for Bishal Bhatta in a monochrome editorial style, with a bold NOT DONE YET hero beside a black-and-white portrait. Visitors read about his work in education, entrepreneurship and innovation, browse the initiatives he contributes to and his writing, and send a message through a contact form. It switches between a soft charcoal dark theme and a warm off-white light theme.">
-  <meta name="description" content="Bishal Bhatta works at the intersection of education, entrepreneurship and innovation: Director at Note Swift, Founder of MITRA Learning Solutions and OFFSCRIPT, Strategic Advisor at VUMO Group. Not done yet. Not even close.">
+  <meta name="description" content="Bishal Bhatta works at the intersection of education, entrepreneurship and innovation: Director at Note Swift, Founder of MITRA Learning Solutions, Co-Founder of OFFSCRIPT, Strategic Advisor at VUMO Group. Not done yet. Not even close.">
   <meta name="author" content="Bishal Bhatta">
   <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F5F2EC" media="(prefers-color-scheme: light)">
@@ -57,7 +57,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Manrope:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=La+Belle+Aurore&family=Manrope:wght@300;400;500;600;700;800&display=swap">
   <link rel="preload" as="image" href="assets/img/portrait.webp" type="image/webp">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/people.css">
@@ -71,6 +71,7 @@
   <link rel="stylesheet" href="css/logos.css">
   <link rel="stylesheet" href="css/motion.css">
   <link rel="stylesheet" href="css/titles.css">
+  <link rel="stylesheet" href="css/home-desk.css">
 
   <script type="application/ld+json">
   {
@@ -201,7 +202,7 @@
             <span data-cms="hero.cta_label">Explore my journey</span>
             <svg aria-hidden="true"><use href="#i-arrow"/></svg>
           </a>
-          <p class="hero__proof" data-cms="hero.proof">Director, Note Swift | Founder, OFFSCRIPT</p>
+          <p class="hero__proof" data-cms="hero.proof">Director, Note Swift | Co-Founder, OFFSCRIPT</p>
         </div>
       </div>
     </section>
@@ -314,54 +315,17 @@
     <!-- ===================== CONTACT ===================== -->
     <section class="section contact" id="contact" aria-labelledby="contact-title" data-section="contact" data-cms-section="contact">
       <div class="container">
-        <div class="connect reveal">
+        <div class="connect mail reveal">
           <div class="connect__info">
-            <h2 class="section-title connect__title" id="contact-title" data-cms="contact.title">Let's Connect.</h2>
+            <h2 class="section-title connect__title" id="contact-title" data-cms="contact.title">Let's connect.</h2>
             <p class="section-lead connect__lead" data-cms="contact.lead">Have a project in mind, a question, or just want to say hi? I'd love to hear from you.</p>
+            <a class="btn-solid mail__go" href="contact/" data-route="contact">Write me a letter <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
             <ul class="contact-list" id="contact-list"></ul>
           </div>
-
-          <div class="connect__sheet reveal">
-            <h3 class="connect__heading" data-cms="contact.form_eyebrow">Drop a message</h3>
-            <p class="connect__sub" data-cms="contact.form_title">I'll get back to you soon.</p>
-
-            <form class="contact-form" id="contact-form" novalidate>
-              <div class="field-row">
-                <div class="field">
-                  <label for="cf-name">Your Name</label>
-                  <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="100" aria-describedby="cf-name-err">
-                  <p class="field__error" id="cf-name-err" aria-live="polite"></p>
-                </div>
-                <div class="field">
-                  <label for="cf-email">Your Email</label>
-                  <input id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="160" aria-describedby="cf-email-err">
-                  <p class="field__error" id="cf-email-err" aria-live="polite"></p>
-                </div>
-              </div>
-              <div class="field">
-                <label for="cf-subject">Subject</label>
-                <input id="cf-subject" name="subject" type="text" required maxlength="150" aria-describedby="cf-subject-err">
-                <p class="field__error" id="cf-subject-err" aria-live="polite"></p>
-              </div>
-              <div class="field">
-                <label for="cf-message">Your Message</label>
-                <textarea id="cf-message" name="message" rows="4" required maxlength="5000" aria-describedby="cf-message-err"></textarea>
-                <p class="field__error" id="cf-message-err" aria-live="polite"></p>
-              </div>
-              <!-- Spam trap: humans never see or fill this. -->
-              <div class="hp" aria-hidden="true">
-                <label for="cf-company">Company</label>
-                <input id="cf-company" name="company" type="text" tabindex="-1" autocomplete="off">
-              </div>
-              <div class="contact-form__actions">
-                <button class="btn-solid" type="submit" id="cf-submit">
-                  <span class="btn-solid__label">Send Message</span>
-                  <svg aria-hidden="true"><use href="#i-arrow"/></svg>
-                </button>
-              </div>
-              <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-            </form>
-          </div>
+          <a class="mail__art" href="contact/" data-route="contact" tabindex="-1" aria-hidden="true">
+            <span class="mail__paper"><i>Dear Bishal,</i><b class="brand__mark"></b></span>
+            <span class="mail__env"><i>Bishal Bhatta<br>Kathmandu, Nepal</i><svg class="mail__mark" viewBox="0 0 120 50" fill="none" stroke="currentColor"><circle cx="25" cy="25" r="20"/><circle cx="25" cy="25" r="14"/><path d="M50 13q9-5 18 0t18 0 18 0 14-1M50 21q9-5 18 0t18 0 18 0 14-1M50 29q9-5 18 0t18 0 18 0 14-1M50 37q9-5 18 0t18 0 18 0 14-1"/></svg><span class="mail__stamp"><b class="brand__mark"></b><small>Nepal</small></span></span>
+          </a>
         </div>
 
         <p class="contact__statement reveal"><span data-cms="contact.statement">Let's build something meaningful together.</span></p>
