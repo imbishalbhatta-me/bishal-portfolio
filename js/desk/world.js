@@ -67,10 +67,13 @@ export function makeWorld(scene, wood, big) {   // big: the widest a word textur
   // on an upright screen: how much of the height the object may fill, and how far above the middle it sits.
   // 'low' chapters have their words on top, so the object is large and stands under them
   const UP = [ITEMS.map(c => [.62, ...c.chapters.map(h => h.side === 'low' ? .5 : .44), .62]), ITEMS.map(c => [.02, ...c.chapters.map(h => h.side === 'low' ? -.1 : .2), -.12])];
+  // where the words need more of a small screen, the object moves up and becomes a little smaller, so the two never touch
+  const FIT = UP[0].map(a => a.map(() => 1));
+  function fitWords(i, free) { ITEMS[i].chapters.forEach((h, n) => { if (h.side === 'low') return; const v = free[n + 1], top = 60 / H; UP[1][i][n + 1] = Math.max(.2, .5 - (top + v) / 2); FIT[i][n + 1] = Math.min(1, Math.max(.6, (v - top) / (i === 0 && n === 1 ? .5 : i === 8 && !n ? .47 : .37))); }); }
   function shot(i, q, out) {
     const last = SHOTS[i].length - 1, n = Math.min(last - 1, Math.floor(q)), k = q - n, a = SHOTS[i][n], b = SHOTS[i][n + 1], g = j => mix(port && a.p ? a.p[j] ?? a[j] : a[j], port && b.p ? b.p[j] ?? b[j] : b[j], k), P = objs[i].group.position;
     const at = port ? .5 : g('at'), room = port ? .94 : mix(.66, .5, Math.min(1, Math.abs(at - .5) * 4)), tall = port ? mix(UP[0][i][n], UP[0][i][n + 1], k) : .74;
-    const d = Math.max(g('w') / (2 * tan * (W / H) * room), g('h') / (2 * tan * tall)), az = g('az'), e = g('el');
+    const d = Math.max(g('w') / (2 * tan * (W / H) * room), g('h') / (2 * tan * tall)) / (port ? mix(FIT[i][n], FIT[i][n + 1], k) : 1), az = g('az'), e = g('el');
     out.look.set(P.x + g('x'), g('y'), P.z); out.pos.set(Math.sin(az) * Math.cos(e), Math.sin(e), Math.cos(az) * Math.cos(e)).multiplyScalar(d).add(out.look);
     out.ox = -(at - .5) * W; out.oy = (port ? mix(UP[1][i][n], UP[1][i][n + 1], k) : mix(0, -.1, Math.max(0, q - last + 1))) * H;
   }
@@ -95,7 +98,7 @@ export function makeWorld(scene, wood, big) {   // big: the widest a word textur
       // how many pixels of the screen one unit of the desk covers: the page is exactly as long as the desk, so it moves with the finger
       this.per = h / (2 * tan * (D + D2) / 2) * Math.sin(el); this.reach = Z1();
     },
-    get port() { return port; },
+    get port() { return port; }, fitWords,
     // f: 0 the desk, 1 the company's film scene. q: how far into its story. i: which company.
     update(cam, { i, f, q, l, d = 0, hover, dt, calm, px, py, intro }) {
       let busy = false; const go = (o, k, v, sp) => { const n = calm ? v : o[k] + (v - o[k]) * (1 - Math.exp(-sp * dt)); if (Math.abs(v - o[k]) > .0015) busy = true; o[k] = Math.abs(v - n) < .0015 ? v : n; };
@@ -139,7 +142,7 @@ export function makeWorld(scene, wood, big) {   // big: the widest a word textur
       names.forEach((n, k) => n.forEach(({ made: m }, z) => { if (!m) return; const g = k === nx && kn > .5; m.visible = z === (port ? 1 : 0) && (g || k === i && e > .35 && q < .9); if (!m.visible) return;
         const rise = g ? (kn - .5) * 2 : Math.min(1, Math.max(0, (e - .45) / .55)), qq = g ? 0 : q, back = port ? 2.2 : 2.6; dir.copy(cur.look).sub(cur.pos); const d0 = dir.length(), dd = d0 + back; dir.normalize();
         const vw = 2 * tan * dd * (W / H) * (port ? .9 : .88), vh = 2 * tan * dd, asp = m.geometry.parameters.height; m.scale.setScalar(Math.min(vw, vh * (port ? .36 : .44) / asp));
-        m.position.copy(cur.pos).addScaledVector(dir, dd); up.set(0, 1, 0).addScaledVector(dir, -dir.y).normalize(); m.position.addScaledVector(up, vh * ((port ? .24 : RISE[k] ?? .155) - (1 - ease(rise)) * .16 + qq * .5));
+        m.position.copy(cur.pos).addScaledVector(dir, dd); up.set(0, 1, 0).addScaledVector(dir, -dir.y).normalize(); m.position.addScaledVector(up, vh * ((port ? .24 : RISE[k] ?? .155) ));
         m.quaternion.setFromRotationMatrix(M4.lookAt(cur.pos, cur.look, V3(0, 1, 0))); m.material.opacity = ease(rise) * Math.max(0, 1 - qq * 1.8); }));
       // each company's own moment, in its second chapter
       if (f > 0 && i > 3) objs[i].story?.(Math.min(q, end));

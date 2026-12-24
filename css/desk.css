@@ -25,13 +25,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #story{position:fixed;inset:0;z-index:3;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s}#story::-webkit-scrollbar{display:none}
 .is-open #page{opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
 .is-open #story{visibility:visible;opacity:1;transition:opacity .8s 1.1s}
-.ch{position:relative;min-height:100vh;min-height:100svh;height:calc(var(--step,1)*100svh);padding:0 var(--g)}.ch+.ch{margin-top:45svh}
-.hold{position:sticky;top:0;height:100svh;display:flex;align-items:center}
+.ch{position:relative;min-height:100vh;min-height:100svh;padding:0 var(--g)}
+.hold{position:relative;height:100%;display:flex;align-items:center}
 .film{display:flex;align-items:flex-end;height:100svh}.cap{padding-bottom:100px;max-width:420px}.cap p{margin:0}.role{font-weight:800;font-size:19px}.line{color:var(--ink2);margin:2px 0 14px!important}
 .txt{width:min(100%,43vw);max-width:640px}.right .hold{justify-content:flex-end}
 h3{margin:0;font-weight:800;font-size:clamp(32px,3.9vw,62px);line-height:1.04;letter-spacing:-.035em;text-wrap:pretty}
 .txt p{margin:24px 0 0;max-width:52ch;color:var(--ink2);font-size:clamp(17px,1.25vw,20px)}
-.txt>*{opacity:0;transform:translateY(38px);transition:opacity .5s,transform .9s var(--e)}.in>*{opacity:1;transform:none}.in>:nth-child(2){transition-delay:.1s}.in>:nth-child(3){transition-delay:.2s}.in>:nth-child(4){transition-delay:.3s}
 .txt ul,.txt ol{list-style:none;margin:28px 0 0;padding:0}.txt li{border-top:1px solid var(--line);padding:14px 0;font-weight:700;font-size:clamp(17px,1.4vw,22px);line-height:1.35}
 .nums li b{display:block;font-size:clamp(28px,2.6vw,42px);line-height:1.1;letter-spacing:-.03em}.nums{margin-bottom:18px!important}
 .turns li{transition:opacity .4s,padding-left .6s var(--e);opacity:.4}.turns li.on{opacity:1;padding-left:18px}
@@ -46,8 +45,6 @@ dl{margin:30px 0 0;display:grid;grid-template-columns:92px 1fr}dt,dd{margin:0;bo
 .plain{display:none}.no-gl .plain{display:block;position:fixed;inset:0;z-index:20;padding:110px var(--g);background:var(--bg)}
 @media(max-aspect-ratio:95/100){
  .ch{min-height:100svh}.hold{align-items:flex-end}.txt{width:100%;max-width:620px}.right .hold{justify-content:flex-start}
- /* words sit on a soft floor of the scene's own colour that starts just above them, so the object is never washed out */
- .txt{position:relative}.ch:not(.film,.low,.end) .txt:before{content:"";position:absolute;z-index:-1;left:calc(-1*var(--g));right:calc(-1*var(--g));top:-64px;bottom:-30svh;background:linear-gradient(transparent,var(--bg) 74px)}
  .txt{padding-bottom:max(34px,env(safe-area-inset-bottom))}h3{font-size:clamp(29px,8vw,48px)}.txt p{margin-top:16px;font-size:16.5px;line-height:1.55}
  .txt ul,.txt ol{margin-top:18px}.txt li{padding:11px 0;font-size:17px}dl{grid-template-columns:70px 1fr;margin-top:18px}dt,dd{padding:12px 0;font-size:16px;line-height:1.45}dd b{font-size:17px}
  .site{grid-template-columns:112px 1fr;gap:20px}.site img{border-width:4px;border-radius:16px}.pic{grid-template-columns:min(46vw,46svh) 1fr;gap:18px}.right .txt:has(.pic){width:100%}.pic h3{font-size:25px}.pic img,[data-theme=dark] .pic img{border:0;border-radius:8px}
@@ -87,7 +84,6 @@ dl{margin:30px 0 0;display:grid;grid-template-columns:92px 1fr}dt,dd{margin:0;bo
 .line,.role{font-family:"Manrope","Mukta",sans-serif}
 /* photos and films beside the object: large, sharp, and nothing on top of them */
 .show .hold{justify-content:flex-end}.show .txt{width:62vw;max-width:none;display:flex;justify-content:flex-end}.show img{display:block;border-radius:10px;object-fit:cover}
-.show .txt>*{transform:translateY(60px)}.show .in>*{transform:none}
 .tall{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:min(100%,calc((100svh - 150px)*1.5 + 16px))}.tall img{width:100%;height:auto;aspect-ratio:3/4}
 .one{width:min(100%,calc((100svh - 150px)*1.5))}.one img{width:100%;height:auto}.one.near{width:min(100%,calc((100svh - 150px)*.895))}
 .stack{display:grid;gap:16px;width:min(100%,calc((100svh - 166px)*.975))}.stack img{width:100%;height:auto}
@@ -95,8 +91,12 @@ dl{margin:30px 0 0;display:grid;grid-template-columns:92px 1fr}dt,dd{margin:0;bo
 .txt .list li{padding:0}.list a{display:grid;grid-template-columns:minmax(0,190px) 1fr;gap:20px;align-items:center;padding:14px 0;text-decoration:none}.list img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:6px;transition:transform .5s var(--e)}.list a:hover img{transform:scale(1.04)}.list small{display:block;font-size:15px;font-weight:500;color:var(--ink2)}.list b{display:block;font-weight:700;line-height:1.32}
 @media(max-aspect-ratio:95/100){.show .txt{width:100%;max-width:none;display:block;padding-bottom:9svh}.tall{gap:10px;width:min(100%,86svh)}.tall img{aspect-ratio:2/3}.one,.film-card{width:100%}.one.near{width:min(100%,52svh)}.stack{gap:10px;width:min(100%,56svh)}.film-card a>i{width:64px;height:64px}.film-card svg{width:26px;height:26px}.list a{grid-template-columns:112px 1fr;gap:14px;padding:11px 0}}
 @media(max-height:700px) and (max-aspect-ratio:95/100){.tag b{font-size:15px}.tag i{font-size:12.5px}}
-@media(max-aspect-ratio:95/100){#chapters .ch+.ch{margin-top:26svh}}
 @media(max-aspect-ratio:95/100){.parts li{text-shadow:0 0 3px var(--bg),0 0 5px var(--bg),0 0 8px var(--bg),0 0 8px var(--bg),0 0 12px var(--bg)}}
+/* the words of a story: one layer that stays still over the scene. Only their opacity changes (js/app.js, words) */
+.words{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;margin-bottom:-100vh;margin-bottom:-100svh;z-index:1}
+#chapters .ch{position:absolute;inset:0;height:auto;min-height:0;margin:0;visibility:hidden;pointer-events:none}#chapters .ch.on{visibility:visible;pointer-events:auto}
+.sp{pointer-events:none}
+@media(max-aspect-ratio:95/100){.is-open:not(.shut) .bar.t{transform:translateY(-100%)}.is-open:not(.shut) .bar.b{transform:translateY(100%)}}
 
 /* inside the site */
 .site-header{background:none}.site-header__inner{border-color:transparent}.menu-overlay{z-index:120}svg{max-width:none}.plain a{text-decoration:underline;text-underline-offset:4px}.plain ul{margin:14px 0 30px;padding:0;list-style:none}.plain li{padding:6px 0}.no-gl .plain{overflow:auto}

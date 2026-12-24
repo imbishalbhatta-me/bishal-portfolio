@@ -49,21 +49,33 @@ async function start() {
   /* ---- the story of a company ---- */
   function write(i) {
     const c = ITEMS[i], n = ITEMS[after(i)];
-    $('#chapters').innerHTML = `<section class="ch film"><div class="cap"><p class="role"></p><p class="line"></p><i class="hint" aria-hidden="true"></i></div></section>`
-      + c.chapters.map(h => `<section class="ch ${h.side}" style="--step:${h.step || 1}"><div class="hold"><div class="txt">${h.html}</div>${h.parts ? '<ul class="parts">' + h.parts.map(p => `<li>${p}</li>`).join('') + '</ul>' : ''}</div></section>`).join('')
-      + `<section class="ch film end"><button class="cap next" type="button" aria-label="Open ${n.big}"><span class="nx">Next</span><span class="role"></span><span class="line"></span></button></section>`;
+    $('#chapters').innerHTML = `<div class="words"><section class="ch film"><div class="cap"><p class="role"></p><p class="line"></p><i class="hint" aria-hidden="true"></i></div></section>`
+      + c.chapters.map(h => `<section class="ch ${h.side}"><div class="hold"><div class="txt">${h.html}</div>${h.parts ? '<ul class="parts">' + h.parts.map(p => `<li>${p}</li>`).join('') + '</ul>' : ''}</div></section>`).join('')
+      + `<section class="ch film end"><button class="cap next" type="button" aria-label="Open ${n.big}"><span class="nx">Next</span><span class="role"></span><span class="line"></span></button></section></div>` + '<div class="sp"></div>'.repeat(c.chapters.length + 2);
+    steps = [.55, ...c.chapters.map(h => h.step || 1), 1];
     [c, n].forEach((o, k) => { $$('#chapters .role')[k].textContent = o.role; $$('#chapters .line')[k].textContent = o.line; }); $('#s-name').textContent = c.name; films($('#chapters')); $$('#chapters [data-read]').forEach(e => { e.onclick = paper; });
     $('.next').onclick = () => { location.hash = n.slug; }; $('#chapters .end').onclick = e => { if (!e.target.closest('button')) location.hash = n.slug; }; 
-    story.scrollTop = 0; q = wantQ = l = 0; world.reset(); parts = $$('.parts li'); turns = $$('.turns li').map(e => [e, $$('#chapters .ch').indexOf(e.closest('.ch')), [...e.parentNode.children].indexOf(e), e.closest('.big')]); said = 0; seen.disconnect(); $$('#chapters .txt').forEach(e => seen.observe(e)); measure();
+    story.scrollTop = 0; was = 0; dir = 1; q = wantQ = l = 0; world.reset(); parts = $$('.parts li'); turns = $$('.turns li').map(e => [e, $$('#chapters .ch').indexOf(e.closest('.ch')), [...e.parentNode.children].indexOf(e), e.closest('.big')]); said = 0; panes = $$('#chapters .ch').map(e => ({ e, on: null, kids: [...e.querySelectorAll('.txt>*,.cap>*')] })); panes.forEach((p, k) => { p.e.addEventListener('focusin', () => { if (Math.abs(wantQ - k) > .3 && p.e.querySelector(':focus-visible')) story.scrollTop = tops[k].a; }); }); measure(); words();
   }
-  let parts = [], turns = [], say = -1, said = 0;
+  let panes = [], steps = [], rest = [], T = 1, parts = [], turns = [], say = -1, said = 0;
   // the three words of OFFSCRIPT fill with ink from left to right, exactly as far as the visitor has scrolled
   const ink = () => turns.forEach(([e, , j]) => { const k = Math.min(1, Math.max(0, said * 3.3 - j * 1.05 + .3)), t = Math.min(1, Math.max(0, (k - .3) / .55)); e.style.setProperty('--k', k.toFixed(3)); e.style.setProperty('--t', (t * t * (3 - 2 * t)).toFixed(3)); });
-  const seen = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting)), { root: story, threshold: .12 });
-  function measure() { tops = $$('#chapters .ch').map(s => ({ a: s.offsetTop, h: s.offsetHeight })); scrolled(); }
-  function scrolled() { if (!open || !tops.length) return; const s = story.scrollTop, v = story.clientHeight; let n = 0; while (n < tops.length - 1 && s >= tops[n + 1].a) n++;
-    const t = tops[n], end = t.a + t.h - v, k = Math.min(1, Math.max(0, (s - end) / v)); wantQ = Math.min(tops.length - 1, n + k * k * (3 - 2 * k)); l = t.h > v + 2 ? Math.min(1, Math.max(0, (s - t.a) / (t.h - v))) : 0; if (k > .5) l = 1;
-    say = turns.length && turns[0][3] ? n < turns[0][1] ? 0 : n > turns[0][1] ? 1 : l : -1; turns.forEach(([e, c, j]) => { const at = n < c ? 0 : n > c ? 2 : l < .34 ? 0 : l < .67 ? 1 : 2; e.classList.toggle('on', j === at); }); body.classList.toggle('reading', s > v * .3); draw(); }
+  // The words never travel. Each group stays in its place and only fades, in step with the camera, line after line
+  const soft = (x, a, b) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  function words() { panes.forEach((p, n) => { const x = q - n, on = x > -.42 && x < .32;
+    if (on || p.on !== on) p.kids.forEach((e, j) => { const late = Math.min(j, 3) * .06; e.style.opacity = !on ? 0 : x < 0 ? soft(x, -.4 + late, -.2 + late) : 1 - soft(x, .04, .3); });
+    if (p.on !== on) { p.on = on; p.e.classList.toggle('on', on); if (!on) p.e.querySelectorAll('iframe').forEach(f => f.remove()); } }); }
+  // every chapter: a rest, where the words can be read, and then the camera's move to the next one
+  function measure() { const v = story.clientHeight, sp = $$('#chapters .sp'); T = Math.round(v * .8); rest = steps.map(k => Math.round(v * (k - .5))); sp.forEach((e, n) => { e.style.height = (n < sp.length - 1 ? rest[n] + T : v) + 'px'; }); let a = 0; tops = sp.map((e, n) => { const t = { a, h: n < sp.length - 1 ? rest[n] + T : v }; a += t.h; return t; }); world.fitWords(cur, $$('#chapters .ch').map(e => { const t = e.querySelector('.txt'); return t ? (t.getBoundingClientRect().top - story.getBoundingClientRect().top) / v : 1; })); scrolled(); }
+  let was = 0, dir = 1, idle = 0, held = false;
+  function scrolled() { if (!open || !tops.length) return; const s = story.scrollTop, v = story.clientHeight; let n = 0; while (n < tops.length - 1 && s >= tops[n + 1].a - 1) n++;
+    if (Math.abs(s - was) > 1) { dir = s > was ? 1 : -1; was = s; }
+    const t = tops[n], end = n < tops.length - 1 ? rest[n] : 1e9, k = Math.min(1, Math.max(0, (s - t.a - end) / T)); wantQ = n + k * k * (3 - 2 * k); l = steps[n] > 1 ? Math.min(1, Math.max(0, (s - t.a - v * .08) / (rest[n] - v * .3))) : 0; if (k > .5) l = 1;
+    say = turns.length && turns[0][3] ? n < turns[0][1] ? 0 : n > turns[0][1] ? 1 : l : -1; turns.forEach(([e, c, j]) => { const at = n < c ? 0 : n > c ? 2 : l < .34 ? 0 : l < .67 ? 1 : 2; e.classList.toggle('on', j === at); }); body.classList.toggle('reading', s > v * .3); draw(); clearTimeout(idle); idle = setTimeout(settle, 130); }
+  // when a swipe ends between two chapters, the camera finishes its move in the same direction
+  function settle() { if (calm || !open || held || wheel.el) return; const s = story.scrollTop; let n = 0; while (n < tops.length - 1 && s >= tops[n + 1].a - 1) n++; if (n >= tops.length - 1) return;
+    const a = tops[n].a + rest[n], k = (s - a) / T; if (k <= .005 || k >= .995) return; const on = dir > 0 ? k > .12 : k > .88, to = on ? tops[n + 1].a + 1 : a; glide(story, to, 420 + 620 * Math.abs(to - s) / T, true); }
+  story.addEventListener('touchstart', () => { held = true; }, { passive: true }); ['touchend', 'touchcancel'].forEach(n => story.addEventListener(n, e => { held = e.touches.length > 0; clearTimeout(idle); idle = setTimeout(settle, 130); }, { passive: true }));
   story.addEventListener('scroll', scrolled, { passive: true });
 
   /* ---- the page: the desk, its second half, and the ending ---- */
@@ -83,7 +95,7 @@ async function start() {
     document.addEventListener('securitypolicyviolation', v => { if (v.blockedURI.includes('youtube') && f.isConnected) { f.remove(); $$('[data-yt]').forEach(x => { x.onclick = null; }); tube(a.href); } }, { once: true }); a.after(f); }; }); };
   // a mouse wheel moves in steps; this turns the steps into one even glide. Touch, trackpads with fine steps and keys work as always
   const wheel = { el: null, to: 0, at: 0, v: 0 };
-  function roll(now) { const w = wheel; if (!w.el) return; const dt = Math.min(.05, (now - w.t) / 1000 || .016); w.t = now; for (let k = 0; k < 4; k++) { w.v += ((w.to - w.at) * 196 - w.v * 28) * dt / 4; w.at += w.v * dt / 4; } if (Math.abs(w.to - w.at) < .5 && Math.abs(w.v) < 20) { w.el.scrollTop = w.to; w.el = null; return; } w.el.scrollTop = w.at; requestAnimationFrame(roll); }
+  function roll(now) { const w = wheel; if (!w.el) return; const dt = Math.min(.05, (now - w.t) / 1000 || .016); w.t = now; for (let k = 0; k < 4; k++) { w.v += ((w.to - w.at) * 196 - w.v * 28) * dt / 4; w.at += w.v * dt / 4; } if (Math.abs(w.to - w.at) < .5 && Math.abs(w.v) < 20) { w.el.scrollTop = w.to; w.el = null; clearTimeout(idle); idle = setTimeout(settle, 90); return; } w.el.scrollTop = w.at; requestAnimationFrame(roll); }
   if (!calm) addEventListener('wheel', e => { if (e.ctrlKey || e.shiftKey || reader.open || root.classList.contains('menu-open') || !e.deltaY) return; const el = open ? story : page; e.preventDefault(); const w = wheel, by = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? el.clientHeight : 1), max = el.scrollHeight - el.clientHeight;
     if (w.el !== el) { w.at = w.to = el.scrollTop; w.v = 0; w.t = performance.now(); w.el = el; requestAnimationFrame(roll); } w.to = Math.min(max, Math.max(0, w.to + by)); }, { passive: false });
   ['keydown', 'pointerdown', 'touchstart', 'hashchange'].forEach(n => addEventListener(n, () => { wheel.el = null; }, { passive: true, capture: true }));
@@ -93,7 +105,7 @@ async function start() {
 
   // a scroll with a slow start and a slow end; the visitor can take over at any time
   let gl = 0; const drop = () => { gl++; }; ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(n => addEventListener(n, drop, { passive: true, capture: true }));
-  function glide(el, to, ms) { const me = ++gl, a = el.scrollTop, t0 = performance.now(); if (calm) { el.scrollTop = to; return; } const go = t => { if (me !== gl) return; const k = Math.min(1, Math.max(0, (t - t0) / ms)); el.scrollTop = a + (to - a) * (k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2); if (k < 1) requestAnimationFrame(go); }; requestAnimationFrame(go); }
+  function glide(el, to, ms, out) { const me = ++gl, a = el.scrollTop, t0 = performance.now(); if (calm) { el.scrollTop = to; return; } const go = t => { if (me !== gl) return; const k = Math.min(1, Math.max(0, (t - t0) / ms)); el.scrollTop = a + (to - a) * (out ? 1 - (1 - k) ** 3 : k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2); if (k < 1) requestAnimationFrame(go); }; requestAnimationFrame(go); }
 
   const home = () => { location.hash = 'desk'; };
   let busyCut = 0;
@@ -131,7 +143,7 @@ async function start() {
     if (say >= 0 && said !== say) { said = calm || Math.abs(said - say) < .0008 ? say : damp(said, say, 9, dt); ink(); busy = true; }
     if (!calm && (Math.abs(px - tx) > .002 || Math.abs(py - ty) > .002)) { px = damp(px, tx, 4, dt); py = damp(py, ty, 4, dt); busy = true; }
     if (tour < btn.length && tour !== stopAt && intro === 1 && !open) { if (!tourAt) { tourAt = now + 500; } if (now > tourAt) { hover = tour++; if (tour === SPLIT) tour = stopAt; tourAt = now + 2300; busy = true; } } else if ((tour === btn.length || tour === stopAt) && now > tourAt) { tour = 99; hover = -1; busy = true; }
-    if (busy) dirty = 3; if (dirty <= 0) return; veil(); dirty--;
+    if (busy) dirty = 3; if (dirty <= 0) return; veil(); if (open) words(); dirty--;
     if (world.update(cam, { i: cur, f, q, l, d, hover, dt, calm, px, py, intro })) { dirty = 3; busy = true; }
     if (f < 1 && d < 1.3) {
       const box = world.objs.map((o, i) => { const p = o.group.position, s = SIZE[i], z = p.z + s[1], a = scr(p.x - s[0], 0, z), b = scr(p.x + s[0], 0, z), t = scr(p.x, s[2], p.z - s[1]); return [a[0], t[1], b[0], Math.max(a[1], b[1])]; });
@@ -147,5 +159,5 @@ async function start() {
   }
   theme(root.dataset.theme !== 'light');
   fit(); body.classList.add('ready'); route(); if (open) { f = 1; intro = 1; } requestAnimationFrame(tick);
-  if (/[?&]desk-test/.test(location.search)) window.SK = { snap: h => { stop = true; intro = 1; tour = 99; hover = h; scrolled(); wander(); f = open ? 1 : 0; q = wantQ; d = wantD; warm = Math.max(warm, 1); for (let k = 0; k < 2; k++) world.update(cam, { i: cur, f, q, l, d, hover, dt: 1, calm: true, px: 0, py: 0, intro }); if (say >= 0) { said = say; ink(); } dirty = 1; stop = false; tick(performance.now(), true); stop = true; }, hover: i => { hover = i; tour = 99; draw(); }, page: n => { const a = [0, spots[1].a, spots[2].a]; page.scrollTo({ top: n >= 2 ? 1e6 : a[Math.floor(n)] + (n % 1) * (a[Math.floor(n) + 1] - a[Math.floor(n)]), behavior: 'instant' }); }, info: () => { renderer.info.autoReset = false; renderer.info.reset(); renderer.shadowMap.needsUpdate = false; renderer.render(scene, cam); const a = { ...renderer.info.render }; renderer.info.reset(); renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam); return [a.calls, a.triangles, renderer.info.render.calls, renderer.info.render.triangles]; }, to: n => { story.scrollTo({ top: tops[Math.floor(n)].a + (n % 1) * (tops[Math.floor(n)].h - story.clientHeight), behavior: 'instant' }); }, get state() { return { d: +d.toFixed(3), open, cur, f, q: +q.toFixed(3), hover, intro, busy: dirty > 0 }; } };
+  if (/[?&]desk-test/.test(location.search)) window.SK = { snap: h => { stop = true; intro = 1; tour = 99; hover = h; scrolled(); wander(); f = open ? 1 : 0; q = wantQ; d = wantD; warm = Math.max(warm, 1); for (let k = 0; k < 2; k++) world.update(cam, { i: cur, f, q, l, d, hover, dt: 1, calm: true, px: 0, py: 0, intro }); if (say >= 0) { said = say; ink(); } dirty = 1; stop = false; tick(performance.now(), true); stop = true; }, hover: i => { hover = i; tour = 99; draw(); }, page: n => { const a = [0, spots[1].a, spots[2].a]; page.scrollTo({ top: n >= 2 ? 1e6 : a[Math.floor(n)] + (n % 1) * (a[Math.floor(n) + 1] - a[Math.floor(n)]), behavior: 'instant' }); }, info: () => { renderer.info.autoReset = false; renderer.info.reset(); renderer.shadowMap.needsUpdate = false; renderer.render(scene, cam); const a = { ...renderer.info.render }; renderer.info.reset(); renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam); return [a.calls, a.triangles, renderer.info.render.calls, renderer.info.render.triangles]; }, to: n => { story.scrollTo({ top: tops[Math.floor(n)].a + (n % 1) * rest[Math.floor(n)], behavior: 'instant' }); }, get state() { return { d: +d.toFixed(3), open, cur, f, q: +q.toFixed(3), hover, intro, busy: dirty > 0 }; } };
 }
