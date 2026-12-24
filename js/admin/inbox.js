@@ -59,7 +59,9 @@
 
   function messageView(el, id) {
     A.crumbs([['Messages', '#/messages'], ['Message']]);
-    el.innerHTML = '<p class="a-muted">Loading\u2026</p>';
+    /* #a-main is reused by every admin screen, so listeners go on a fresh inner box */
+    el.innerHTML = '<div><p class="a-muted">Loading\u2026</p></div>';
+    el = el.firstChild;
     var m = null, letters = [], asked = null, ready = true, words = null;   // words = the letter being written
     /* the letters written to this sender, and the one this message answers */
     function loadLetters() {
