@@ -27,7 +27,8 @@ function letter(BB) {
     calm = BB.reduceMotion,
     wide = matchMedia('(min-width:900px)'),
     fine = matchMedia('(hover:hover)').matches,
-    preview = !!(window.BBCMS && window.BBCMS.preview);
+    preview = !!(window.BBCMS && window.BBCMS.preview),
+    HEAD = parseFloat(getComputedStyle(root).getPropertyValue('--header-h')) || 72;
 
   /* The topics are the list under "What can we connect about?" (editable in the admin panel). */
   const topics = () =>
@@ -68,11 +69,18 @@ function letter(BB) {
     INK = '#1c1b19';
   const place = (x, y, h) => {
     P = { x, y, h };
-    const w = wide.matches ? 1 : 0.74;
-    pen.style.transform = `translate(${x + h * 5}px,${y - h * 13}px) scale(${w}) rotate(${h * 2.5}deg)`;
-    psh.style.transform = `translate(${x + h * 15}px,${y + h * 4}px) scale(${w}) rotate(${60 + h * 3}deg)`;
-    psh.style.opacity = pen.classList.contains('gone') ? 0 : 0.24 - 0.1 * h;
+    const w = wide.matches ? 0.86 : 0.7,
+      gone = pen.classList.contains('gone');
+    /* near the top of the window the hand leans the pen over, so it never slips under the header */
+    const room = y - h * 13 + stage.getBoundingClientRect().top - HEAD - 10,
+      lean = (Math.acos(Math.min(1, Math.max(0.2, room / (200 * w)))) * 180) / Math.PI,
+      a = Math.max(37 + h * 2.5, lean);
+    pen.style.transform = `translate(${x + h * 5}px,${y - h * 13}px) scale(${w}) rotate(${a - 37}deg)`;
+    pen.style.opacity = room < 26 ? 0 : '';
+    psh.style.transform = `translate(${x + h * 11}px,${y + h * 5}px) scale(${w}) rotate(${a + (90 - a) * 0.3}deg)`;
+    psh.style.opacity = gone || room < 26 ? 0 : 0.2 - 0.07 * h;
   };
+  addEventListener('scroll', () => !cur && !pen.classList.contains('gone') && place(P.x, P.y, P.h), { passive: true });
   const fsOf = (n) => parseFloat(getComputedStyle(n).fontSize);
   const at = (n) => {
     const r = n.getBoundingClientRect(),
@@ -570,8 +578,7 @@ function letter(BB) {
     topic = -1,
     busy = false,
     sent = false;
-  const mailTo = SITE.person?.email || '',
-    HEAD = parseFloat(getComputedStyle(root).getPropertyValue('--header-h')) || 72;
+  const mailTo = SITE.person?.email || '';
   const okMail = () => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(F.em.i.value.trim());
   const first = () => F.nm.i.value.trim().split(/\s+/)[0];
   const ASK = [
@@ -782,7 +789,43 @@ function letter(BB) {
         easing: 'cubic-bezier(.2,.7,.2,1)',
       });
   }
+  /* The first line at the end of the page: a name written there goes on in the letter above. */
+  const note = $('note'),
+    noteName = $('note-name');
+  let noteOwn = false; // a name typed here waits for its button
+  noteName?.addEventListener('input', () => (noteOwn = !!noteName.value.trim()));
+  function noteSync() {
+    if (!note) return;
+    note.hidden = closed || preview;
+    if (!noteOwn) noteName.value = sent ? '' : F.nm.i.value;
+    note.querySelector('.go b').textContent = sent ? 'Write another letter' : F.ms.i.value.trim() || topic >= 0 ? 'Continue my letter' : 'Start my letter';
+  }
+  note?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (busy || closed) return;
+    const v = noteName.value.trim();
+    noteOwn = false;
+    called = performance.now() + 4000;
+    noteName.blur();
+    scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+    if (sent || step < 0) {
+      life++;
+      clear();
+      act(null);
+      resume({ n: v, m: '', e: '', t: -1, s: v ? 1 : 0 });
+      return;
+    }
+    if (v && v !== F.nm.i.value.trim()) {
+      F.nm.i.value = v;
+      sync(F.nm);
+      if (top_ === 4) sign().forEach((n) => n.classList.add('on'));
+      keep();
+    }
+    if (step === 0 && ASK[0].ok()) next();
+    else if (ASK[step]?.f && fine) F[ASK[step].f].i.focus({ preventScroll: true });
+  });
   function refresh() {
+    noteSync();
     const c = $('cancel');
     if (c) {
       const w = dirty() ? 'Cancel this letter' : bin ? 'Bring my letter back' : '';
@@ -819,9 +862,13 @@ function letter(BB) {
     if (step === 4 && paper.height < hi - lo) top = paper.top;
     let d = bottom > hi ? bottom - hi : 0;
     if (top - d < lo) d = top - lo;
+    /* whoever has scrolled on past the letter is left alone, unless a button called them back */
+    if (paper.bottom < HEAD + 80 && performance.now() > called) return;
+    if (step > 0) d = Math.max(d, paper.top - HEAD - 10);
     if (Math.abs(d) > 6) scrollBy({ top: d, behavior: calm ? 'auto' : 'smooth' });
   }
-  let vt = 0;
+  let vt = 0,
+    called = 0;
   const viewSoon = () => {
     clearTimeout(vt);
     vt = setTimeout(view, 90);
@@ -1128,10 +1175,11 @@ function letter(BB) {
     if (!calm)
       await RP.animate(
         [
-          { opacity: 0, transform: 'translateY(26px)' },
-          { opacity: 1, transform: 'none' },
+          /* from the side the envelope left to; a pushed sheet slows down by friction */
+          { transform: `translateX(${innerWidth - RP.getBoundingClientRect().left + 60}px) rotate(5deg)` },
+          { transform: 'none' },
         ],
-        { duration: 900, easing: 'cubic-bezier(.22,.61,.36,1)' },
+        { duration: 1250, easing: 'cubic-bezier(.12,.72,.2,1)' },
       ).finished;
     if (me !== rid) return;
     const o = at(all[0]);
@@ -1487,8 +1535,8 @@ function letter(BB) {
       if (!tv.isConnected) home.append(tv);
       /* wide screens: the list keeps its height; the open row takes room from the others */
       const n = list.children.length,
-        all = n * 92,
-        big = Math.min(164, all);
+        all = Math.max(n * 66, Math.min(n * 92, innerHeight - HEAD - 84 - home.querySelector('h2').offsetHeight)),
+        big = Math.min(158, all);
       list.style.setProperty('--all', all + 'px');
       list.style.setProperty('--big', n > 1 && all > big ? (big * (n - 1)) / (all - big) : 1);
       ls.replaceChildren(
@@ -1550,11 +1598,19 @@ function letter(BB) {
         i === open ? start(i) : set(i);
       });
     }
+    let bh = innerHeight;
+    addEventListener('resize', () => {
+      if (wide.matches && bh !== innerHeight) {
+        bh = innerHeight;
+        build();
+      }
+    });
     new MutationObserver(build).observe(list, { childList: true });
     build();
   }
   async function startWith(i) {
     if (busy || closed) return;
+    called = performance.now() + 4000;
     scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
     pre = i;
     if (sent || step < 0) {

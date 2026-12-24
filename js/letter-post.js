@@ -194,7 +194,8 @@ void main(){
       FL = EH * 0.71,
       s = Math.min((EW * 0.88) / w, (EH * 0.8) / h),
       ex = sx + w / 2,
-      ey = cl(sy + H / 2, vh * 0.42, vh * 0.56) + EH * 0.16;
+      /* the open flap stays under the menu, the lower edge on the screen */
+      ey = Math.max(cl(sy + H / 2, vh * 0.42, vh * 0.56) + EH * 0.16, Math.min(84 + FL + EH / 2, vh - 18 - EH / 2));
     /* paper that bends: angle along the flap eases round the crease, and the free end trails behind while it moves */
     const curl = (len, p, A, w0, w1, lag, n) => {
       const W = mx(w0, w1, Math.pow(ss(p), 0.55)),
@@ -615,7 +616,7 @@ void main(){
       const { L, G, Q, env, sc } = st;
       if (env) {
         put(back, G, 0, tx.lin, tx.ad, tx.ad2);
-        put(flap, G, 0, tx.fin, tx.fot);
+        if (!st.over) put(flap, G, 0, tx.fin, tx.fot);
       }
       if (!st.shut) put(sheet, L, 0, tx.front, tx.blank); // nothing of it shows once the flap is down
       if (env) {
@@ -651,19 +652,19 @@ void main(){
         fl = IO(t, 4720, 5620),
         pm = cl((t - 5800) / 70),
         hit = t > 5790 ? Math.exp(-(t - 5790) / 110) * Math.sin((t - 5790) / 38) : 0;
-      const f = cl((t - 6260) / 1150),
-        fe = f * f * (1.6 * f - 0.0) + f * 0.0,
-        go = Math.pow(f, 2.3),
-        pre = bell(t, 6120, 6560);
+      /* a hand draws it back a little, then pushes it along the wood: it never leaves the desk */
+      const f = cl((t - 6420) / 1000),
+        go = f * f * (1.7 - 0.7 * f),
+        pre = E(t, 6080, 6420) * (1 - cl(f * 5));
       const press = t > 4300 ? Math.exp(-(t - 4300) / 120) * Math.sin((t - 4300) / 46) : 0;
-      const gx = ex + go * (vw - ex + EW * 0.9),
-        gy = ey + (1 - ar) * (vh - ey + EH * 1.3) - ey * 0 + pre * 12 - Math.pow(f, 1.7) * (ey + EH * 1.1),
-        gz = 14 * fl + 190 * bell(t, 4700, 5640) - hit * 10 - press * 7 + 260 * Math.pow(f, 1.2);
+      const gx = ex + go * (vw - ex + EW * 0.75) - pre * 20,
+        gy = ey + (1 - ar) * (vh - ey + EH * 1.3) - go * EH * 0.34,
+        gz = 14 * fl + 190 * bell(t, 4700, 5640) - hit * 10 - press * 7;
       const G = X(
         T(gx, gy, gz),
-        RZ(0.1 * (1 - ar) - 0.045 * fl * (1 - f) - 0.34 * go + hit * 0.012),
-        RY(Math.PI * fl + 0.5 * go),
-        RX(0.16 * bell(t, 4700, 5640) + 0.42 * Math.sin(Math.PI * Math.min(1, f * 0.9))),
+        RZ(0.1 * (1 - ar) - 0.045 * fl + 0.15 * go - 0.012 * pre + hit * 0.012),
+        RY(Math.PI * fl),
+        RX(0.16 * bell(t, 4700, 5640)),
       );
       flapTo(fp);
       if (ins >= 1) {
@@ -672,7 +673,7 @@ void main(){
       }
       const pool = OUT(t, 3900, 4300),
         sc = pool * (1 - 0.05 * press);
-      st = { shut: fp >= 1, L, G, env: t > 1370, sc, Q: X(G, T(0, -EH / 2 + FL - 16 - EH * 0.07, 17.5), RZ(0.12), SC(Math.max(0.001, sc))) };
+      st = { shut: fp >= 1, over: fl >= 1, L, G, env: t > 1370, sc, Q: X(G, T(0, -EH / 2 + FL - 16 - EH * 0.07, 17.5), RZ(0.12), SC(Math.max(0.001, sc))) };
       gl.uniform1f(u.mixA, pm);
       gl.uniform1f(u.press, ss((t - 4290) / 90));
       gl.bindFramebuffer(gl.FRAMEBUFFER, fb);

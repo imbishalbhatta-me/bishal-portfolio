@@ -1,0 +1,110 @@
+/* The Contact page on the wooden desk (loaded last): the letter, the topics and the ending.
+   Same wood, veil and lamp as Home, Work, Media and Writing. Remove this file and the old layout is back. */
+.lt { --wood: url(../assets/img/media/wood-d.webp); --wood-c: #5f574e; --veil: 20 18 16; --dim: 20 18 16 / .74; --mid: 20 18 16 / .34; --lamp: 255 232 198 / .1; }
+:root[data-theme="light"] .lt { --wood: url(../assets/img/media/wood-l.webp); --wood-c: #efe6d6; --veil: 245 238 226; --dim: 62 60 58 / .17; --mid: 62 60 58 / .08; --lamp: 255 253 246 / .6; }
+@media (max-width: 899px) { .lt { --wood: url(../assets/img/home/woodm-d.webp); } :root[data-theme="light"] .lt { --wood: url(../assets/img/home/woodm-l.webp); } }
+
+/* ---------- the desk ---------- */
+.lt-page, .lt-topics { position: relative; isolation: isolate; }
+.lt-page::before, .lt-topics::before { content: ""; position: absolute; z-index: -1; left: 50%; width: 100vw; margin-left: -50vw; pointer-events: none; background: var(--veils), var(--wood-c) var(--wood) 50% / cover; }
+/* The lamp is aimed at the paper: the rest of the desk stays dim. The pool of light grows as the letter unfolds. */
+@property --ly { syntax: "<length>"; inherits: true; initial-value: 130px; }
+@property --lr { syntax: "<length>"; inherits: true; initial-value: 250px; }
+.lt-page { --lx: calc(50% + min(18vw, 270px)); --lw: min(31vw, 470px); transition: --ly 1s cubic-bezier(.33, .02, .2, 1), --lr 1s cubic-bezier(.33, .02, .2, 1); }
+.lt-page:has(.sheet[data-level="1"]:not([hidden])) { --ly: 210px; --lr: 320px; }
+.lt-page:has(.sheet[data-level="2"]:not([hidden])) { --ly: 280px; --lr: 400px; }
+.lt-page.sent { --ly: 200px; --lr: 310px; }
+.lt-page, .lt-topics { --pool: radial-gradient(var(--lw) var(--lr) at var(--lx) var(--lc), rgb(var(--lamp)), #0000 78%), radial-gradient(calc(var(--lw) * 1.28) calc(var(--lr) * 1.24) at var(--lx) var(--lc), #0000 38%, rgb(var(--mid)) 68%, rgb(var(--dim)) 104%); }
+.lt-page { --top: calc(22px + max(0px, (min(100svh - var(--header-h), 860px) - 634px) / 2)); --lc: calc(var(--top) + var(--ly)); }
+.lt-page::before { top: 0; bottom: -120px; --veils: var(--pool); -webkit-mask: linear-gradient(#000 calc(100% - 240px), #0000); mask: linear-gradient(#000 calc(100% - 240px), #0000); }
+.lt-topics { --lx: calc(50% + min(24vw, 400px)); --lw: min(23vw, 310px); --lr: 270px; --lc: 56%; }
+.lt-topics::before { inset-block: -120px 0; --veils: var(--pool); -webkit-mask: linear-gradient(#0000, #000 240px, #000 calc(100% - 170px), #0000); mask: linear-gradient(#0000, #000 240px, #000 calc(100% - 170px), #0000); }
+.lt-topics { border-top: 0; }
+.lt .ask { background: none; }
+
+/* one voice for every heading: normal Manrope, one weight, left */
+.lt .q :is(h1, h2), .lt .tl h2, .ct-close__title { font-size: clamp(2.05rem, 3.7vw, 3.6rem); line-height: 1.04; letter-spacing: -.045em; font-weight: 800; }
+.lt .q :is(h1, h2) span + span, .lt .tl h2 em, .ct-close__title span + span { font-weight: 800; letter-spacing: inherit; }
+.lt .ask .q p, .lt .tm > div > p { color: var(--ink); opacity: .88; }
+.lt .ti.on .tm > div > p { opacity: .88; }
+.lt .ask .op button, .lt .ti h3, .lt .ti h3 button { font-weight: 500; }
+.lt .ask .op button { color: var(--ink); opacity: .84; }
+.lt .ask .op :is(button:hover, button:focus-visible, [aria-pressed="true"]) { opacity: 1; font-weight: 800; }
+.lt .ask .lk { color: var(--ink); opacity: .84; }
+.lt .ask .wh, .lt .ask .wh > *, .lt .ti, .lt .ti:last-child { border-color: color-mix(in srgb, var(--ink) 24%, transparent); }
+.lt .ask .wh > * { font-weight: 500; }
+
+/* paper lies on wood: a close shadow and a soft one away from the lamp */
+.lt { --lift: 0 1px 2px #0008, 0 14px 22px -10px #0009, 0 34px 46px -26px #000b; }
+:root[data-theme="light"] .lt { --lift: 0 1px 2px #543e2240, 0 12px 20px -10px #543e2266, 0 32px 44px -26px #543e2280; }
+
+/* the pen's shadow: thin, touching the nib, fading and softening towards the far end */
+.lt .psh svg { filter: blur(3.5px); } .lt .psh path { transform: none; }
+
+/* the calling card: printed on the same white cotton as the letter */
+.lt .card { --cci: #1c1b19; --cc2: #5d5a54; color: #1c1b19; border-radius: 3px; background: var(--pap) var(--cot) 0 0 / 420px; box-shadow: var(--lift); transform: rotate(-1.2deg); }
+.lt .card > img { filter: none; }
+.lt .card :is(button, a) { border-color: #1c1b1924; }
+
+/* the ending: the first line of a letter, ready to be filled in; what is written here goes on in the letter above */
+.ct-close { --top-w: url(../assets/img/home/top-d.webp); padding-block: 20px clamp(48px, 5vw, 72px); }
+:root[data-theme="light"] .ct-close { --top-w: url(../assets/img/home/top-l.webp); }
+.ct-close__inner { position: relative; isolation: isolate; overflow: hidden; border: 0; border-radius: 24px; padding: 30px 20px 34px; gap: 26px; justify-items: stretch; background: var(--wood-c) var(--top-w) 50% / cover; }
+.ct-close__inner::before { content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(130% 46% at 50% 74%, #0000 40%, rgb(var(--mid)) 74%, rgb(var(--dim))); }
+.ct-close__line { margin-top: 12px; color: var(--ink); opacity: .88; max-width: 34ch; font-size: clamp(1rem, 1.3vw, 1.1875rem); }
+.ct-note { position: relative; padding: 24px 24px 22px; border-radius: 3px; color: var(--k); background: var(--pap) var(--cot) 0 0 / 420px; box-shadow: var(--lift), inset 0 0 0 1px #6b553014, inset 0 0 40px #5a47241c; font: 400 clamp(1.45rem, 2.05vw, 1.9rem)/1.5 "La Belle Aurore", cursive; transform: rotate(-.8deg); transition: transform .5s var(--ease); }
+.ct-note:focus-within { transform: none; }
+.ct-note > img { position: absolute; right: 24px; top: 24px; width: 20px; height: 25px; object-fit: contain; opacity: .9; }
+.ct-note label { display: flex; align-items: baseline; gap: .4em; white-space: nowrap; }
+.ct-note input { flex: 1; min-width: 0; width: 100%; height: 48px; padding: 0 2px; border: 0; border-bottom: 1.5px dashed #1c1b1970; border-radius: 0; background: none; color: inherit; font: inherit; line-height: 1.2; outline: 0; }
+.ct-note input:focus { border-bottom: 1.5px solid #1c1b19; }
+.ct-note input::placeholder { color: #1c1b19; opacity: .56; }
+.ct-note .go { --ink: #1c1b19; --bg: #f5f2ec; display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 20px; font: 700 1rem/1 var(--font-sans); }
+.ct-note .go svg { width: 18px; height: 18px; transition: transform .35s var(--ease); }
+.ct-note .go:hover svg { transform: translateX(4px); }
+.ct-note [hidden], :root:not(.js) .ct-note, .lt-plain .ct-note { display: none; }
+
+@media (min-width: 900px) {
+  /* each part of the page is one screen */
+  .lt-page { min-height: min(calc(100svh - var(--header-h)), 860px); padding-block: 22px 40px; align-content: center; grid-template-rows: auto auto; }
+  .lt .stage { min-height: 520px; }
+  .lt .sheet { padding-block: 42px 22px; --f: clamp(1.25rem, min(2vw, 3.7svh), 1.9rem); }
+  .lt .sheet[data-level="0"] { min-height: 226px; } .lt .sheet[data-level="1"] { min-height: 384px; } .lt .sheet[data-level="2"] { min-height: 520px; }
+  .lt .reply { min-height: 372px; }
+  .lt .env { top: 196px; }
+  .lt .ask { min-height: 376px; padding-top: 4px; }
+  .lt .q { position: static; } .lt .q > * + * { margin-top: 18px; }
+  .lt .op { margin-top: 14px !important; } .lt .op button { font-size: clamp(1.25rem, 1.6vw, 1.55rem); min-height: 38px; }
+  .lt .card { width: min(100%, 372px); margin-top: 18px; padding: 16px 22px 6px; align-self: end; } .lt .card > img { top: 18px; }
+  .lt .card small { margin-bottom: 10px; } .lt .card :is(button, a) { min-height: 42px; }
+  .lt-page.sent .card { display: none; } /* the thank-you has its own ways on */
+  .lt-topics { min-height: min(calc(100svh - var(--header-h)), 860px); display: grid; align-content: center; padding-block: 24px 40px; }
+  .lt-topics__grid { width: 100%; }
+  .lt .tl h2 { margin-bottom: 20px; }
+  .lt .ev { transform: translateY(-14%) rotate(-3deg); }
+  .lt .tv { max-width: min(440px, 100svh - 230px); }
+  .ct-close__inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: clamp(36px, 5vw, 76px); padding: 52px clamp(32px, 4vw, 60px) 56px; }
+  .ct-close__inner::before { background: radial-gradient(46% 96% at 75% 50%, #0000 44%, rgb(var(--mid)) 76%, rgb(var(--dim))); }
+  .ct-close__title { font-size: clamp(2.05rem, 3.05vw, 3rem); }
+  .ct-note { padding: 32px 38px 30px; } .ct-note > img { right: 32px; top: 32px; width: 22px; height: 27px; }
+}
+@media (max-width: 899px) {
+  .lt-page { --lx: 50%; --lw: 96vw; --top: 178px; } .lt-page.sent { --top: 20px; } .lt-page:has(.sheet[data-level="2"]:not([hidden])) { --ly: 320px; --lr: 470px; }
+  .lt-topics { --lx: 50%; --lw: 92vw; --lr: 230px; --lc: 250px; }
+  .lt-page::before { bottom: -70px; -webkit-mask: linear-gradient(#000 calc(100% - 140px), #0000); mask: linear-gradient(#000 calc(100% - 140px), #0000); }
+  .lt-topics::before { inset-block: -70px 0; -webkit-mask: linear-gradient(#0000, #000 140px, #000 calc(100% - 90px), #0000); mask: linear-gradient(#0000, #000 140px, #000 calc(100% - 90px), #0000); }
+  .ct-close { padding-block: 8px 40px; }
+  .lt-page { padding-block: 0 44px; }
+  .lt .ask { padding-top: 18px; } .lt .ask .q > * + * { margin-top: 8px; }
+  .lt .ask :is(h1, h2) { font-size: clamp(1.8rem, 8.6vw, 2.5rem); } .lt .ask .q p { font-size: .9375rem; }
+  .lt .stage { margin-top: 18px; }
+  /* the letter has the first screen to itself; the calling card starts after it */
+  .lt-page:not(.sent) .stage { min-height: calc(100svh - var(--header-h) - 190px); }
+  .lt .sheet[data-level="2"] { min-height: calc(100svh - var(--header-h) - 20px); }
+  .lt .reply { min-height: 330px; }
+  .lt .card { margin-top: 34px; }
+  .lt-topics__grid > .tv { margin-top: -40px; }
+  .lt-topics { padding-block: 40px 56px; }
+  .lt .tl h2 { font-size: clamp(1.8rem, 8.6vw, 2.5rem); margin-bottom: 18px; }
+  .ct-close__title { font-size: clamp(1.8rem, 8.6vw, 2.5rem); }
+}

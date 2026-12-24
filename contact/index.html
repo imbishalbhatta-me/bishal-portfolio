@@ -49,6 +49,7 @@
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="stylesheet" href="../css/pages.css">
   <link rel="stylesheet" href="../css/contact.css">
+  <link rel="stylesheet" href="../css/contact-desk.css">
 </head>
 <body class="page-sub">
   <!-- Opening loader: typography reveal (first page of a visit only; see css/styles.css) -->
@@ -180,7 +181,7 @@
         <p id="lt-when" data-cms="form.reply_time" hidden></p>
 
       <canvas id="lt-nib"></canvas>
-      <div class="psh gone" id="lt-psh"><svg aria-hidden="true"><path d="M0 0C4-9 8-20 8-36L10-190Q0-202-10-190L-8-36C-8-20-4-9 0 0Z" fill="var(--sd)"/></svg></div>
+      <div class="psh gone" id="lt-psh"><svg aria-hidden="true"><defs><linearGradient id="lt-g3" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#000"/><stop offset=".45" stop-color="#000" stop-opacity=".62"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs><path d="M0 0C2-7 4.5-15 5-28L6-138Q0-146-6-138L-5-28C-4.5-15-2-7 0 0Z" fill="url(#lt-g3)"/></svg></div>
       <div class="pen gone" id="lt-pen"><svg aria-hidden="true"><defs>
         <linearGradient id="lt-g1" x1="0" x2="1"><stop offset="0" style="stop-color:var(--b1)"/><stop offset=".22" style="stop-color:var(--b2)"/><stop offset=".36" style="stop-color:var(--b3)"/><stop offset=".8" style="stop-color:var(--b4)"/><stop offset="1" style="stop-color:var(--b1)"/></linearGradient>
         <linearGradient id="lt-g2" x1="0" x2="1"><stop offset="0" stop-color="#77767a"/><stop offset=".3" stop-color="#fbfbfa"/><stop offset=".6" stop-color="#bcbab6"/><stop offset="1" stop-color="#6a6966"/></linearGradient></defs>
@@ -255,8 +256,16 @@
     <section class="section ct-close" aria-labelledby="close-title" data-cms-section="closing" data-cms-fixed>
       <div class="container">
         <div class="ct-close__inner">
+          <div>
           <h2 class="ct-close__title reveal" id="close-title" data-cms="closing.title" data-cms-type="inline"><span>Good things often begin</span> <span>with a conversation.</span></h2>
           <p class="ct-close__line reveal" data-cms="closing.line">If you have something worth discussing, my inbox is open.</p>
+          </div>
+          <form class="ct-note" id="lt-note" aria-label="Start a letter" novalidate autocomplete="off">
+            <img src="../assets/img/logo-mark.png" alt="" width="22" height="27">
+            <p>Dear Bishal,</p>
+            <label>My name is <input id="lt-note-name" maxlength="60" autocomplete="name" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="your name"></label>
+            <button class="go" type="submit"><b>Start my letter</b> <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </form>
         </div>
       </div>
     </section>
