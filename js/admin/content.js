@@ -561,7 +561,7 @@
       tabs: function () {
         return [
           { label: 'Details', defs: [
-            { k: 'title', label: 'Title', max: 200 }, { k: 'slug', label: 'Web address (slug)', hint: 'writing/article/?a=<slug>' },
+            { k: 'title', label: 'Title', max: 200 }, { k: 'slug', label: 'Web address (slug)', hint: 'writing/<slug>/' },
             { k: 'subtitle', label: 'Subtitle', max: 300 }, { k: 'excerpt', label: 'Excerpt', type: 'textarea', max: 500 },
             { k: 'cover_image', label: 'Cover image', type: 'image-src' }, { k: 'cover_alt', label: 'Cover description (alt text)', max: 300 },
             { k: 'category_id', label: 'Category', type: 'select', options: catOptions('article') },

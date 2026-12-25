@@ -36,6 +36,12 @@
 	redir /work/offscript/ /work/#offscript permanent
 	redir /work/offscript /work/#offscript permanent
 
+	# The first article addresses: /writing/article/?a=<slug> and /writing/article/<slug>/
+	@articleQuery expression `path('/writing/article/') && {http.request.uri.query}.matches('^a=[a-z0-9-]+$')`
+	redir @articleQuery /writing/{query.a}/ permanent
+	@articleShare path_regexp share ^/writing/article/([a-z0-9]+(?:-[a-z0-9]+)*)/?$
+	redir @articleShare /writing/{re.share.1}/ permanent
+
 	header {
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
@@ -69,6 +75,15 @@
 		}
 	}
 	rewrite @caseStudy /work/project/index.html
+
+	# An article published in the admin whose own page isn't made yet (tools/article_pages.py)
+	@article {
+		path_regexp ^/writing/[a-z0-9]+(-[a-z0-9]+)*/?$
+		not file {
+			try_files {path}/index.html {path}index.html
+		}
+	}
+	rewrite @article /writing/article/index.html
 
 	encode zstd gzip
 

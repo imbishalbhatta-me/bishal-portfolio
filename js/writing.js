@@ -177,13 +177,19 @@
        shows that person's image only when one has been added. */
     function noteAuthor(n) { return (n.author_name && String(n.author_name).trim()) || SITE_AUTHOR(); }
     function isOwn(n) { return noteAuthor(n) === SITE_AUTHOR(); }
-    /* ---------------- article page ---------------- */
+    /* ---------------- article page ----------------
+       An article's address is /writing/<slug>/. tools/article_pages.py makes that page with the full text in it
+       (data-static); this draws the same page with the book. The admin's preview still asks with ?a=<slug>. */
     function param(k) { try { return new URLSearchParams(location.search).get(k); } catch (e) { return null; } }
     function setMeta(title, desc) {
       document.title = title;
       var d = $('meta[name="description"]'); if (d && desc) d.setAttribute('content', desc);
       var ot = $('meta[property="og:title"]'); if (ot) ot.setAttribute('content', title);
       var od = $('meta[property="og:description"]'); if (od && desc) od.setAttribute('content', desc);
+    }
+    function setAddress(url) {
+      var c = $('link[rel="canonical"]'); if (c) c.setAttribute('href', url);
+      var u = $('meta[property="og:url"]'); if (u) u.setAttribute('content', url);
     }
     function Unavailable(el, kind) {
       el.innerHTML = '<div class="w-gone"><p class="eyebrow">' + (kind === 'note' ? 'Notes' : 'Writing') + '</p>' +
@@ -196,9 +202,12 @@
     function ArticlePage(x) {
       var el = $('#article'); if (!el) return;
       Done(el);
-      var slug = param('a'), a = articles.filter(function (o) { return o.slug === slug; })[0];
+      el.removeAttribute('data-static');
+      var own = location.pathname.match(/\/writing\/([a-z0-9-]+)\/?$/);
+      var slug = param('a') || (own && own[1]), a = articles.filter(function (o) { return o.slug === slug; })[0];
       if (!a) { Unavailable(el, 'article'); return; }
       setMeta(a.seo_title || (a.title + ' \u2014 Bishal Bhatta'), a.seo_description || a.excerpt || a.subtitle);
+      setAddress(absoluteUrl('article', a.slug));
       var rest = articles.filter(function (o) { return o !== a; });
       x.wr.articlePage(el, a, rest.filter(function (o) { return o.category === a.category; }).concat(rest.filter(function (o) { return o.category !== a.category; })));
     }
@@ -240,7 +249,7 @@
     }
     function failed() {
       ['#b-notes', '#n-page .n-side', '#article'].forEach(function (sel) {
-        var el = $(sel); if (el) { Done(el); el.innerHTML = Empty('Writing couldn\u2019t load just now. Please refresh the page in a moment.'); }
+        var el = $(sel); if (el && el.hasAttribute('data-static')) el.removeAttribute('data-static'); else if (el) { Done(el); el.innerHTML = Empty('Writing couldn\u2019t load just now. Please refresh the page in a moment.'); }
       });
     }
 
@@ -249,7 +258,7 @@
 
     var ready = window.BB_WRITING_READY;
     if (ready && typeof ready.then === 'function') {
-      ['#article'].forEach(function (sel) { Loading($(sel)); });
+      Loading($('#article:not([data-static])'));
       ready.then(boot, failed);
     } else {
       boot();

@@ -59,7 +59,7 @@ body:not(.page-desk, .page-about) main > .n-all { padding: clamp(12px, 2.6svh, 3
 .p-book { --w: min(500px, 42vw, (100svh - var(--header-h) - 142px) / 1.2); position: relative; width: calc(var(--w) * 2); height: calc(var(--w) * 1.2); margin-inline: auto; }
 .p-u { position: absolute; inset: 0; border-radius: 3px; background: var(--pp); box-shadow: 2px 2px 0 -1px var(--e1), -2px 2px 0 -1px var(--e1), 4px 3px 0 -1px var(--e2), -4px 3px 0 -1px var(--e2), 6px 5px 0 -1px var(--e1), -6px 5px 0 -1px var(--e1), 8px 6px 0 -1px var(--e2), -8px 6px 0 -1px var(--e2), 11px 9px 0 -1px var(--bk), -11px 9px 0 -1px var(--bk), var(--sw0); }
 .p-book > :is(.p-l, .p-r) { position: absolute; top: 0; bottom: 0; width: 50%; } .p-book > .p-l { left: 0; } .p-r { right: 0; overflow: hidden; }
-.p-r img:not(.p-mk) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; display: block; } .p-mk { position: absolute; inset: 0; margin: auto; width: 18%; height: auto; filter: brightness(0); opacity: .3; }
+.p-r img:not(.p-mk) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; display: block; } .p-r img[src$="#top"] { object-position: 50% 12%; } .p-mk { position: absolute; inset: 0; margin: auto; width: 18%; height: auto; filter: brightness(0); opacity: .3; }
 .p-l { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: calc(var(--w) * .036); padding: calc(var(--w) * .1); color: var(--ink); }
 .p-l .b-cat { font-size: .9375rem; font-weight: 600; color: var(--ink-2); }
 .p-l :is(h1, h3) { font-size: calc(var(--w) * .1); line-height: 1.04; letter-spacing: -.05em; font-weight: 800; } .p-l .is-long { font-size: calc(var(--w) * .086); }

@@ -38,7 +38,7 @@ window.SITE = {
      folders serve their index.html, so "about/" is enough. */
   routes: { home: "", about: "about/", media: "media/", work: "work/", project: "work/{slug}/",
             writing: "writing/", notes: "notes/", contact: "contact/",
-            article: "writing/article/?a={slug}", note: "notes/note/?n={slug}", privacy: "privacy/" },
+            article: "writing/{slug}/", note: "notes/note/?n={slug}", privacy: "privacy/" },
 
   /* Optional overrides for the homepage "View All Thoughts" and
      "Explore More Work" CTAs. null = the site's own Writing / Work pages. */
