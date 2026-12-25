@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<!-- made by tools/article_pages.py -->
+<html lang="en" data-base="../../" data-page="article">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product Development: Why Users Matter More Than Features</title>
+  <meta name="description" content="Product development lessons from digital learning in Nepal: watch real users, find the job they need done, and build fewer features that work.">
+  <meta name="author" content="Bishal Bhatta">
+  <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F5F2EC" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://bishalbhatta.name.np/writing/product-development-user-needs/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Bishal Bhatta">
+  <meta property="og:title" content="Product Development: Why Users Matter More Than Features">
+  <meta property="og:description" content="Product development lessons from digital learning in Nepal: watch real users, find the job they need done, and build fewer features that work.">
+  <meta property="og:url" content="https://bishalbhatta.name.np/writing/product-development-user-needs/">
+  <meta property="og:image" content="https://bishalbhatta.name.np/assets/img/share/product-development-user-needs.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="../../assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <script>
+    (function () {
+      var t, c = null, d = document, r = d.documentElement;
+      try { t = localStorage.getItem('bb-theme'); c = JSON.parse(localStorage.getItem('bb-cms-look') || 'null'); } catch (e) {}
+      if (c && (c.only === 'light' || c.only === 'dark')) t = c.only;
+      else if (t !== 'light' && t !== 'dark') {
+        t = c && (c.def === 'light' || c.def === 'dark') ? c.def
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      }
+      r.setAttribute('data-theme', t);
+      r.classList.add('js');
+      /* Opening loader: once per visit, never with reduced motion or inside the admin preview */
+      try {
+        if (!sessionStorage.getItem('bb-loader-seen') && window.self === window.top &&
+            !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+          r.classList.add('has-loader', 'intro-wait'); window.__bbLoaderT = Date.now();
+          sessionStorage.setItem('bb-loader-seen', '1');
+        }
+      } catch (e) {}
+      /* Appearance published in the admin panel (cached by js/cms.js) */
+      if (c && typeof c.css === 'string') { var s = d.createElement('style'); s.id = 'cms-look'; s.textContent = c.css; d.head.appendChild(s); }
+      if (c && typeof c.font === 'string' && c.font.indexOf('https://fonts.googleapis.com/') === 0) { var l = d.createElement('link'); l.rel = 'stylesheet'; l.id = 'cms-font'; l.href = c.font; d.head.appendChild(l); }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Manrope:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../../css/styles.css">
+  <link rel="stylesheet" href="../../css/pages.css">
+  <link rel="stylesheet" href="../../css/writing.css">
+  <link rel="stylesheet" href="../../css/writing-books.css">
+  <link rel="stylesheet" href="../../css/writing-pages.css">
+  <link rel="stylesheet" href="../../css/writing-desk.css">
+  <link rel="stylesheet" href="../../css/writing-read.css">
+  <link rel="stylesheet" href="../../css/shell.css">
+  <meta property="og:image:alt" content="Product Development: Why Understanding Users Matters More Than Features">
+  <meta property="article:published_time" content="2026-12-25T03:24:02.175+00:00">
+  <meta property="article:modified_time" content="2026-12-25T03:24:01.812888+00:00">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Product Development: Why Understanding Users Matters More Than Features", "description": "Product development lessons from digital learning in Nepal: watch real users, find the job they need done, and build fewer features that work.", "image": ["https://bishalbhatta.name.np/assets/img/share/product-development-user-needs.jpg", "https://bishalbhatta.name.np/assets/img/writing/product-development-user-needs.webp"], "datePublished": "2026-12-25T03:24:02.175+00:00", "dateModified": "2026-12-25T03:24:01.812888+00:00", "author": {"@type": "Person", "name": "Bishal Bhatta", "url": "https://bishalbhatta.name.np/about/"}, "mainEntityOfPage": "https://bishalbhatta.name.np/writing/product-development-user-needs/", "inLanguage": "en"}</script>
+  <!-- On a computer the text waits for the book to be drawn, at most four seconds -->
+  <style>@media (min-width: 900px) { .js #article[data-static] { visibility: hidden; animation: article-in 0s 4s forwards; } } @keyframes article-in { to { visibility: visible; } }</style>
+</head>
+<body class="page-sub">
+  <!-- Opening loader: typography reveal (first page of a visit only; see css/styles.css) -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <p class="loader__name"><span>BISHAL BHATTA</span></p>
+      <span class="loader__line"></span>
+      <p class="loader__phrase">A little more to explore</p>
+    </div>
+  </div>
+
+  <!-- Icon set, reused through <use href="#i-..."> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow-ur" viewBox="0 0 24 24"><path d="M7 17 17 7M8.5 7H17v8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></g></symbol>
+    <symbol id="i-linkedin" viewBox="0 0 24 24"><g fill="currentColor"><rect x="4" y="9.5" width="3.2" height="10"/><circle cx="5.6" cy="5.6" r="1.9"/><path d="M10 9.5h3.05v1.4c.45-.83 1.6-1.65 3.3-1.65 3.3 0 3.65 2.2 3.65 4.9v5.35h-3.2v-4.75c0-1.15-.03-2.6-1.6-2.6-1.6 0-1.85 1.25-1.85 2.52v4.83H10z"/></g></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.3"/></g></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M6.5 13.5 12 19l5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></g></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 12.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-comment" viewBox="0 0 24 24"><path d="M4.5 6.5A1.5 1.5 0 0 1 6 5h12a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 18 16h-7l-4 3.5V16H6a1.5 1.5 0 0 1-1.5-1.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></g></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ===================== HEADER / NAVIGATION ===================== -->
+  <header class="site-header" id="site-header">
+    <div class="container site-header__inner">
+      <a href="../../" data-route="home" class="brand" aria-label="Bishal Bhatta, homepage"><span class="brand__mark" aria-hidden="true"></span><span class="brand__name">BISHAL BHATTA</span></a>
+
+      <nav class="primary-nav" aria-label="Primary">
+        <ul>
+          <li><a href="../../" data-route="home">Home</a></li>
+          <li><a href="../../about/" data-route="about">About</a></li>
+          <li><a href="../../work/" data-route="work">Work</a></li>
+          <li><a href="../../writing/" data-route="writing" class="is-active" aria-current="page">Writing</a></li>
+          <li><a href="../../contact/" data-route="contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-toggle" type="button" id="theme-toggle" aria-label="Switch to light theme">
+          <svg class="theme-toggle__sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="theme-toggle__moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+        <button class="icon-btn menu-toggle" type="button" id="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="menu-overlay">
+          <span class="menu-toggle__lines" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Floating menu panel -->
+  <div class="menu-overlay" id="menu-overlay" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
+    <div class="menu-overlay__inner">
+      <div class="menu-overlay__head">
+        <span class="menu-overlay__brand">BISHAL BHATTA</span>
+        <div class="menu-overlay__actions">
+          <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+            <svg class="theme-toggle__sun" aria-hidden="true"><use href="#i-sun"/></svg>
+            <svg class="theme-toggle__moon" aria-hidden="true"><use href="#i-moon"/></svg>
+          </button>
+          <button class="icon-btn menu-close" type="button" data-menu-close aria-label="Close menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <nav aria-label="Menu">
+        <ol class="menu-overlay__list">
+          <li><a href="../../" data-route="home">Home</a></li>
+          <li><a href="../../about/" data-route="about">About</a></li>
+          <li><a href="../../work/" data-route="work">Work</a></li>
+          <li><a href="../../writing/" data-route="writing" class="is-active" aria-current="page">Writing</a></li>
+          <li><a href="../../media/" data-route="media">Media</a></li>
+          <li><a href="../../contact/" data-route="contact">Contact</a></li>
+        </ol>
+      </nav>
+      <div class="menu-overlay__foot">
+        <p class="serif-note">Not even close…</p>
+        <a class="link-inline" href="https://www.linkedin.com/in/bishal-bhatta-42a20b34a/" target="_blank" rel="noopener">LinkedIn <svg aria-hidden="true"><use href="#i-arrow-ur"/></svg></a>
+      </div>
+    </div>
+  </div>
+
+  <main id="main">
+    <article class="art" id="article" data-static>
+<div class="wb p-desk"><div class="p-wood"></div>
+<header class="p-open container"><a class="p-back" href="/writing/">Writing</a>
+<div class="p-book"><div class="p-u"></div><div class="p-l b-pap b-L"><span class="b-cat">Innovation &amp; Technology</span><h1 class="is-long">Product Development: Why Understanding Users Matters More Than Features</h1><p>Adding a feature feels like progress. Sometimes it&#39;s a way to avoid a harder question.</p><div class="p-m"><span>By Bishal Bhatta<br><time datetime="2026-12-25T03:24:02.175+00:00">25 December 2026</time><br>5 min read</span></div></div><div class="p-r b-pap b-R"><img src="https://bishalbhatta.name.np/assets/img/writing/product-development-user-needs.webp#top" alt="Two phones showing the Note Swift learning app, with subjects on one and an AI assistant on the other"></div></div></header>
+<div class="p-sheet b-pap"><div class="prose"><p class="r-first">Adding a feature feels like progress. You can see it, name it, and announce it.</p>
+<p>Understanding a user feels slower. There is nothing to show at the end of the day except a few notes and, quite often, the uncomfortable feeling that you were wrong.</p>
+<p>I&#39;ve worked around digital learning products since 2023, and I&#39;ve come to believe that the second kind of work decides whether the first kind was worth doing. This is what product development has taught me so far.</p>
+<h2>Most features are not used</h2>
+<p>The software company Pendo once looked at how people used hundreds of products. It found that <a href="https://www.pendo.io/resources/the-2019-feature-adoption-report/" target="_blank" rel="noopener">80 percent of features in the average product were rarely or never used</a>.</p>
+<p>It is one company&#39;s data, from 2019, so I wouldn&#39;t treat it as a law. But most of us can check it against our own phones. Think of the app you open every day. How many of its buttons have you never touched?</p>
+<p>Someone planned, designed, and built every one of those buttons. Someone was sure it was needed.</p>
+<p>As builders, it&#39;s easy to get excited about features and ideas that seem valuable from our perspective. One of the things I&#39;ve learned through working around digital learning products is that what we think users need isn&#39;t always what they actually need.</p>
+<p>Students and teachers interact with products based on their own habits, challenges, and expectations. This made me realise that understanding user behaviour should come before making product decisions.</p>
+<h2>People don&#39;t want the product. They want something done</h2>
+<p>Clayton Christensen told a story about a fast-food chain that wanted to sell more milkshakes. Asking customers about their ideal milkshake didn&#39;t raise sales. Then a researcher spent a day watching, and noticed that <a href="https://www.library.hbs.edu/working-knowledge/clay-christensens-milkshake-marketing" target="_blank" rel="noopener">40 percent of the milkshakes were bought in the morning, often to take away</a>. People had a long, boring drive to work. The milkshake kept them busy and full.</p>
+<p>They weren&#39;t really buying a milkshake. They were solving a morning.</p>
+<p>I think about learning in the same way. A student who opens an app at 10 at night before an exam doesn&#39;t want &quot;content&quot;. They want to feel ready for tomorrow. If we give that student three hundred files, we&#39;ve added features and made the problem worse.</p>
+<h2>In education, &quot;the user&quot; is several people</h2>
+<p>This is where user-centered design gets difficult. In a digital learning product, the student, the parent, the teacher, and the school all use it, and they don&#39;t want the same thing.</p>
+<ul><li>A student wants to understand quickly.</li><li>A parent wants to know if things are going well.</li><li>A teacher wants less repeated work.</li><li>A school wants to see results and stay in control.</li></ul>
+<p>Build for all of them at once and the product becomes confusing. Build for one and the others may block it. <a href="/work/#note-swift">Note Swift</a> now gives each group its own space. Whatever the solution, the question is the same: who is this screen for?</p>
+<h2>The setting matters as much as the person</h2>
+<p>It isn&#39;t enough to know who the user is. You need to know where they are when they use it.</p>
+<p>In the <a href="/work/#research">case study</a> I wrote with three co-authors, we looked at rural schools in Sudurpashchim. The lesson was that a platform must begin with the conditions that exist: weak internet, few devices, and teachers who were never trained to use them. A feature that needs a strong connection isn&#39;t really a feature there. It is a blank screen.</p>
+<p>Another study in the same volume, about QR payments, makes the point well. In semi-rural markets, merchants had the QR code and the network, but many didn&#39;t trust a payment they had to confirm by reading a screen. The authors suggested a small change: let the system speak the confirmation aloud. That idea comes from watching how people already do business, by voice.</p>
+<h2>Product validation without a big budget</h2>
+<p>You don&#39;t need a research department. Here is what I would do with a small team.</p>
+<h3>Watch before you ask</h3>
+<p>People describe what they think they do. Watching shows what they really do. Ask someone to complete one task and stay quiet. The silence is hard, but it is where you learn.</p>
+<h3>Start with five people</h3>
+<p>Usability expert Jakob Nielsen has argued that <a href="https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/" target="_blank" rel="noopener">testing with five users finds about 85 percent of usability problems</a>, and that three small rounds are better than one big one. The exact number is debated. The habit of testing early and often is not.</p>
+<h3>Measure use, not downloads</h3>
+<p>A download is curiosity. Coming back next week is a need. If I could only see one number for a learning product, I would want to know how many students returned without being reminded.</p>
+<h3>Remove something</h3>
+<p>Before adding a feature, ask what could be taken away. It is the cheapest improvement there is, and almost nobody celebrates it.</p>
+<h2>When a feature is the right answer</h2>
+<p>I don&#39;t want to make this sound too simple. Sometimes users do need something new, and good product management means building it well.</p>
+<p>I try to ask three questions first:</p>
+<ol><li>Which person asked for this, and what were they trying to do at that moment?</li><li>What do they do today without it?</li><li>If we build it and nobody uses it, how will we know, and will we remove it?</li></ol>
+<p>If the answers are clear, build. If the only answer is &quot;other apps have it&quot;, wait. This is the same thinking I use for <a href="/writing/business-strategy-for-startups/">business strategy</a>: be honest about what you don&#39;t know yet.</p>
+<h2>Good product development is often smaller</h2>
+<p>I&#39;m still learning to do this well. I like new ideas, and it is hard to leave a good one on the table.</p>
+<p>But I&#39;ve noticed that people rarely thank you for how much a product can do. They remember whether it helped when they needed it.</p></div></div>
+<section class="p-q"><p><span class="on">Features are what we build. Being useful is what they feel.</span></p></section>
+<div class="p-sheet b-pap"><div class="p-end"><div><h2>What did it make you think?</h2><p>Your letter goes straight to Bishal.</p></div><div class="p-do"><a class="b-btn" href="/contact/">Write to Bishal</a></div></div></div>
+<section class="p-more container"><h2 class="d-title">Keep reading.</h2><ul><li><a href="/writing/sometimes-you-just-have-to-start-building/">Sometimes You Just Have to Start Building</a></li><li><a href="/writing/stem-education-in-nepal/">STEM Education in Nepal: Why Practical Learning Matters</a></li></ul></section></div>
+</article>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <!-- shared footer: css/shell.css, js/shell.js -->
+  <footer class="site-footer foot">
+    <div class="container foot__in">
+      <a class="brand" href="../../" data-route="home" aria-label="Bishal Bhatta, homepage"><span class="brand__mark" aria-hidden="true"></span><span class="brand__name">BISHAL BHATTA</span></a>
+      <nav aria-label="Footer"><ul class="foot__pages"><li><a href="../../" data-route="home"><span>Home</span></a></li><li><a href="../../about/" data-route="about"><span>About</span></a></li><li><a href="../../work/" data-route="work"><span>Work</span></a></li><li><a href="../../writing/" data-route="writing" aria-current="true"><span>Writing</span></a></li><li><a href="../../media/" data-route="media"><span>Media</span></a></li><li><a href="../../contact/" data-route="contact"><span>Contact</span></a></li></ul></nav>
+      <ul class="foot__social" data-footer-connect aria-label="Contact and social links"><li><a href="https://www.linkedin.com/in/bishal-bhatta-42a20b34a/" target="_blank" rel="noopener me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><rect x="4" y="9.5" width="3.2" height="10"/><circle cx="5.6" cy="5.6" r="1.9"/><path d="M10 9.5h3.05v1.4c.45-.83 1.6-1.65 3.3-1.65 3.3 0 3.65 2.2 3.65 4.9v5.35h-3.2v-4.75c0-1.15-.03-2.6-1.6-2.6-1.6 0-1.85 1.25-1.85 2.52v4.83H10z"/></g></svg><span class="site-footer__text">LinkedIn</span></a></li><li><a href="https://www.instagram.com/bishalbhatta_" target="_blank" rel="noopener me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/></g><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg><span class="site-footer__text">Instagram</span></a></li><li><a href="https://www.facebook.com/share/1AW6RFtD2N/" target="_blank" rel="noopener me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.6 21v-7.7h2.6l.4-3h-3V8.4c0-.87.25-1.46 1.5-1.46h1.6V4.25A21 21 0 0 0 14.4 4.1c-2.3 0-3.88 1.4-3.88 3.98v2.22H7.9v3h2.62V21z"/></svg><span class="site-footer__text">Facebook</span></a></li><li><a href="https://tiktok.com/@bishalbhatta_" target="_blank" rel="noopener me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M15.9 3h-3v11.6a2.55 2.55 0 1 1-2.55-2.55c.25 0 .5.04.73.1V9.07a5.6 5.6 0 1 0 4.82 5.53V8.73A7 7 0 0 0 20 10.1V7.1A4.1 4.1 0 0 1 15.9 3z"/></svg><span class="site-footer__text">TikTok</span></a></li><li><a href="mailto:imbishalbhatta@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></g></svg><span class="site-footer__text">Email</span></a></li></ul>
+      <div class="foot__bar">
+        <span class="site-footer__copy">© 2026 Bishal Bhatta<i>. All rights reserved.</i></span>
+        <ul class="foot__more"><li><a href="../../privacy/" data-route="privacy">Privacy</a></li><li><a href="../../notes/" data-route="notes">Notes</a></li></ul>
+      </div>
+    </div>
+  </footer>
+  <!-- /shared footer -->
+
+  <script src="../../js/content.js"></script>
+  <script src="../../js/content-writing.js"></script>
+  <script src="../../js/cms.js"></script>
+  <script src="../../js/writing-supabase.js"></script>
+  <script src="../../js/writing-pages.js"></script>
+  <script src="../../js/writing.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/shell.js"></script>
+</body>
+</html>
