@@ -54,9 +54,12 @@
 		-Server
 	}
 
-	# Pages, styles and scripts: always check for a newer version
-	@fresh path *.html */ *.css *.js *.xml *.txt
+	# Pages: always check for a newer version
+	@fresh path *.html */ *.xml *.txt
 	header @fresh Cache-Control "no-cache"
+	# Styles and scripts: kept for two minutes, so moving between pages is quick and a push still shows soon
+	@code path *.css *.js
+	header @code Cache-Control "public, max-age=120"
 	# Images and downloads: keep for a week
 	@assets path /assets/*
 	header @assets Cache-Control "public, max-age=604800"

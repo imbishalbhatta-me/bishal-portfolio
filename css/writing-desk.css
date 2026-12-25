@@ -31,6 +31,9 @@ html:has(.d-notes) { scroll-padding-top: calc(var(--header-h) - 1px); }
 .d-notes .k-talk { min-height: 92px; } .d-notes .k-l span { color: var(--ink); opacity: .86; -webkit-line-clamp: 1; } .d-notes .k-l { margin: 0; }
 .d-stack { --s: 420px; position: relative; width: var(--s); touch-action: pan-y; }
 .d-stack .d-note { position: absolute; left: 0; top: 0; width: var(--s); height: 100%; user-select: none; -webkit-user-select: none; will-change: transform; }
+/* the notes keep their place while they load, so nothing below them jumps */
+.d-stack:empty { height: min(var(--s), 440px); } .d-notes:has(.d-stack:empty) ~ .d-last { visibility: hidden; }
+@media (max-width: 899px) { .d-stack:empty { height: 415px; } }
 .d-stack { --flip: 0.78s cubic-bezier(.45, .05, .25, 1); --half: 0.296s; }
 .is-ready .d-note { transition: transform var(--flip), opacity .35s var(--ease), visibility 0s linear .62s; }
 /* the front lies face up; every other note is turned over (rotateY) and shows its blank back */

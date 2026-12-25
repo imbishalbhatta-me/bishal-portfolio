@@ -13,6 +13,12 @@
     if (y < 80) head.classList.remove('is-away'); else if (y - from > 12) head.classList.add('is-away'); else if (from - y > 12) head.classList.remove('is-away');
   };
   scroller.addEventListener('scroll', bar, { passive: true }); bar();
+  /* the next page is asked for as soon as a finger or the mouse is on its link, so it opens sooner */
+  if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules') && window.self === window.top) {
+    var rules = document.createElement('script'); rules.type = 'speculationrules';
+    rules.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/admin/*' } }, { not: { href_matches: '/assets/*' } }] }, eagerness: 'moderate' }] });
+    document.head.appendChild(rules);
+  }
   /* the 3D library is fetched quietly on the other pages, so About and Work open sooner; not when the visitor saves data */
   var net = navigator.connection || {}, base = root.getAttribute('data-base') || '';
   if (!document.querySelector('.page-about, .page-desk') && window.self === window.top && !net.saveData && !/2g/.test(net.effectiveType || '')) window.addEventListener('load', function () {

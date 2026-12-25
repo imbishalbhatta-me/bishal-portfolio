@@ -21,7 +21,9 @@ window.BB_WR = x => {
   const mark = c => `<img class="${c}" src="${esc(src('assets/img/logo-mark.png'))}" alt="">`;
   /* the title in the site's own voice: its first words bold, the rest thin */
   function titled(t) { const w = t.split(' '); let k = 1; while (k < w.length - 1 && w.slice(0, k).join(' ').length < 11) k++; return `<b>${esc(w.slice(0, k).join(' '))}</b> ${esc(w.slice(k).join(' '))}`; }
-  const cover = a => `<div class="b-ph">${img(a, 'b-im')}</div>${mark('b-lg')}<span class="b-tp">${cat(a)}</span><h3 class="${a.title.length > 64 ? 'is-longer' : a.title.length > 42 ? 'is-long' : ''}">${titled(a.title)}</h3>`;
+  /* a book cover is small, so the site's own covers have a light copy in /small/; without one, the full picture is shown */
+  const small = a => { const s = a.cover_image && a.cover_image.src, l = s && s.replace(/(assets\/img\/writing\/)([\w-]+\.webp)/, '$1small/$2'); return !s || l === s ? img(a, 'b-im') : `<img class="b-im" src="${esc(src(l))}" data-full="${esc(src(s))}" alt="" decoding="sync" onerror="const f = this.dataset.full; if (f) { this.dataset.full = ''; this.src = f; } else this.remove()">`; };
+  const cover = a => `<div class="b-ph">${small(a)}</div>${mark('b-lg')}<span class="b-tp">${cat(a)}</span><h3 class="${a.title.length > 64 ? 'is-longer' : a.title.length > 42 ? 'is-long' : ''}">${titled(a.title)}</h3>`;
   function first(a) { const d = document.createElement('div'); d.innerHTML = md(a.content); return `<div class="b-in" aria-hidden="true">${[...d.children].filter(e => e.tagName === 'P').slice(0, 5).map(e => `<p>${esc(e.textContent)}</p>`).join('')}</div><span class="b-kr" aria-hidden="true">Keep reading</span>`; }
   /* a closed book: pages, the jacket that opens on the first lines, and what a click does (hit) */
   const book = (a, hit) => `<div class="b-edge">${first(a)}</div><div class="b-lid"><div class="b-fc b-cov">${cover(a)}</div><div class="b-fc b-pap b-back b-L">${mark('')}</div></div>${hit}`;
