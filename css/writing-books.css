@@ -191,7 +191,7 @@
 .b-cov { background: #161513; color: #f5f2ec; border-radius: 2px; }
 .b-cov::before { content: ""; position: absolute; z-index: 2; inset: 0; background: linear-gradient(#000000b0, #0000005c 13%, #0000 27%), linear-gradient(#16151300 38%, #1615139c 55%, #161513f2 71%, #161513 78%); }
 .b-cov::after { content: ""; position: absolute; z-index: 4; inset: 0; pointer-events: none; background: linear-gradient(90deg, #ffffff2e 0, #ffffff0a 1.1%, #0000001f 3.2%, #0000004d 5%, #ffffff30 6.1%, #0000 9%, #0000 62%, #ffffff12 78%, #0000 92%, #0000001a); }
-.b-ph { position: absolute; z-index: 1; inset: 0 0 22% 0; overflow: hidden; } .b-ph .b-im { object-position: 50% 78%; transition: transform 1.1s var(--ease); }
+.b-ph { position: absolute; z-index: 1; inset: 0 0 22% 0; overflow: hidden; } .b-ph .b-im { object-position: 50% 78%; transition: transform 1.1s var(--ease); } .b-ph .b-im[src*="#top"] { object-position: 50% 0; }
 .b-lg { position: absolute; z-index: 3; height: auto; left: calc(var(--w) * .1); top: calc(var(--w) * .07); width: calc(var(--w) * .085); filter: var(--mk); }
 .b-tp { position: absolute; z-index: 3; right: calc(var(--w) * .075); top: calc(var(--w) * .088); font-size: max(12px, calc(var(--w) * .044)); font-weight: 600; line-height: 1.3; }
 .b-cov h3 { position: absolute; z-index: 3; left: calc(var(--w) * .1); right: calc(var(--w) * .05); bottom: calc(var(--w) * .085); color: inherit; font-size: calc(var(--w) * .122); font-weight: 300; letter-spacing: -.055em; line-height: 1; text-wrap: balance; }
