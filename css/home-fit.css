@@ -190,3 +190,15 @@ html { scroll-padding-top: 0; }
 @media (max-width: 899px) { .work .section-end { margin: 12px 0 0; } }
 /* short computer screens: the opening ends with the screen too */
 @media (min-width: 1024px) and (max-height: 659px) { .hero { --hero-h: max(540px, 100svh); } }
+
+/* ---------- Where I contribute: one fact under each company (js/main.js) ---------- */
+.venture__fact { color: var(--ink); font-weight: 700; line-height: 1.45; letter-spacing: -.01em; text-wrap: pretty; }
+@media (max-width: 899px) {
+  .venture__shot ~ .venture__part .venture__fact { grid-row: 5; margin-top: 12px; font-size: .9375rem; }
+  .venture__shot ~ .venture__part .venture__more { grid-row: 6; }
+  .venture__shot { height: clamp(140px, var(--one) - 480px, 260px); }
+}
+@media (min-width: 900px) { .ventures--live .venture__fact { grid-column: 1 / -1; font-size: 1rem; } }
+
+/* ---------- What drives my work: closed panels on phones are darker, so their names are easy to read ---------- */
+@media (max-width: 899px) { .drv__in::before { background: linear-gradient(90deg, rgba(14, 14, 14, .84), rgba(14, 14, 14, .72) 60%, rgba(14, 14, 14, .5)); } }

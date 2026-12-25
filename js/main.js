@@ -276,6 +276,13 @@
      logoW/logoH, category, descriptor, role, text, slug (opens its existing
      work/<slug>/ page) or url, hidden. Without a logo the name is set in type. */
   var DESK = { 'note-swift': ['ns', 'note-swift'], 'mitra-learning-solutions': ['mitra', 'mitra'], 'vumo-group': ['vumo', 'vumo'], 'offscript': ['off', 'offscript'] };
+  /* One fact under each company, so the card shows more than a description. Every one is also told in its story on /work/. */
+  var FACT = {
+    'note-swift': '700+ academic notes and 1,000+ daily practice problems.',
+    'mitra-learning-solutions': 'Second runner-up at the Hult Prize 2026, King\u2019s College.',
+    'vumo-group': 'Advising the Founder and CEO on where the group goes next.',
+    'offscript': 'First series: The Business Files, one Nepali business at a time.'
+  };
   function VentureCard(p) {
     var slug = typeof p.slug === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.slug) ? p.slug : null;
     /* The four companies on the Work desk: their object is shown here, and the card opens their story there */
@@ -310,6 +317,7 @@
       '<span class="venture__part">' +
         (p.role ? '<span class="venture__role">' + esc(p.role) + '</span>' : '') +
         (p.text ? '<span class="venture__text">' + esc(p.text) + '</span>' : '') +
+        (desk ? '<span class="venture__fact">' + esc(FACT[slug]) + '</span>' : '') +
       '</span>';
     var id = p.id || slug ? ' id="project-' + esc(p.id || slug) + '"' : '';
     return '<li class="venture reveal"' + id + '>' +
