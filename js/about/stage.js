@@ -6,10 +6,12 @@ const $ = s => document.querySelector(s), root = document.documentElement;
 export async function run(film) {
   const touch = matchMedia('(pointer: coarse)').matches, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let ren; try { ren = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { root.classList.add('failed'); return; }
+  // the light of the room is made while the fonts and photographs are still on their way
+  ren.debug.checkShaderErrors = false; ren.toneMapping = THREE.NeutralToneMapping; const room = new THREE.PMREMGenerator(ren).fromScene(new RoomEnvironment(), .04).texture;
   try { await Promise.race([Promise.all(['800 90px Manrope', 'italic 500 90px "Cormorant Garamond"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
   ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false; ren.toneMapping = THREE.NeutralToneMapping; setAniso(Math.min(8, ren.capabilities.getMaxAnisotropy()));
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(FOV, 1, .5, 900); scene.fog = new THREE.Fog('#000', 60, 200); scene.background = new THREE.Color('#000');
-  scene.environment = new THREE.PMREMGenerator(ren).fromScene(new RoomEnvironment(), .04).texture;
+  scene.environment = room;
   const big = Math.max(innerWidth, innerHeight * .6) * Math.min(devicePixelRatio || 1, 2) > 1100 ? 2048 : 1024;
   const ctx = { scene, cam, ren, big, touch, mx: 0, my: 0, pos: V3(), look: V3(), ox: 0, oy: 0, shade() { ren.shadowMap.needsUpdate = true; }, wood: picture('../assets/img/desk/wood.webp', [10, 2]) };
   $('#caps').innerHTML = film.caps.map(([, , html, cls = '']) => `<section class="cap ${cls}"${/<a /.test(html) ? '' : ' aria-hidden="true"'}>${html}</section>`).join(''); const caps = [...document.querySelectorAll('.cap')];
@@ -41,7 +43,14 @@ export async function run(film) {
   // a quiet way to jump between the parts
   if (film.marks) { const nav = $('#marks'), max = () => Math.max(1, $('#track').offsetHeight - innerHeight); film.marks.forEach(([t, name]) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<span>${name}</span>`; b.onclick = () => scrollTo({ top: t / film.len * max(), behavior: still ? 'auto' : 'smooth' }); nav.append(b); }); }
   const marks = [...document.querySelectorAll('#marks button')]; addEventListener('resize', size);
-  theme(root.dataset.theme !== 'light'); size(); film.warm?.(ctx, draw); cur = goal = clamp(scrollY / Math.max(1, $('#track').offsetHeight - innerHeight)) * film.len; ctx.shade(); draw(); root.classList.add('ready');
+  theme(root.dataset.theme !== 'light'); size(); cur = goal = clamp(scrollY / Math.max(1, $('#track').offsetHeight - innerHeight)) * film.len;
+  // the graphics card prepares all materials side by side, and the page stays free meanwhile
+  await Promise.race([ren.compileAsync(scene, cam), new Promise(r => setTimeout(r, 4000))]);
+  ctx.shade(); draw(); root.classList.add('ready');
+  // what comes later is fetched and drawn once behind the scenes, in small steps, while nobody is scrolling
+  const rest = f => new Promise(done => { const from = performance.now(), go = () => { if (hold || document.hidden || (wh || Math.abs(goal - cur) > .0004) && performance.now() - from < 4000) return setTimeout(go, 200); f(); done(); }; setTimeout(go, 60); });
+  film.sharp?.(ctx, rest, () => { wake = 9; });
+  setTimeout(async () => { dispatchEvent(new Event('sk:rest')); for (const t of film.later || []) await rest(() => { film.peek(ctx, t); ctx.shade(); draw(); }); }, 700);;
   // a phone may drop the 3D while the page is in the background
   $('#gl').addEventListener('webglcontextrestored', () => location.reload()); requestAnimationFrame(tick);
   if (/[?&]about-test/.test(location.search)) window.about = { film, ctx, theme, at(t, c = 5) { hold = true; cur = t; clock = c; ctx.shade(); draw(); draw(); } };

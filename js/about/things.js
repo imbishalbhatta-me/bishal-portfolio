@@ -6,9 +6,12 @@ const flat = o => { o.rotation.x = -Math.PI / 2; return o; }, G = THREE.Group;
 const load = url => new THREE.TextureLoader().loadAsync(url);
 export async function image(url) { const t = await load(url); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 
+// an empty print in the size of its photograph, until that has arrived
+export function blank(width, height) { const c = document.createElement('canvas'); c.width = Math.round(width / 100); c.height = Math.round(height / 100); const x = c.getContext('2d'); x.fillStyle = '#b9b3a6'; x.fillRect(0, 0, c.width, c.height); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData.size = [width, height]; return t; }
+
 /* A printed photograph lying on the desk. With `move` (a map of what the wind can touch) its clouds and grass come alive.
    raw 0: paper under the room's light. raw 1: the photograph itself, as it was taken. */
-export function print(map, w, { move = null, border = .05, foot = 0, note = '', size = .2, curl = .05, h = w * map.image.height / map.image.width } = {}) {
+export function print(map, w, { move = null, border = .05, foot = 0, note = '', size = .2, curl = .05, h = map.userData.size ? w * map.userData.size[1] / map.userData.size[0] : w * map.image.height / map.image.width } = {}) {
   const u = { raw: { value: 0 }, ex: { value: 1 }, wind: { value: 0 }, time: { value: 0 }, move: { value: move }, res: { value: new THREE.Vector2(1, 1) } }, W = w + border * 2, H = h + border * 2 + foot; u.foc = { value: new THREE.Vector3(.5, .5, 0) }; u.own = { value: 0 };
   const geo = new THREE.PlaneGeometry(W, H, 20, 20), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / W * 2, y = p.getY(i) / H * 2, c = Math.max(0, x * y * (x > 0 ? 1 : -1) * (y > 0 ? 1 : .4)); p.setZ(i, .012 + (y < 0 && foot ? .25 : 1) * curl * (c ** 3 * 1.6 + Math.max(0, x) ** 4 * .35)); } geo.translate(0, -foot / 2, 0); geo.computeVertexNormals();
   const m = new THREE.MeshStandardMaterial({ map, roughness: .6, envMapIntensity: .8, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide });

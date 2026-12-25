@@ -10,10 +10,12 @@ try { renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true, po
 if (renderer) start();
 
 async function start() {
+  // the light of the room is made while the fonts are still on their way
+  renderer.debug.checkShaderErrors = false; renderer.toneMapping = THREE.NeutralToneMapping; const room = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
   try { await Promise.race([Promise.all(['800 90px Manrope', 'italic 600 90px "Cormorant Garamond"', '90px "La Belle Aurore"', '800 90px Mukta'].map(f => document.fonts.load(f, /Mukta/.test(f) ? 'सपनाको उडान सङ्गत' : undefined))), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NeutralToneMapping; setAniso(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(FOV, 1, .5, 90);
-  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.fog = new THREE.Fog('#fff', 12, 36);
+  scene.environment = room; scene.fog = new THREE.Fog('#fff', 12, 36);
   const dpr = Math.min(devicePixelRatio || 1, 2), long = Math.max(stage.clientWidth, stage.clientHeight * .6) * dpr;
   let away = 1, vd = 0, d = 0, wantD = 0, spots = []; const side = i => i < SPLIT ? 0 : 1, after = i => i === SPLIT - 1 ? 0 : i === ITEMS.length - 1 ? SPLIT : i + 1;
   const world = makeWorld(scene, picture('../assets/img/desk/wood.webp', [10, 2]), long > 1100 ? 2048 : 1024);
@@ -130,7 +132,7 @@ async function start() {
   /* ---- drawing ---- */
   const Q = new THREE.Vector3(), scr = (x, y, z) => { Q.set(x, y, z).project(cam); return [(Q.x + 1) / 2 * W, (1 - Q.y) / 2 * H]; };
   const SIZE = [[1.75, 1.35, 1.2], [1.5, 1.3, .9], [1.45, 1.4, .3], [.95, .95, 2.4], [.8, .6, 1.85], [1.25, .95, .4], [1.45, 1.45, 1.9], [1.45, .55, 1.95], [1, 1.3, .3], [1.25, .75, 1.9]];
-  let warm = 0, stop = false; const stopAt = SPLIT + .5;
+  let warm = 0, all = false, stop = false; const stopAt = SPLIT + .5;
   // the clock keeps real time while the desk is in view
   const beat = () => { if (!document.hidden && f < .6 && (d < .9 || d > 2)) { world.clock.tick(new Date()); dirty = Math.max(dirty, 1); } setTimeout(beat, 1000 - Date.now() % 1000); };
   document.addEventListener('visibilitychange', () => { last = performance.now(); draw(); }); beat();
@@ -153,11 +155,15 @@ async function start() {
     hot.style.opacity = Math.max(0, 1 - f * 4) * away * Math.min(1, Math.max(0, intro * 4 - 3));
     if (parts.length && cur === 1) { const m = Math.max(0, 1 - Math.abs(q - 2) * 2.4); world.objs[1].parts().forEach((p, i) => { Q.set(p[1], p[2], p[3]); p[0].localToWorld(Q); const s = Q.project(cam), x = (s.x + 1) / 2 * W, y = (1 - s.y) / 2 * H; parts[i].style.setProperty('--x', x + 'px'); parts[i].style.setProperty('--y', y + 'px'); parts[i].style.opacity = m; }); }
     if (world.S.shade || warm < 3) { renderer.shadowMap.needsUpdate = true; }
-    if (!warm) world.warm(() => renderer.render(scene, cam)); warm = Math.min(3, warm + 1);
+    // once the desk stands still, everything else is drawn once behind the scenes, so nothing stalls when it is opened
+    if (!all && intro === 1 && !busy) { all = true; renderer.shadowMap.needsUpdate = true; world.warm(() => renderer.render(scene, cam)); renderer.shadowMap.needsUpdate = true; } warm = Math.min(3, warm + 1);
     renderer.render(scene, cam);
     if (busy) { slow = slow * .92 + dt * .08; if (slow > .0215 && f % 1 === 0 && Math.abs(q - wantQ) < .3 && renderer.getPixelRatio() > 1.1) { slow = .012; renderer.setPixelRatio(Math.max(1.1, renderer.getPixelRatio() * .85)); renderer.setSize(W, H, false); draw(); } }
   }
   theme(root.dataset.theme !== 'light');
-  fit(); body.classList.add('ready'); route(); if (open) { f = 1; intro = 1; } requestAnimationFrame(tick);
+  fit();
+  // the graphics card prepares all materials side by side, and the page stays free meanwhile
+  await Promise.race([renderer.compileAsync(scene, cam), new Promise(r => setTimeout(r, 4000))]);
+  body.classList.add('ready'); setTimeout(() => dispatchEvent(new Event('sk:rest')), 300); route(); if (open) { f = 1; intro = 1; } requestAnimationFrame(tick);
   if (/[?&]desk-test/.test(location.search)) window.SK = { snap: h => { stop = true; intro = 1; tour = 99; hover = h; scrolled(); wander(); f = open ? 1 : 0; q = wantQ; d = wantD; warm = Math.max(warm, 1); for (let k = 0; k < 2; k++) world.update(cam, { i: cur, f, q, l, d, hover, dt: 1, calm: true, px: 0, py: 0, intro }); if (say >= 0) { said = say; ink(); } dirty = 1; stop = false; tick(performance.now(), true); stop = true; }, hover: i => { hover = i; tour = 99; draw(); }, page: n => { const a = [0, spots[1].a, spots[2].a]; page.scrollTo({ top: n >= 2 ? 1e6 : a[Math.floor(n)] + (n % 1) * (a[Math.floor(n) + 1] - a[Math.floor(n)]), behavior: 'instant' }); }, info: () => { renderer.info.autoReset = false; renderer.info.reset(); renderer.shadowMap.needsUpdate = false; renderer.render(scene, cam); const a = { ...renderer.info.render }; renderer.info.reset(); renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam); return [a.calls, a.triangles, renderer.info.render.calls, renderer.info.render.triangles]; }, to: n => { story.scrollTo({ top: tops[Math.floor(n)].a + (n % 1) * rest[Math.floor(n)], behavior: 'instant' }); }, get state() { return { d: +d.toFixed(3), open, cur, f, q: +q.toFixed(3), hover, intro, busy: dirty > 0 }; } };
 }

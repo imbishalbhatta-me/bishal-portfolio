@@ -49,10 +49,21 @@
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="stylesheet" href="../css/about-desk.css">
   <script type="importmap">{"imports":{"three":"../js/desk/vendor/three.module.min.js","rounded":"../js/desk/vendor/addons/RoundedBoxGeometry.js","room":"../js/desk/vendor/addons/RoomEnvironment.js"}}</script>
+  <!-- everything the film needs is asked for at once, not one file after another -->
   <link rel="modulepreload" href="../js/desk/vendor/three.module.min.js">
   <link rel="modulepreload" href="../js/desk/vendor/three.core.min.js">
-  <link rel="preload" as="image" href="../assets/img/about/fields-m2.webp" media="(max-aspect-ratio: 95/100)" crossorigin>
-  <link rel="preload" as="image" href="../assets/img/about/fields-l.webp" media="not all and (max-aspect-ratio: 95/100)" crossorigin>
+  <link rel="modulepreload" href="../js/desk/vendor/addons/RoomEnvironment.js">
+  <link rel="modulepreload" href="../js/desk/vendor/addons/RoundedBoxGeometry.js">
+  <link rel="modulepreload" href="../js/about/before.js">
+  <link rel="modulepreload" href="../js/about/kit.js">
+  <link rel="modulepreload" href="../js/about/desk.js">
+  <link rel="modulepreload" href="../js/about/stage.js">
+  <link rel="modulepreload" href="../js/about/things.js">
+  <link rel="modulepreload" href="../js/about/objects.js">
+  <link rel="modulepreload" href="../js/desk/logos.js">
+  <link rel="preload" as="image" href="../assets/img/about/fields-m-first.webp" media="(max-aspect-ratio: 95/100)" crossorigin>
+  <link rel="preload" as="image" href="../assets/img/about/fields-first.webp" media="not all and (max-aspect-ratio: 95/100)" crossorigin>
+  <link rel="preload" as="image" href="../assets/img/desk/wood.webp" crossorigin>
   <link rel="stylesheet" href="../css/shell.css">
 </head>
 <body class="page-about">

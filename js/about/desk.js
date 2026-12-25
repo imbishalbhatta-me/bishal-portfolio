@@ -1,5 +1,5 @@
 // The Work page's desk, with the same objects, places, light and camera, so the last shot of About is the first shot of Work.
-import { THREE, mat, mesh, drawn, onTheme, SANS } from './kit.js';
+import { THREE, mat, mesh, drawn, onTheme, SANS, largest } from './kit.js';
 import { makeObjects, makeLamp, makeClock } from './objects.js';
 export const V3 = (...a) => new THREE.Vector3(...a), mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
 const LAND = [[-5.1, 1.05, .09], [-1.4, 1.3, -.06], [2, 1.05, .04], [5.3, 1.65, -.1]], PORT = [[-1.85, -1.2, .06], [1.8, -1.05, -.05], [-1.95, 3.9, .06], [1.9, 4.3, -.08]], SIZE = [.97, .94, 1, 1.04];
@@ -13,7 +13,7 @@ export function makeDesk(scene, wood, big, back) {   // back: how far the wood r
   const geo = new THREE.PlaneGeometry(60, 57 - back), uv = geo.attributes.uv, k = (57 - back) / 90; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * k);
   const top = mesh(geo, mat('#d2cabd', '#57504a', { map: w2, roughness: .6, bumpMap: w2, bumpScale: .7 }), 0, 0, back + (57 - back) / 2, false); top.rotation.x = -Math.PI / 2; top.renderOrder = -5; scene.add(top);
   const title = [[['Ideas are easy.', 'Building them is the work.'], 7.3, 1.76], [['Ideas are easy.', 'Building them', 'is the work.'], 4.5, 1.95]].map(([ls, w, h]) => {
-    const t = drawn(big, big * h / w | 0, (x, d, W, H) => { x.fillStyle = d ? '#ece8e0' : '#191919'; let s = 900; do { s -= 6; x.font = `800 ${s}px ${SANS}`; x.letterSpacing = -s * .045 + 'px'; } while (Math.max(...ls.map(l => x.measureText(l).width)) > W - 20 || s * (.8 + (ls.length - 1) * .98) > H - 10); ls.forEach((l, i) => x.fillText(l, 4, s * .8 + i * s * .98)); });
+    const t = drawn(big, big * h / w | 0, (x, d, W, H) => { x.fillStyle = d ? '#ece8e0' : '#191919'; const wide = s => { x.font = `800 ${s}px ${SANS}`; x.letterSpacing = -s * .045 + 'px'; return Math.max(...ls.map(l => x.measureText(l).width)); }, s = largest(900, 6, W - 20, wide, s => s * (.8 + (ls.length - 1) * .98) <= H - 10 && wide(s) <= W - 20); ls.forEach((l, i) => x.fillText(l, 4, s * .8 + i * s * .98)); });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ ...solid, map: t, depthTest: false, depthWrite: false, toneMapped: false, fog: false })); m.rotation.x = -Math.PI / 2; m.position.y = .002; m.renderOrder = -3; scene.add(m); return m; });
   const key = new THREE.SpotLight('#fff8ee', 0, 0, .62, .9, 0), focus = new THREE.SpotLight('#fff1da', 0, 0, .3, .95, 0);
   key.castShadow = true; key.shadow.mapSize.setScalar(big > 1100 ? 2048 : 1024); key.shadow.bias = -.0004; key.shadow.normalBias = .02; key.shadow.radius = 9; key.shadow.intensity = .5; key.shadow.camera.near = 3; key.shadow.camera.far = 30;

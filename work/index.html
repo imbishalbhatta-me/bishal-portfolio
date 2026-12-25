@@ -45,10 +45,25 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500;1,600&family=La+Belle+Aurore&family=Manrope:wght@300;400;500;600;700;800&family=Mukta:wght@600;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500;1,600&family=La+Belle+Aurore&family=Manrope:wght@300;400;500;600;700;800&display=swap">
+  <!-- only the letters the page uses, so the font is a third of its size -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@600;800&amp;display=swap&amp;text=%E0%A4%89%E0%A4%8F%E0%A4%95%E0%A4%97%E0%A4%99%E0%A4%9A%E0%A4%9C%E0%A4%A1%E0%A4%A4%E0%A4%A8%E0%A4%AA%E0%A4%AE%E0%A4%B0%E0%A4%B2%E0%A4%B5%E0%A4%B8%E0%A4%BE%E0%A4%BF%E0%A5%82%E0%A5%83%E0%A5%87%E0%A5%8B%E0%A5%8D%E0%A5%A6%E0%A5%A8%E0%A5%AE%20%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~%E2%80%93%E2%80%94%E2%80%98%E2%80%99%E2%80%9C%E2%80%9D%E2%80%A6">
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="stylesheet" href="../css/desk.css">
   <script type="importmap">{"imports":{"three":"../js/desk/vendor/three.module.min.js","rounded":"../js/desk/vendor/addons/RoundedBoxGeometry.js","room":"../js/desk/vendor/addons/RoomEnvironment.js"}}</script>
+  <!-- everything the desk needs is asked for at once, not one file after another -->
+  <link rel="modulepreload" href="../js/desk/vendor/three.module.min.js">
+  <link rel="modulepreload" href="../js/desk/vendor/three.core.min.js">
+  <link rel="modulepreload" href="../js/desk/vendor/addons/RoomEnvironment.js">
+  <link rel="modulepreload" href="../js/desk/vendor/addons/RoundedBoxGeometry.js">
+  <link rel="modulepreload" href="../js/desk/app.js">
+  <link rel="modulepreload" href="../js/desk/kit.js">
+  <link rel="modulepreload" href="../js/desk/content.js">
+  <link rel="modulepreload" href="../js/desk/world.js">
+  <link rel="modulepreload" href="../js/desk/objects.js">
+  <link rel="modulepreload" href="../js/desk/logos.js">
+  <link rel="modulepreload" href="../js/desk/events.js">
+  <link rel="preload" as="image" href="../assets/img/desk/wood.webp" crossorigin>
   <link rel="stylesheet" href="../css/shell.css">
 </head>
 <body class="page-desk">
@@ -170,6 +185,7 @@
   <div class="plain"><h2>Companies</h2><ul><li><a href="https://noteswift.com.np">Note Swift</a>, former COO and current Director</li><li><a href="https://mitralearning.com.np">MITRA Learning Solutions</a>, Founder</li><li>VUMO Group, Strategic Advisor</li><li>OFFSCRIPT, Co-Founder</li></ul><h2>Achievements and projects</h2><ul><li>Yantra 9.0, winner in the Teens category, February 2024</li><li>Hult Prize at King’s College, second runner-up, 2026</li><li>Nepal’s First EdTech Roundtable, Event Coordinator, April 2025</li><li><span lang="ne">सपनाको उडान २०८२</span> (Where Dreams Take Off), Event Director, July 2025</li><li>Published research in Embark Research Review, first author, April 2026</li><li><span lang="ne">सङ्गत</span> (Sangat), awareness documentary, Script Writer, Director and Project Lead, 2022</li></ul></div>
 </main>
   <dialog id="reader" aria-label="Bridging the Digital Divide in Rural Schools Through Hybrid Learning Systems"><div class="top-bar"><b>Embark Research Review, pages 62–68</b><button type="button" class="dot" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="pages"></div></dialog>
+  <div id="load" aria-hidden="true"><i></i></div>
   <div id="dim"></div>
   <noscript><style>.plain{display:block!important;position:fixed;inset:0;z-index:20;overflow:auto;padding:110px 24px;background:var(--bg)}</style></noscript>
 

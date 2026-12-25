@@ -1,5 +1,5 @@
 // One world: a desk. Opening a company never leaves it, the camera flies down to the object.
-import { THREE, mat, mesh, drawn, onTheme, SANS, ease } from './kit.js';
+import { THREE, mat, mesh, drawn, onTheme, SANS, ease, largest } from './kit.js';
 import { makeObjects, makeLamp, makeClock } from './objects.js';
 import { ITEMS, SPLIT, TITLE, TITLE2, NEXT } from './content.js';
 const mix = (a, b, k) => a + (b - a) * k, V3 = (...a) => new THREE.Vector3(...a);
@@ -43,7 +43,7 @@ export function makeWorld(scene, wood, big) {   // big: the widest a word textur
   const NE = '"Mukta", "Manrope", sans-serif';
   const words = [{ l: TITLE, p: ['Ideas are easy.', 'Building them', 'is the work.'], g: 0 }, ...ITEMS.map((c, i) => ({ l: c.lines || [c.big], p: c.stack, g: side(i), ne: c.ne, name: 1 })), { l: TITLE2, p: TITLE2, g: 1 }].map(({ l: lines, p: tall, g, ne, name }) => {
     const mk = (ls, w, h) => { const t = drawn(big, big * h / w | 0, (x, d, W, H) => {
-      x.fillStyle = d ? '#ece8e0' : '#191919'; x.textBaseline = 'alphabetic'; let s = 900; do { s -= 6; x.font = `800 ${s}px ${ne ? NE : SANS}`; x.letterSpacing = ne ? '0px' : -s * .045 + 'px'; } while (Math.max(...ls.map(l => x.measureText(l).width)) > W - 20 || s * ((ne ? 1.25 : .8) + (ls.length - 1) * .98) > H - 10);
+      x.fillStyle = d ? '#ece8e0' : '#191919'; x.textBaseline = 'alphabetic'; const wide = s => { x.font = `800 ${s}px ${ne ? NE : SANS}`; x.letterSpacing = ne ? '0px' : -s * .045 + 'px'; return Math.max(...ls.map(l => x.measureText(l).width)); }, s = largest(900, 6, W - 20, wide, s => s * ((ne ? 1.25 : .8) + (ls.length - 1) * .98) <= H - 10 && wide(s) <= W - 20);
       ls.forEach((l, k) => x.fillText(l, 4, s * (ne ? .98 : .8) + k * s * .98)); });
       const m = flat(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial(paint({ map: t }))), -3); m.position.y = .002; m.userData.o = name ? 0 : 1; scene.add(m); return m; };
     const two = name && g, W1 = two ? 5.6 : name ? 3.8 : g ? 4.9 : 7.3, H1 = name ? 1.28 : 1.76;
@@ -52,7 +52,7 @@ export function makeWorld(scene, wood, big) {   // big: the widest a word textur
   // the names that stand up behind each object in its film scene
   const names = ITEMS.map(c => [[c.line1 || c.big], c.stack].map(lines => later(() => {
     const LH = c.ne ? 860 : 560, up = c.ne ? 260 : 40;
-    const u = big / 2048, t = drawn(big, lines.length * LH * u | 0, (x, d, W, H) => { const w = 2048, h = lines.length * LH; x.setTransform(u, 0, 0, u, 0, 0); x.fillStyle = d ? '#ece8e0' : '#191919'; x.textAlign = 'center'; let s = c.ne && lines[0].length < 6 ? 470 : 640; do { s -= 6; x.font = `800 ${s}px ${c.ne ? NE : SANS}`; x.letterSpacing = c.ne ? '0px' : -s * .045 + 'px'; } while (Math.max(...lines.map(l => x.measureText(l).width)) > w - 30); lines.forEach((l, i) => x.fillText(l, w / 2 - s * .02, h - up - (lines.length - 1 - i) * s * .86)); x.setTransform(1, 0, 0, 1, 0, 0); });
+    const u = big / 2048, t = drawn(big, lines.length * LH * u | 0, (x, d, W, H) => { const w = 2048, h = lines.length * LH; x.setTransform(u, 0, 0, u, 0, 0); x.fillStyle = d ? '#ece8e0' : '#191919'; x.textAlign = 'center'; const wide = s => { x.font = `800 ${s}px ${c.ne ? NE : SANS}`; x.letterSpacing = c.ne ? '0px' : -s * .045 + 'px'; return Math.max(...lines.map(l => x.measureText(l).width)); }, s = largest(c.ne && lines[0].length < 6 ? 470 : 640, 6, w - 30, wide, s => wide(s) <= w - 30); lines.forEach((l, i) => x.fillText(l, w / 2 - s * .02, h - up - (lines.length - 1 - i) * s * .86)); x.setTransform(1, 0, 0, 1, 0, 0); });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, lines.length * LH / 2048), new THREE.MeshBasicMaterial(paint({ map: t }))); m.renderOrder = -2; m.visible = false; scene.add(m); return m;
   })));
 

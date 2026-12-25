@@ -2,7 +2,7 @@
 import { THREE } from './kit.js';
 import { makeDesk, V3, mix, clamp, smooth } from './desk.js';
 import { run } from './stage.js';
-import { print, image, flagCloth, sun } from './things.js';
+import { print, image, blank, flagCloth, sun } from './things.js';
 const WORK = '../work/', LEN = 17.4;
 const caps = [
   [0, 1.6, '<h1>It starts in <em>Belauri.</em></h1><p>A small village in Kanchanpur, in the far west of Nepal.</p>', 'under'],
@@ -17,8 +17,8 @@ const ease = u => u * u * u * (u * (u * 6 - 15) + 10);   // starts and lands wit
 let D, S, field, boy, now, then, here, nep, deskC = new THREE.Color(), bg = new THREE.Color(), tint = new THREE.Color();
 run({ len: LEN, caps, pace: [58, 66], marks: [[0, 'Belauri'], [5.7, 'My first school', 4.6], [8.6, 'The boy', 7.4], [11.1, 'Today', 9.8], [13.9, 'My dream', 12.5], [LEN, 'Work', 15.4]], night: (t, dark) => dark || t > 2.1 && t < 6.75,
   async init(c) {
-    const p = innerWidth / innerHeight < .95, n = p ? 'fields-m' : 'fields'; D = makeDesk(c.scene, c.wood, c.big, -33);
-    const [f, m, b, y] = await Promise.all([image(p ? '../assets/img/about/fields-m2.webp' : '../assets/img/about/fields-l.webp'), new THREE.TextureLoader().loadAsync(`../assets/img/about/${n}-move.webp`), image('../assets/img/about/boy.webp'), image('../assets/img/about/me.webp'), document.fonts.load('60px "La Belle Aurore"')]);
+    const p = innerWidth / innerHeight < .95, n = p ? 'fields-m' : 'fields'; D = makeDesk(c.scene, c.wood, c.big, -33); this.tall = p;
+    const b = blank(570, 930), y = blank(1432, 1600), [f, m] = await Promise.all([image(`../assets/img/about/${n}-first.webp`), new THREE.TextureLoader().loadAsync(`../assets/img/about/${n}-move.webp`), document.fonts.load('60px "La Belle Aurore"')]);
     field = print(f, p ? 2.5 : 4.6, { move: m, border: .12, foot: .34, note: 'Belauri, June 2021', size: .3, curl: .07 }); boy = print(b, 2, { border: .1, foot: .34, note: 'Around 2014', size: .28, curl: .07 }); now = print(y, 2.5, { border: .11, foot: .38, note: 'Today', size: .32, curl: .06 });
     // the same two photographs once more, smaller, for the dream
     then = print(b, 2, { border: .1, foot: .34, note: 'Around 2014', size: .28, curl: .07 }); here = print(y, 2.5, { border: .11, foot: .38, note: 'Today', size: .32, curl: .06 });
@@ -48,8 +48,14 @@ run({ len: LEN, caps, pace: [58, 66], marks: [[0, 'Belauri'], [5.7, 'My first sc
       [16.5, LEN, hx, hx]];
     this.spots = [F, F, F, B, N, M, [0, 0]].map(q => [q[0], q[1]]);
   },
-  // compile and upload everything while the page is still loading, so no scene stutters the first time it is seen
-  warm(c) { for (const t of [0, 3.4, 8.6, 11, 14, LEN]) { this.draw(c, t, 1); c.cam.position.copy(c.pos); c.cam.lookAt(c.look); c.cam.updateMatrixWorld(); c.ren.render(c.scene, c.cam); } },
+  // every scene is drawn once behind the first one, so none of them stutters the first time it is seen
+  later: [3.4, 8.6, 11, 14, LEN],
+  peek(c, t) { this.draw(c, t, 1); c.cam.position.copy(c.pos); c.cam.lookAt(c.look); c.cam.updateMatrixWorld(); c.ren.render(c.scene, c.cam); },
+  // the page opens with a small copy of the village photograph; the full one takes its place as soon as it is here
+  async sharp(c, rest, again) {
+    let wait = f => f(); const put = async (url, ...prints) => { try { const t = await image(url); await t.image.decode?.(); await wait(() => c.ren.initTexture(t)); for (const o of prints) o.userData.m.map = t; again(); } catch (e) {} };
+    await Promise.all([put('../assets/img/about/boy.webp', boy, then), put('../assets/img/about/me.webp', now, here)]); wait = rest; await put(this.tall ? '../assets/img/about/fields-m2.webp' : '../assets/img/about/fields-l.webp', field);
+  },
   alive: t => t > 1 && t < 7 ? 1 : t > 15 ? .5 : 0,
   draw(c, t, k) {
     const s = this.shots; let i = s.length - 1; while (i > 0 && t < s[i][0]) i--; const [t0, t1, a, b] = s[i], n = s[Math.min(i + 1, s.length - 1)]; let q, go = 0; if (t <= t1 || n === s[i]) { const e = smooth(t0, t1, t); q = a.map((v, j) => mix(v, b[j], e)); } else { go = ease(clamp((t - t1) / (n[0] - t1))); q = b.map((v, j) => mix(v, n[2][j], go)); q[1] += Math.sin(Math.PI * go) * (i === 2 ? 3 : i > 2 && i < 5 ? 1.2 : 0); }

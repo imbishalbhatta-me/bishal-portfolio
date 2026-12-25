@@ -17,7 +17,12 @@ export function picture(url, repeat) {
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); }
   return t;
 }
-export function photo(url) { const t = picture(url); t.colorSpace = THREE.SRGBColorSpace; return t; }
+// a picture nobody sees at first: it is fetched once the page is standing ('sk:rest')
+export function photo(url) {
+  const t = new THREE.Texture(); t.anisotropy = aniso; t.colorSpace = THREE.SRGBColorSpace;
+  window.addEventListener('sk:rest', () => loader.load(url, p => { t.image = p.image; t.needsUpdate = true; window.dispatchEvent(new Event('sk:draw')); }), { once: true });
+  return t;
+}
 
 // mat(light colour, dark colour, options)
 export function mat(light, dark, o = {}) {
@@ -62,6 +67,12 @@ export function wrap(x, text, max) {
   const out = []; let line = '';
   for (const w of text.split(' ')) { const n = line ? line + ' ' + w : w; if (line && x.measureText(n).width > max) { out.push(line); line = w; } else line = n; }
   out.push(line); return out;
+}
+// The largest letters that fit. fits(size) sets the font and answers yes or no; width(size) is how wide the words are and max the room.
+// Letters grow evenly, so one measurement says where to start looking; the answer is the same as trying every size from the top.
+export function largest(from, step, max, width, fits) {
+  let s = from - step; const w = width(s); if (w > max) s = Math.min(s, from - step * Math.max(1, Math.floor((from - s * max / w) / step) - 2));
+  while (!fits(s)) s -= step; return s;
 }
 export const SANS = '"Manrope", "Helvetica Neue", Arial, sans-serif';
 export const SERIF = '"Cormorant Garamond", Georgia, serif';
