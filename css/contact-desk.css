@@ -108,3 +108,14 @@
   .lt .tl h2 { font-size: clamp(1.8rem, 8.6vw, 2.5rem); margin-bottom: 18px; }
   .ct-close__title { font-size: clamp(1.8rem, 8.6vw, 2.5rem); }
 }
+
+/* Phones: the heading, the envelope and all five topics share one screen.
+   Once a topic is tapped the envelope moves into it (js/letter.js), so only the closed list changes here. */
+@media (max-width: 899px) {
+  .lt-topics { padding-block: 22px 20px; }
+  .lt .tl h2 { margin-bottom: 0; }
+  .lt-topics__grid > .tv { width: clamp(150px, calc((100svh - var(--header-h) - 415px) * 1.35), min(82%, 340px)); margin: -14px auto 0; }
+  .lt-topics__grid > .tv .ev { margin: 0 0 -8%; }
+  .lt .ti h3 button { padding-block: 13px; }
+}
+@media (max-width: 599px) { .ct-close__title { font-size: clamp(1.5rem, 8vw, 2.5rem); } }

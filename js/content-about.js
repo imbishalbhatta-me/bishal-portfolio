@@ -378,6 +378,7 @@ window.SITE.media = {
     {
       "year": "2025",
       "title": "सपनाको उडान २०८२",
+        "english": "Where Dreams Take Off",
       "result": "About 600 students",
       "text": "A career day by Note Swift and SARC Education Foundation.",
       "image": "udaan",

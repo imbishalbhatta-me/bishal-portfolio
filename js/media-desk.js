@@ -47,10 +47,12 @@
     }
 
     /* ---------- Achievements: the objects from the Work desk ---------- */
+    /* Lists published from the admin have no field for the English name, so it is kept here too */
+    function english(a) { return a.english || (/सपनाको उडान/.test(a.title || '') ? 'Where Dreams Take Off' : ''); }
     fill('#pk-wins', (M.achievements || []).map(function (a) {
       return '<li class="reveal"><a class="pk-win" href="' + esc(href(a.href)) + '">' +
         '<span class="pk-win__img">' + (a.photo ? img(a.photo, '') : !a.image ? '' : ['l', 'd'].map(function (t) { return '<img class="venture__still venture__still--' + t + '" src="' + esc(BB.asset('assets/img/media/' + a.image + '-' + t + '.webp')) + '" width="1000" height="820" alt="" loading="lazy" decoding="async">'; }).join('')) + '</span>' +
-        '<small>' + esc(a.year) + '</small><strong>' + esc(a.title) + '</strong><b>' + esc(a.result) + '</b><span>' + esc(a.text) + '</span></a></li>';
+        '<small>' + esc(a.year) + '</small><strong>' + esc(a.title) + '</strong>' + (english(a) ? '<span class="pk-win__en">' + esc(english(a)) + '</span>' : '') + '<b>' + esc(a.result) + '</b><span>' + esc(a.text) + '</span></a></li>';
     }).join(''));
 
     /* ---------- Biography ---------- */
